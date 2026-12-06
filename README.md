@@ -6,12 +6,12 @@ Tarayıcıda çalışan, kurulum gerektirmeyen küçük bir oyun salonu. Konsol 
 
 | Oyun | Klasör | Kısaca |
 | --- | --- | --- |
-| POTA | `games/pota` | Fizik tabanlı metal birleştirme. Üç çağ: Döküm → Buzul → Gök. Ayrıntılar: `games/pota/POTA_REHBERI.md` |
+| POTA | `games/pota` | Fizik tabanlı metal birleştirme. Üç çağ: Döküm → Buzul → Gök. |
 | Yörünge | `games/yorunge` | İki halka arasında yön değiştir, geçitleri zamanla; 6 bölüm. |
 | Kule Dengesi | `games/kule-dengesi` | Hareketli bloğu hizala; taşan parça düşer, alan daralır. |
 | Tek Atış | `games/tek-atis` | Hareketli hedefe merminin varacağı anı hesaplayarak ateş et. |
 | Sıçra | `games/sicra` | Basılı tutup güç biriktir, bırakıp enerji adaları arasında atla. |
-| HORI | `hori-lab` | Gölgeyi Ye: dash ile hücumu kes, özleri sunağa taşı (prototip). |
+| HORI | `hori-lab` | Gölgeyi Ye: dash ile hücumu kes, özleri sunağa taşı. |
 
 ## Çalıştırma
 
@@ -37,6 +37,10 @@ Depo ayarlarında **Settings → Pages → Build and deployment** bölümünde k
 
 Ayrıntılı Türkçe notlar `README.txt` içinde.
 
-## Lisanslar
+## Telif
+
+Oyun Salonu ve içindeki oyunların (POTA, HORI, Yörünge, Kule Dengesi, Tek Atış, Sıçra) kodu, tasarımı ve görselleri © 2026 Yasin Erce. Tüm hakları saklıdır. Ayrıntı: `LICENSE`.
+
+## Üçüncü taraf lisansları
 
 POTA'nın kullandığı üçüncü taraf kütüphane ve fontların lisansları `games/pota/vendor` ve `games/pota/fonts` içindedir (Matter.js — MIT; Big Shoulders Display, IBM Plex Mono, Saira Stencil One — SIL OFL 1.1).

@@ -1,0 +1,14 @@
+Copyright (c) 2026 Yasin Erce. Tüm hakları saklıdır. / All rights reserved.
+
+Bu depodaki kaynak kodu, oyun tasarımları, görseller ve metinler Yasin Erce'ye aittir.
+Yazılı izin olmadan kopyalanamaz, değiştirilemez, dağıtılamaz, yeniden yayımlanamaz
+veya ticari amaçla kullanılamaz. Depoyu görüntülemek ve yayımlanan oyunları
+tarayıcıda oynamak serbesttir.
+
+The source code, game designs, graphics and text in this repository are the property
+of Yasin Erce. No part may be copied, modified, distributed, republished or used
+commercially without prior written permission. Viewing the repository and playing
+the published games in a browser is permitted.
+
+İstisna / Exception: games/pota/vendor ve games/pota/fonts içindeki üçüncü taraf
+dosyalar kendi lisanslarına tabidir (Matter.js — MIT; fontlar — SIL OFL 1.1).
