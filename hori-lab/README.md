@@ -63,3 +63,7 @@ Saldırılar üç mesafe grubuna ayrıldı: yakın (<150: yakın süpürme, bask
 Kombolar birbirini tamamlar: devam hamlesi oyuncu uzaklaştıysa yakın saldırı yerine önceki saldırının tamamlayıcı eşinden seçilir; üretici, yakın saldırıdan sonra orta/uzak, uzak saldırıdan sonra yakın/orta türlere ağırlık verir ve seçilen ilk saldırıyı her zaman korur. Gölge ekran dışındaysa kenarda yönünü gösteren ok çıkar; saldırı hazırlarken kırmızıdır. Kırmızı kilit geometrisi değişmez.
 
 Ölçüm (12 koşu, evre 4+): ilk saldırıların yakında %96'sı yakın grup, ortada %86'sı orta grup, uzakta %99'u uzak grup (önceden üç mesafede dağılım aynıydı). Kombo içi aynı grupta tekrar (yakın→yakın, uzak→uzak) %18'den %7'ye indi. Ekran dışından başlayan nişan %5–14'ten %0–11'e indi.
+
+## Ustalık ışığı (v18)
+
+Yerden toplanan üç güç (Işık, Yem, Arınma), basılı tutup sürükleme menüsü ve envanter kaldırıldı. Yerine ATIL düğmesinin çevresinde bir ışık halkası var: kırmızı kilit sırasında yapılan ve hasarsız atlatılan dash %34, gölgeyi kesmek %50 doldurur. Halka dolunca sonraki dash kendiliğinden ışık atılışıdır: başta yavaşlamayı ve çevredeki zehri siler, yol boyunca zehri temizler, sonunda 210 birim içindeki gölgeyi 2,2 saniye sersemletir. Basılı tutup bırakmak da normal atılıştır. Serbest denemede halka dolu başlar; öğreticinin son dersi ışık atılışını öğretir. Simülasyonda iyi tepkili bot dakikada ~4, orta ~2,5 kez halkayı doldurdu; geç tepkili bot hiç dolduramadı.

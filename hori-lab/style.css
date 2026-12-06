@@ -88,3 +88,10 @@ body.compact-landscape{--hud-tools:128px}body.compact-landscape.hub-mode{--hud-t
 #dash-sub{font-size:8px;letter-spacing:.02em;white-space:nowrap}
 #hint,#run-label{font-size:10px}
 #intro-step,.compact-landscape #intro-step{font-size:10px}
+
+/* v18 · Ustalık ışığı: güç menüsü ve envanter yok; ATIL çevresindeki halka dolar. */
+#radial,.radial-lines,#radial-caption,#inventory{display:none!important}
+#glow-ring{stroke:var(--warm);stroke-width:2.6;stroke-linecap:round;stroke-dasharray:0 400;transition:stroke-dasharray .25s;filter:drop-shadow(0 0 3px #e7bf8388)}
+#dash.glow-full{box-shadow:0 0 0 3px #e7bf8355,0 0 28px #e7bf8366;animation:glowpulse 1.2s ease-in-out infinite}
+@keyframes glowpulse{50%{box-shadow:0 0 0 5px #e7bf8333,0 0 36px #e7bf8388}}
+@media (prefers-reduced-motion:reduce){#dash.glow-full{animation:none}}

@@ -6,19 +6,19 @@
   {title:'Hori’nin gücü: dash.',story:'Dash kısa bir atılış ve korunma anıdır. Gittiğin yönde atılırsın; hareket etmezsen son baktığın yöne.',task:'ATIL’a veya Boşluk’a kısa bas.',hint:'Basılı tutmak güç seçimini açar. Şimdilik kısa bas.'},
   {title:'Işığın bir gölgesi var.',story:'Mor varlık seni avlar. Sarı çizgi nişan alır; kırmızı olunca yönü sabitlenir. O an çizgiden çık.',task:'Kırmızı işareti bekle, dash ile saldırıdan kurtul.',hint:'Eğitim saldırısı yavaşlatıldı. Hata yaparsan tekrar deneriz.'},
   {title:'Işığı yanında tutmak yetmez.',story:'Bu denemede yükün 9 / 10 hazır. Son parçayı al, açılan turkuaz sunağın içinde durarak ışığı teslim et.',task:'Son ışığı al → sunağa git → içinde dur.',hint:'Gerçek koşuda teslimat için 9 saniyen var. Burada yeniden deneyebilirsin.'},
-  {title:'Güçler bulunur, harcanır.',story:'Simgeli kristaller tek kullanımlık güçlerdir. Işık, dash sonunda yakındaki gölgeyi sersemletir.',task:'✧ kristalini al. ATIL’a basılı tut → IŞIK’a sürükle → bırak. Ardından kısa bas.',hint:'Klavye: Boşluk’a basılı tutarken Z, sonra bırak; yeniden kısa Boşluk.'}
+  {title:'Ustalık ışığı doldurur.',story:'Kırmızıda zamanında kaçmak ve gölgeyi kesmek ATIL’ın çevresindeki halkayı doldurur. Halka dolunca sonraki dash Işık atılışı olur: yakındaki gölgeyi sersemletir, geçtiğin yoldaki zehri siler.',task:'Halka bu kez dolu. ATIL’a veya Boşluk’a kısa bas.',hint:'Gerçek koşuda üç zamanında kaçış ya da iki kesiş halkayı doldurur.'}
  ];
  class Intro{
   constructor(run){this.run=run;this.index=-1;this.done=false;this.feedback='';this.baseShadow=run.updateShadow.bind(run);run.updateShadow=dt=>this.shadow(dt);this.next();}
   get lesson(){return lessons[this.index];}
   get target(){return this.index===1||this.index===4&&!this.run.carry?this.run.lights[0]:this.index===4?this.run.altar:this.index===5?this.run.drops[0]:null;}
   next(){const g=this.run,p=g.player;this.index++;this.age=0;this.travel=0;this.previous={x:p.x,y:p.y};this.feedback='';this.dashed=false;this.hit=false;this.attempt=false;this.retry=1.4;
-   g.interruptShadow(0);g.shadow.stun=0;g.shadow.cooldown=999;g.lights=[];g.drops=[];g.zones=[];g.hazards=[];g.carry=false;g.altar=null;g.charge=0;p.cooldown=0;p.dash=0;p.selected=null;p.charges={light:0,bait:0,purify:0};
+   g.interruptShadow(0);g.shadow.stun=0;g.shadow.cooldown=999;g.lights=[];g.drops=[];g.zones=[];g.hazards=[];g.carry=false;g.altar=null;g.charge=0;p.cooldown=0;p.dash=0;p.selected=null;p.charges={light:0,bait:0,purify:0};p.glow=0;
    if(this.index>=lessons.length){this.done=true;return;}
    this.collected=g.collected;
    if(this.index===1||this.index===4)g.lights=[g.spotNear(p,80,130)];
    if(this.index===4)g.charge=9;
-   if(this.index===5)g.drops=[{...g.spotNear(p,90,140),type:'light',life:999}];
+   if(this.index===5)p.glow=1;
   }
   before(){const g=this.run;g.player.invuln=999;g.dropClock=999;for(const d of g.drops)d.life=999;}
   shadow(dt){const g=this.run,s=g.shadow,p=g.player;if(this.index!==3||this.done){s.vx=s.vy=0;return;}
@@ -38,7 +38,7 @@
    // Collection respawns use the normal game rules; keep one clear target in training.
    if(this.index===1||this.index===4)g.lights=g.lights.slice(0,1);else g.lights=[];
   }
-  get progress(){const g=this.run;if(this.index===0)return Math.min(100,Math.round(this.travel))+' / 100';if(this.index===1)return Math.min(3,g.collected-this.collected)+' / 3';if(this.index===4)return g.carry?g.carryTime.toFixed(1)+' sn':g.charge+' / 10';if(this.index===5)return g.player.charges.light?'IŞIK HAZIRLA':g.used?'TAMAM':'KRİSTALİ TOPLA';return this.index===3&&g.shadow.locked?'ŞİMDİ ATIL':'DENE';}
+  get progress(){const g=this.run;if(this.index===0)return Math.min(100,Math.round(this.travel))+' / 100';if(this.index===1)return Math.min(3,g.collected-this.collected)+' / 3';if(this.index===4)return g.carry?g.carryTime.toFixed(1)+' sn':g.charge+' / 10';if(this.index===5)return g.used?'TAMAM':'ŞİMDİ ATIL';return this.index===3&&g.shadow.locked?'ŞİMDİ ATIL':'DENE';}
  }
  root.HoriIntro=Intro;
  if(typeof module!=='undefined'&&module.exports)module.exports=Intro;
