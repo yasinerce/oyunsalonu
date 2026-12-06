@@ -10,8 +10,7 @@ ESC veya Oyunlar: Menüye dönüş. Sayfa açık kaldığı sürece tur korunur.
 Yeniden başlat düğmesi aktif oyunu sıfırlar; rekorları silmez.
 Favoriler, rekorlar ve görünüm tercihleri tarayıcıda saklanır.
 Yerel dosyalarda kayıt desteği tarayıcıya göre değişebilir.
-POTA'nın çevrimiçi çok oyunculu modu internet bağlantısı gerektirir.
-Diğer oyunlar ve menü harici kaynak istemez. POTA PWA kurulumu
+Oyunlar ve menü harici kaynak istemez. POTA PWA kurulumu
 yalnızca HTTPS veya localhost üzerinde kullanılabilir.
 
 catalog.js: Oyun isimleri, açıklamalar, renkler, görseller ve rekor anahtarları.

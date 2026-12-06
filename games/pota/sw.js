@@ -1,18 +1,20 @@
-/* Yerel dosyalar kurulumda birlikte önbelleğe alınır. PvP internet gerektirir. */
-const SURUM='pota-v1.0.8-random-melt';
+/* Yerel dosyalar kurulumda birlikte önbelleğe alınır. */
+const SURUM='pota-v1.1.6';
 const YEREL=[
   "./",
   "./index.html",
   "./boot.js",
-  "./mp.js",
   "./game.js",
-  "./game.js?theme=salon-1&v=ergit-2",
+  "./game.js?theme=salon-1&v=2-boyut",
+  "./gok.js",
+  "./gok.js?v=2-boyut",
+  "./buzul.js",
+  "./buzul.js?v=2-boyut",
   "../../game-theme.css",
   "../../game-theme.js",
   "../../hub-bridge.js",
   "./manifest.json",
   "./vendor/matter.min.js",
-  "./vendor/peerjs.min.js",
   "./fonts/fonts.css",
   "./fonts/font-0.woff",
   "./fonts/font-1.woff",

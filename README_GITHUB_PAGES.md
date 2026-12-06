@@ -24,7 +24,6 @@ Değişen dosyaları aynı yollarla deponun üzerine yükleyip commit et. Pages 
 - Oyun kartları veya görseller yoksa bütün klasörleri yüklediğini kontrol et.
 - Deployment hata verirse Actions sekmesinde Pages build and deployment çalışmasını aç.
 - Rekorlar bu tarayıcıda saklanır; eski site adresindeki kayıtlar GitHub adresine otomatik taşınmaz.
-- POTA'nın çevrimiçi eşleşmesi mevcut PeerJS bağlantısını kullanır; GitHub Pages ayrı bir oyun sunucusu sağlamaz.
 
 Kaynak: https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site
 

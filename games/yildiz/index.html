@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Yıldız Ocağı · Prizma</title><link rel="stylesheet" href="prizma.css?v=1"></head>
+<body><main>
+<header><a href="../../index.html">← Salon</a><span>PRİZMA ÇEKİRDEĞİ</span><button id="reset" type="button">Yeniden</button></header>
+<section class="telemetry" aria-label="Skor durumu">
+<div><span>SKOR</span><strong id="score">0</strong></div>
+<div class="phase"><span>FAZ ÇARPANI</span><strong id="factor">×1,0</strong><small id="direction">İlk birleşmeyi yap</small></div>
+<div><span>SIRADA</span><strong id="next">◆</strong></div>
+</section>
+<div class="game-grid">
+<section class="chamber" aria-label="Prizma haznesi">
+<canvas id="board" width="400" height="464" aria-label="Beş girişli kristal haznesi"></canvas>
+<div class="veil" id="over" hidden><strong>Hazne doldu</strong><span id="result"></span><button id="retry" type="button">Tekrar başla</button></div>
+</section>
+<section class="controls" aria-label="Oyun kontrolleri">
+<div class="control-caption"><span>01 / GİRİŞ KANALI</span><span id="channel">03</span></div>
+<div id="rail" class="rail" role="group" aria-label="Giriş kanalı">
+<button type="button" data-slot="0">1</button><button type="button" data-slot="1">2</button><button type="button" data-slot="2">3</button><button type="button" data-slot="3">4</button><button type="button" data-slot="4">5</button>
+</div>
+<button id="launch" type="button" class="launch">KRİSTALİ BIRAK <span>↓</span></button>
+<div class="control-caption"><span>02 / ALAN DARBESİ</span><span id="charge">0 / 4</span></div>
+<div class="field"><button id="left" type="button" disabled>← Sola it</button><button id="right" type="button" disabled>Sağa it →</button></div>
+<p>Eş kristalleri birleştir. Sol ve sağ tarafta sırayla birleşme yaparsan faz çarpanı yükselir. Her 4 birleşme bir alan darbesi kazandırır.</p>
+</section></div></main>
+<script src="../pota/vendor/matter.min.js"></script><script src="prizma.js?v=1"></script></body></html>
