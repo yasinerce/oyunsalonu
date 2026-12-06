@@ -30,3 +30,29 @@ body.compact-landscape{--hud-tools:128px}body.compact-landscape.hub-mode{--hud-t
 .learning[data-lesson="0"] #joystick .joystick-ring,.learning[data-lesson="2"] #dash,.learning[data-lesson="3"] #dash,.learning[data-lesson="5"] #dash{outline:2px solid #e7bf8388;outline-offset:5px;box-shadow:0 0 24px #e7bf8325}.learning #intro-card #intro-hint{color:#87dbd1}
 
 .compact-landscape #intro-card{left:max(18px,env(safe-area-inset-left));transform:none;width:min(260px,40vw);max-height:calc(100dvh - 172px)}.compact-landscape #intro-card h3{margin-right:0}.compact-landscape #intro-task{margin-right:0;padding-bottom:4px}.compact-landscape #intro-progress{position:static;max-width:none;font-size:8px}.compact-landscape #intro-card:has(details[open]){max-height:calc(100dvh - 80px)}
+
+/* Çok kısa yatay ekran (telefon + tarayıcı çubukları, ≤430 px yükseklik):
+   açılış, öğretici sonu ve sonuç pencereleri de duraklatma penceresi gibi iki
+   sütuna bölünür — solda başlık ve açıklama, sağda seçenekler ve düğmeler —
+   böylece kaydırmadan sığar. İçerik sütunlara sırayla akar; sağ sütun ilk
+   düğmeden (sonuçta istatistiklerden) başlar. */
+@media (max-height:430px){
+  .compact-landscape #ready-dialog,.compact-landscape #intro-done,.compact-landscape #result-dialog{width:min(700px,95vw);padding:14px 20px 16px;text-align:left}
+  .compact-landscape #ready-dialog[open],.compact-landscape #intro-done[open],.compact-landscape #result-dialog[open]{display:block;columns:2;column-gap:24px}
+  .compact-landscape #ready-dialog>*,.compact-landscape #intro-done>*,.compact-landscape #result-dialog>*{break-inside:avoid}
+  #ready-start,#intro-run,.compact-landscape #result-dialog .result-grid{break-before:column}
+  .compact-landscape #ready-dialog h2,.compact-landscape #intro-done h2{font-size:21px;line-height:1.15;margin:5px 0 7px}
+  .compact-landscape #ready-dialog>p,.compact-landscape #intro-done p{font-size:10.5px;line-height:1.5;margin:0 0 6px}
+  .compact-landscape .ready-tips{margin:4px 0 0;padding:8px 0;gap:10px}
+  .compact-landscape #ready-dialog .primary,.compact-landscape #intro-done .primary,.compact-landscape #result-dialog .primary{margin-top:0}
+  .compact-landscape #ready-dialog .text-button{text-align:left}
+  .compact-landscape #intro-done small,.compact-landscape #ready-dialog>small{margin-top:6px}
+  .compact-landscape #result-score{font-size:34px;margin:4px 0 2px}
+  .compact-landscape #result-dialog .result-unit{margin-bottom:6px}
+  .compact-landscape #result-dialog .result-grid{grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 10px;padding:8px 0}
+  .compact-landscape #result-dialog .text-button{text-align:left;margin-top:4px}
+  .compact-landscape #pause-dialog{padding:14px 20px 14px}
+  .compact-landscape #pause-dialog>h2{font-size:21px;margin:4px 0 8px}
+  .compact-landscape #pause-dialog .mechanics{max-height:calc(100dvh - 105px)}
+  .compact-landscape #pause-dialog button{min-height:30px;padding:6px 14px;margin:0 0 4px}
+}
