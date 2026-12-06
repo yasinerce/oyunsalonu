@@ -55,3 +55,11 @@ En fazla 5 hamle, av 4’ten itibaren dizide 3 alan; eşzamanlı gerçek tehlike
 ## Okunabilirlik ve ilk evre (v16)
 
 Oyun içi yazılar en az 10 piksel ve daha açık renkte; canvas üzerindeki saldırı/alan etiketleri 10–11 piksel kalın. Evre şeridi sürekli görünmez; evre değişince 4,5 saniye açılır (eğitimde gizli). Kabuk 2 katmanla başlar (iki darbe kaldırır, üçüncüsü öldürür); her 3 teslimat bir katman onarır, en fazla 2. İlk evrede (ilk 10 ışık) saldırılar arasına +0,8 saniye nefes eklenir. Prototip/laboratuvar etiketleri kaldırıldı.
+
+## Niyetli gölge (v17)
+
+Saldırılar üç mesafe grubuna ayrıldı: yakın (<150: yakın süpürme, baskı, şok halkası), orta (150–265: ön kesme, kıskaç, döner ışın, geri dönen dalga), uzak (265+: yarık, iz mühürleri, zehir salımı). Gölge bekleme bitince önce bir niyet seçer: çoğunlukla bulunduğu mesafenin grubundan, %24 ihtimalle komşu gruptan. Sonra o saldırının mesafesine yerleşir: yakın saldırı için üstüne gelir, orta/uzak için oyuncunun yanında yörüngeye girer; 1,5 saniyede yerleşemezse yine saldırır. Uzak saldırılar nişan sırasında yaklaşmaz. Saldırılar arasında gölge doğrudan çarpmaya gelmez, oyuncunun sağında/solunda ~230 birimde dolaşır (yatay ekranda görünür kalması için yörünge yataydan en fazla ~29° sapar). Bekleme süresi 0,55 sn uzadı.
+
+Kombolar birbirini tamamlar: devam hamlesi oyuncu uzaklaştıysa yakın saldırı yerine önceki saldırının tamamlayıcı eşinden seçilir; üretici, yakın saldırıdan sonra orta/uzak, uzak saldırıdan sonra yakın/orta türlere ağırlık verir ve seçilen ilk saldırıyı her zaman korur. Gölge ekran dışındaysa kenarda yönünü gösteren ok çıkar; saldırı hazırlarken kırmızıdır. Kırmızı kilit geometrisi değişmez.
+
+Ölçüm (12 koşu, evre 4+): ilk saldırıların yakında %96'sı yakın grup, ortada %86'sı orta grup, uzakta %99'u uzak grup (önceden üç mesafede dağılım aynıydı). Kombo içi aynı grupta tekrar (yakın→yakın, uzak→uzak) %18'den %7'ye indi. Ekran dışından başlayan nişan %5–14'ten %0–11'e indi.
