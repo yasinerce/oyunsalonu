@@ -67,3 +67,13 @@ Kombolar birbirini tamamlar: devam hamlesi oyuncu uzaklaştıysa yakın saldır�
 ## Ustalık ışığı (v18)
 
 Yerden toplanan üç güç (Işık, Yem, Arınma), basılı tutup sürükleme menüsü ve envanter kaldırıldı. Yerine ATIL düğmesinin çevresinde bir ışık halkası var: kırmızı kilit sırasında yapılan ve hasarsız atlatılan dash %34, gölgeyi kesmek %50 doldurur. Halka dolunca sonraki dash kendiliğinden ışık atılışıdır: başta yavaşlamayı ve çevredeki zehri siler, yol boyunca zehri temizler, sonunda 210 birim içindeki gölgeyi 2,2 saniye sersemletir. Basılı tutup bırakmak da normal atılıştır. Serbest denemede halka dolu başlar; öğreticinin son dersi ışık atılışını öğretir. Simülasyonda iyi tepkili bot dakikada ~4, orta ~2,5 kez halkayı doldurdu; geç tepkili bot hiç dolduramadı.
+
+## Okuyan gölge ve korkutan saldırılar (v19)
+
+Ölçüm: önceki uyarlama katmanları (erken dash alışkanlığı, dünya yönlü kaçış öğrenme, iniş noktası takibi) açık/kapalı karşılaştırmada isabeti ±2,5'ten fazla değiştirmedi. Erken dash ağırlıkları ve 64 birimlik kaçış ofseti kaldırıldı; erken dash cezası zaten sarıda nişanın değişmesinden gelir (ön kesmede kırmızıda dash %7, sarıda %36 isabet).
+
+Yerine görünür okuma: son 24 saniyedeki dash'lerin çoğu saldırı çizgisinin aynı yanına gittiyse (en az 3 dash, yan ortalaması ≥0,6, 10+ ışık, okumalar arası 7 sn, %75), ön kesme veya baskıda gölge o yana çizgiye paralel bir yarık koyar ("KAÇIŞINI OKUDU"). Yarık nişan boyunca gösterilir, kırmızıda sabitlenir, vuruşla birlikte 0,6 sn etkin kalır. Hep aynı yana kaçan botta okunan saldırıda isabet %73, okunmayanda %27.
+
+Saldırılar: ön kesme 10 ışıktan sonra dönüş kesmesi yapar (ikinci çizgi kırmızıda baştan görünür). Geri dönen dalganın içe dalgası 400 birimden başlar; uzaklaşmak yetmez. İz mühürlerinin 2. ve 3.'sü patlamadan 0,5 sn önce oyuncunun o anki yerine kilitlenir (aralar 0,5 sn); hareket eden oyuncu kurtulur, duran yakalanır. Zehirliyken gölgenin sonraki saldırısının nişanı %20 kısalır (en az 0,5 sn).
+
+His: kırmızı kilit ve vuruş sırasında ekran kenarları kararır, gölge %22 büyür ve kırmızılaşır; kilitte düşük bir ton çalar.
