@@ -56,3 +56,35 @@ body.compact-landscape{--hud-tools:128px}body.compact-landscape.hub-mode{--hud-t
   .compact-landscape #pause-dialog .mechanics{max-height:calc(100dvh - 105px)}
   .compact-landscape #pause-dialog button{min-height:30px;padding:6px 14px;margin:0 0 4px}
 }
+
+/* v16 · Okunabilirlik: oyun içi yazılar en az 10px, etiketler açık renk.
+   Evre şeridi yalnızca evre değişince (ve eğitimde) görünür. */
+.scorebox>span,#flow span,.delivery>div:first-child,.shell,#evolution span,#equipped,#inventory>span,.power-node>span{font-size:10px;letter-spacing:.06em;color:#c3cad6}
+.delivery small{font-size:10px;color:#aab4c4}
+#evolution b{font-size:11px}
+#flow{color:#9aa6b8}
+#dash-text{font-size:12px}
+#dash-sub{font-size:9px;color:#b9c3d2}
+.power-node>b,#inventory b{font-size:11px}
+#joystick>span{font-size:10px;color:#9aa6b8}
+.result-grid span,.result-unit{font-size:10px}
+#evolution{opacity:0;transition:opacity .35s;pointer-events:none}
+#evolution.flash{opacity:1}
+.learning #evolution{opacity:0}
+.compact-landscape #hud{grid-template-columns:auto minmax(130px,250px) auto}
+.compact-landscape #evolution{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);width:min(230px,40vw);padding:7px 10px;background:#151d29d9;border-radius:9px}
+.compact-landscape #evolution>div{flex-direction:row;justify-content:space-between;align-items:center}
+.compact-landscape .scorebox>span,.compact-landscape #flow span,.compact-landscape .delivery>div:first-child,.compact-landscape .shell,.compact-landscape #evolution span,.compact-landscape #equipped,.compact-landscape #inventory>span,.compact-landscape .power-node>span{font-size:10px;letter-spacing:.03em}
+.compact-landscape #evolution b{font-size:10px}
+.compact-landscape .scorebox small{font-size:10px}
+.compact-landscape #flow b{font-size:12px}
+.compact-landscape .delivery b{font-size:13px}
+.compact-landscape .shell{max-width:none;white-space:nowrap}
+.compact-landscape #dash-text{font-size:11px}
+.compact-landscape #dash-sub{font-size:8px}
+.compact-landscape .power-node>b{font-size:10px}
+.compact-landscape #evolution{top:calc(100% + 50px)}
+.compact-landscape #dash-sub{display:none}
+#dash-sub{font-size:8px;letter-spacing:.02em;white-space:nowrap}
+#hint,#run-label{font-size:10px}
+#intro-step,.compact-landscape #intro-step{font-size:10px}

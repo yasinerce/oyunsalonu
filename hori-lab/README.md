@@ -51,3 +51,7 @@ Sadece gerçekten yapılmış başarılı savaş dash’lerinin son 10 örneği 
 En fazla 5 hamle, av 4’ten itibaren dizide 3 alan; eşzamanlı gerçek tehlike sınırı 4 ve zehir havuzu sınırı 24’tür. Önceki alanın ömrü, yeni hamlenin gerçek tempo değeriyle bağlantı aralığına katılır.
 
 `node tests/hori-director.cjs` her ışık düzeyinde 2000 karar örnekler: 110 ışıkta 614 farklı tür sırası, 230’da 1438, 510’da 1503 gözlenmiştir (tür sırası ve geometri/ritim varyantları ayrı sayılır). Bunlar teorik kapasite veya insan oynanış testi değildir. Ayrıca 16 adet iki dakikalık gerçek adımlı simülasyonda erken dash, geç dash, dönerek kaçış ve kısa bekleme davranışları çalıştırılır; bütün 10 saldırı, beşli zincirler, sabit kırmızı geometri, alan sınırları ve bellek unutması doğrulanır. UI testi ilerleyen evre göstergesini ve iki yönde tarayan ışının mobil canvas çizimini kontrol eder. Gerçek cihaz/tarayıcı görsel QA yapılmamıştır.
+
+## Okunabilirlik ve ilk evre (v16)
+
+Oyun içi yazılar en az 10 piksel ve daha açık renkte; canvas üzerindeki saldırı/alan etiketleri 10–11 piksel kalın. Evre şeridi sürekli görünmez; evre değişince 4,5 saniye açılır (eğitimde gizli). Kabuk 2 katmanla başlar (iki darbe kaldırır, üçüncüsü öldürür); her 3 teslimat bir katman onarır, en fazla 2. İlk evrede (ilk 10 ışık) saldırılar arasına +0,8 saniye nefes eklenir. Prototip/laboratuvar etiketleri kaldırıldı.
