@@ -3,3 +3,15 @@ body{isolation:isolate}.library-title strong{display:block;font-size:13px;font-w
 
 .rail-heading{max-width:700px}@media(min-width:901px){.library-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media(orientation:landscape) and (max-height:600px){body[data-game=hori] .player-bar{height:38px;padding:0 max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));gap:8px}body[data-game=hori] .player-icon{width:27px;height:27px;font-size:15px}body[data-game=hori] .back-button{font-size:10px;padding:5px 0}body[data-game=hori] #player-title{font-size:9px}body[data-game=hori] .loading{inset:38px 0 0}}
+
+/* ── Menü revizyonu (menu2): dinamik rozetler ve yeni satırı ── */
+.card-badge{position:absolute;top:8px;right:8px;z-index:3;padding:3px 7px 2px;border-radius:99px;font-size:8px;font-weight:700;letter-spacing:.14em;line-height:1.4;color:#11151f;background:#e9ecf2e6;box-shadow:0 2px 8px #0006}
+.card-badge.fresh{background:var(--card-accent,#ffd38a);color:#1a1209}
+.card-badge[hidden]{display:none}
+.news{display:flex;align-items:center;gap:9px;margin:18px 0 0;max-width:430px;font-size:12px;line-height:1.5;color:#efe3d3}
+.news[hidden]{display:none}
+.news b{flex:none;padding:3px 7px 2px;border-radius:99px;font-size:8px;letter-spacing:.14em;color:#1a1209;background:var(--accent)}
+.home-footer{min-height:56px}
+.home-footer .key-hints{display:none}
+@media(hover:hover) and (pointer:fine){.home-footer .key-hints{display:flex}}
+@media(max-width:560px){.news{font-size:11px;margin-top:14px}}
