@@ -23,7 +23,7 @@ function resume(){if(overlayMode!=='pause')return;resetInput();paused=false;over
 let aimStartX=0,aimBase=0;function aimSign(){const d0=game.aimDirection,p=game.player,a=scene.project(p.x+d0.x*60,p.z+d0.z*60,52),ax=game.target.axis||{x:0,z:-1},r=v=>{const c=Math.cos(v),s=Math.sin(v);return{x:ax.x*c-ax.z*s,z:ax.x*s+ax.z*c};},q1=r(game.aim+.1),q2=r(game.aim-.1),b1=scene.project(p.x+q1.x*60,p.z+q1.z*60,52),b2=scene.project(p.x+q2.x*60,p.z+q2.z*60,52);return b1.x>=b2.x?1:-1;}
 function aimMove(x){if(!game.manualAim||game.state!=='charging'||game.sling)return;game.setAim(aimBase+(x-aimStartX)*.0045*aimSign());}
 // Sapan: parmağı geri çek. Çekişin tersi yön, uzunluğu güç. Başlangıca geri getirip bırakırsan sıçramaz.
-let sling=null;const SLING_DEAD=16;function slingMax(){return Math.min(innerWidth,innerHeight)*.34;}
+let sling=null;const SLING_DEAD=16;function slingMax(){return Math.min(innerWidth,innerHeight)*.46;}
 function slingStart(x,y){if(paused||!$('overlay').hidden||!game.manualAim)return false;unlockAudio();if(!game.press(true))return false;sling={x0:x,y0:y,x,y};scene.sling=sling;$('charge-pad').classList.add('holding');startCharge();return true;}
 function slingMove(x,y){if(!sling)return;sling.x=x;sling.y=y;const dx=sling.x0-x,dy=sling.y0-y,len=Math.hypot(dx,dy),power=Math.max(0,len-SLING_DEAD)/slingMax(),wx=(dx/.8660254+dy/.5)/2,wz=(dy/.5-dx/.8660254)/2;game.setSling(power,{x:wx,z:wz});}
 function slingEnd(){if(!sling)return;const len=Math.hypot(sling.x0-sling.x,sling.y0-sling.y);sling=null;scene.sling=null;stopCharge();$('charge-pad').classList.remove('holding');if(len<SLING_DEAD||game.charge<=0){game.cancel();toast('Sapan bırakıldı · sıçrama yok');}else game.release();}
