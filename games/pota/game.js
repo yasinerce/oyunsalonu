@@ -4,7 +4,7 @@ window.__POTA_YUKLENDI=true;
 (function(){
   function isaret(){
     var v=document.querySelector('.ver');
-    if(v)v.textContent='SÜRÜM 1.1.6';
+    if(v)v.textContent='SÜRÜM 1.1.7';
   }
   if(document.readyState==='loading')
     document.addEventListener('DOMContentLoaded',isaret);
@@ -24,7 +24,7 @@ if(typeof Matter==='undefined'){
   throw new Error('Matter.js yuklenemedi');
 }
 const {Engine,World,Bodies,Body,Composite,Events,Vector,Sleeping}=Matter;
-const VERSION='1.1.6';
+const VERSION='1.1.7';
 
 /* Kalıcı web/WebView kaydı. Depolama engellenirse oyun bellekle sürer. */
 const Store=(()=>{
@@ -1395,7 +1395,22 @@ document.getElementById('p-yes').onclick=()=>{
   pausedEl.classList.remove('show');
   reset();
 };
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&started&&!gameOver){paused=true;pausedEl.classList.add('show');}});
+/* Mobil tarayıcılar (özellikle iOS/WebKit) arka plandaki sekmenin ekran dışı tuvallerini
+   bellekten atabiliyor: geri dönünce küreler, pota içi ve paneller boş çiziliyordu.
+   Sekme bir süre gizli kaldıysa tüm pişmiş dokular yeniden pişirilir. */
+let hiddenAt=0;
+function rebakeAll(){
+  try{
+    haloCache.clear();SS=targetSS();buildTextures();bakeSpheres();
+    while(bakeQueue.length)bakeStep();
+    vignette=null;
+  }catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){hiddenAt=performance.now();if(started&&!gameOver){paused=true;pausedEl.classList.add('show');}}
+  else if(hiddenAt)rebakeAll();
+});
+addEventListener('pageshow',e=>{if(e.persisted)rebakeAll();});
 const seedLine=document.getElementById('seedline');
 function setMode(m){
   mode=m;
