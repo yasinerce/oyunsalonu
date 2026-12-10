@@ -1,6 +1,13 @@
 (function(root){
 'use strict';
-const iso=(x,z,h=0)=>({x:(x-z)*.8660254,y:(x+z)*.5-h}),palettes=[['#75cfc2','#387e79','#235a60'],['#e9b774','#ad7849','#7e5137'],['#8eabe0','#526ca1','#354569'],['#ba9fda','#80679d','#56466d'],['#9ac8b0','#5b8f7c','#3a655b']];
+const iso=(x,z,h=0)=>({x:(x-z)*.8660254,y:(x+z)*.5-h}),palettes=[['#75cfc2','#387e79','#235a60'],['#e9b774','#ad7849','#7e5137'],['#8eabe0','#526ca1','#354569'],['#ba9fda','#80679d','#56466d'],['#9ac8b0','#5b8f7c','#3a655b'],
+ ['#e39a6b','#a35c3c','#6e3a28'],['#e7c07a','#a8803f','#73552a'],['#c9775f','#8c4636','#5e2c24'],['#d9b48a','#9a744f','#694c33'],
+ ['#9fb5bd','#5f7780','#3d5058'],['#8aa5b8','#4f6a80','#334657'],['#b3c0b5','#6f8478','#4a5a51'],
+ ['#c7a6f0','#8462b0','#593f7d'],['#8fd8e8','#4a96a8','#2f6674'],['#e6a6d6','#a15f93','#6c3e63'],
+ ['#f3d98b','#b89a4a','#80692f'],['#a9e0b4','#5f9e6d','#3d6b48'],['#f0b3a0','#b06e5c','#7a4a3d']];
+// Bölge atmosferi: arka plan üç rengi ve uçuşan zerreler. Geçişte renkler yavaşça karışır.
+const REGION_SKY={kiyi:['#122636','#1b3642','#1e3e46','#c1eadd'],kanyon:['#2a1c16','#432a1f','#5a3524','#f2c79a'],sis:['#0c1219','#152029','#1b2a33','#cfe2ea'],kristal:['#170f2a','#24183f','#2c1d4d','#d9c4ff'],gok:['#23304f','#3d4371','#6b5a85','#ffe6b8']};
+const hexRgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),rgbHex=a=>'#'+a.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
 const path=(c,ps)=>{c.beginPath();ps.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.closePath();};
 class Scene{
 constructor(c){this.c=c;this.camera={x:0,y:0};this.initial=true;this.w=390;this.h=700;this.scale=1;this.reduced=false;}
@@ -61,7 +68,16 @@ shards(game,dt){const c=this.c;this.debris??=[];this.broken??=new Set();if(this.
   const topP=pts.map(q=>this.project(q.x,q.z,d.h)),botP=pts.map(q=>this.project(q.x,q.z,d.h-d.depth)),N=pts.length;c.save();c.globalAlpha=Math.max(0,1-Math.max(0,d.age-1)/.6);
   c.fillStyle=d.side;c.beginPath();for(let i=0;i<N;i++){const j=(i+1)%N;c.moveTo(topP[i].x,topP[i].y);c.lineTo(topP[j].x,topP[j].y);c.lineTo(botP[j].x,botP[j].y);c.lineTo(botP[i].x,botP[i].y);c.closePath();}c.fill();
   c.fillStyle=d.top;path(c,topP);c.fill();c.strokeStyle='#00000033';c.lineWidth=1;c.stroke();c.restore();}}
-draw(game,dt=0){let c=this.c,w=this.w,h=this.h;this.focus(game,dt);let bg=c.createLinearGradient(0,0,w,h);const tint={kat:['#2a2219','#3a2f22','#40342a'],ikiz:['#132a33','#1c3a45','#20434e'],aim:['#1d2a24','#27382c','#2c3f30'],wind:['#16222e','#22323f','#2a3b49'],crack:['#2a2420','#3a2c24','#3f3026'],dark:['#070b12','#0b111a','#0d151e'],pulse:['#1d1a33','#2a2546','#2f2a4e']}[game.tutorial?'':game.target.zone||game.origin.zone]||['#122636','#1b3642','#1e3e46'];bg.addColorStop(0,tint[0]);bg.addColorStop(.65,tint[1]);bg.addColorStop(1,tint[2]);c.fillStyle=bg;c.fillRect(0,0,w,h);for(let i=0;i<32;i++){c.beginPath();let x=(i*89+29)%w,y=(i*137+67)%h;c.arc(x,y,i%3===0?1: .6,0,Math.PI*2);c.fillStyle='#c1eadd25';c.fill();}
+atmosphere(key,mote,dt){const c=this.c,w=this.w,h=this.h,t=(this.atmoT=(this.atmoT||0)+dt);c.save();
+ if(key==='sis'){for(let i=0;i<3;i++){const y=h*(.3+i*.22)+Math.sin(t*.2+i)*12,x=((t*(8+i*4)+i*170)%(w+400))-200,g=c.createRadialGradient(x,y,0,x,y,260);g.addColorStop(0,'#cfe2ea14');g.addColorStop(1,'#cfe2ea00');c.fillStyle=g;c.fillRect(x-260,y-260,520,520);}}
+ for(let i=0;i<32;i++){let x=(i*89+29)%w,y=(i*137+67)%h,a=.15,rr=i%3===0?1:.6;
+  if(key==='kanyon'){x=(x+t*(6+i%5*3))%w;y=(y+Math.sin(t*.7+i)*4);a=.22;}
+  else if(key==='kristal'){a=.12+.25*Math.max(0,Math.sin(t*1.3+i*1.7));rr*=1.3;}
+  else if(key==='gok'){y=(y-t*(3+i%4*2)+h*4)%h;a=.2;}
+  else if(key==='sis'){a=.08;}
+  c.globalAlpha=a;c.fillStyle=mote;c.beginPath();c.arc(x,y,rr,0,Math.PI*2);c.fill();}
+ c.restore();}
+draw(game,dt=0){let c=this.c,w=this.w,h=this.h;this.focus(game,dt);let bg=c.createLinearGradient(0,0,w,h);const regKey=game.tutorial?'kiyi':(root.SicraCore.REGIONS[game.target.region??0]||{}).key||'kiyi',want=REGION_SKY[regKey].map(hexRgb);if(!this.sky)this.sky=want.map(a=>a.slice());else{const k=1-Math.exp(-dt*1.2);this.sky.forEach((a,i)=>a.forEach((v,j)=>a[j]+=(want[i][j]-v)*k));}const tint0={kat:['#2a2219','#3a2f22','#40342a'],ikiz:['#132a33','#1c3a45','#20434e'],aim:['#1d2a24','#27382c','#2c3f30'],wind:['#16222e','#22323f','#2a3b49'],crack:['#2a2420','#3a2c24','#3f3026'],dark:['#070b12','#0b111a','#0d151e'],pulse:['#1d1a33','#2a2546','#2f2a4e']}[game.tutorial?'':game.target.zone||game.origin.zone]||['#122636','#1b3642','#1e3e46'];const tint=this.sky.map(rgbHex);bg.addColorStop(0,tint[0]);bg.addColorStop(.65,tint[1]);bg.addColorStop(1,tint[2]);c.fillStyle=bg;c.fillRect(0,0,w,h);this.atmosphere(regKey,tint[3],dt);
 if(!game.tutorial&&(game.target.zone==='kat'||game.origin.zone==='kat'||game.target.zone==='ikiz')){const P=game.origin,G=80,N=9,gx=Math.round(P.x/G)*G,gz=Math.round(P.z/G)*G,hh=-30;c.save();c.strokeStyle='#ffffff';c.lineWidth=1;for(let k=-N;k<=N;k++){c.globalAlpha=k%2?.035:.06;let a=this.project(gx+k*G,gz-N*G,hh),b=this.project(gx+k*G,gz+N*G,hh);c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();a=this.project(gx-N*G,gz+k*G,hh);b=this.project(gx+N*G,gz+k*G,hh);c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();}
   // Her adanın zemine düşen dikey izi ve gölgesi: nerede durduğunu düzlemde gösterir.
   for(const p of [game.origin,game.target,...(game.target.alts||[]),game.platforms[game.current+2]].filter(Boolean)){const top=this.project(p.x,p.z,p.h-(p.depth??20)),g=this.project(p.x,p.z,hh);c.globalAlpha=.12;c.setLineDash([2,4]);c.beginPath();c.moveTo(top.x,top.y);c.lineTo(g.x,g.y);c.stroke();c.setLineDash([]);c.globalAlpha=.16;c.fillStyle='#000';c.beginPath();c.ellipse(g.x,g.y,(p.r||30)*.866*this.scale,(p.r||30)*.5*this.scale,0,0,Math.PI*2);c.fill();}c.restore();}

@@ -8,6 +8,7 @@
 
 
 /* Bölge vurgusu */
-body[data-zone=crack] #mode-label{color:#f0a564}
-body[data-zone=dark] #mode-label{color:#8fb6dd}
-body[data-zone=pulse] #mode-label{color:#c9a7ff}
+body[data-region=kanyon] #mode-label{color:#f0a564}
+body[data-region=sis] #mode-label{color:#a9c4d6}
+body[data-region=kristal] #mode-label{color:#c9a7ff}
+body[data-region=gok] #mode-label{color:#ffd98f}
