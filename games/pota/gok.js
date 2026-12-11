@@ -33,7 +33,7 @@ const GOK_GUIDE={
   lead:'Buzul çöktü ve gök yarıldı. Artık tepeden göktaşları düşüyor; değdikleri metalleri camdan gök metallerine çeviriyorlar. Yerçekimi azaldı, metaller daha yavaş düşüyor.',
   goal:'Hedef: gök metallerini büyüt ve zirveye, <b>METEOR KALBİ</b>\'ne ulaş. Soldaki merdiven artık gök metallerini gösteriyor.',
   rules:[
-    ['☄','Göktaşı oluğu','Skorun altındaki oluk birleşmelerle ve kendiliğinden dolar (yaklaşık 45 sn). Dolunca bir göktaşı düşer. Pota dolmaya yaklaştıkça oluk 6 kata kadar hızlanır ve göktaşı en yüksek yığına iner.'],
+    ['☄','Göktaşı oluğu','Skorun altındaki oluk birleşmelerle ve kendiliğinden dolar (yaklaşık 75 sn). Dolunca bir göktaşı düşer. Pota dolmaya yaklaştıkça oluk 6 kata kadar hızlanır ve göktaşı en yüksek yığına iner.'],
     ['◐','Dönüşüm','Göktaşı değdiği ilk klasik metali aynı kademedeki gök metaline çevirir: Kum → Tektit, Bakır → Şreibersit … Yıldız Çeliği → Meteor Kalbi. Hiçbir metale değmezse ufalanır.'],
     ['⬡','Gök birleşmesi','Gök metali kendi klasik eşiyle ya da aynı gök metaliyle birleşir ve bir üst gök metali olur. Klasik metaller kendi aralarında eskisi gibi birleşir.'],
     ['◎','Ağırlık','Her metalin gerçek yoğunluğa dayalı ağırlığı var. Gök metalleri klasik eşlerinden küçüktür. Pota bu çağda daralmaz, cüruf düşmez.'],
@@ -85,7 +85,7 @@ function tickStar(dt,spill){
   if(!starTimer&&starHeat<100&&!(gokTut&&gokTut.step<4)){
     starDanger=furnaceDanger();
     const tutBoost=gokTut&&gokTut.step===4?3:1;      // öğretici: oluk hızlı dolsun
-    starHeat=Math.min(100,starHeat+dt/1000*(100/45)*(1+5*starDanger)*tutBoost);
+    starHeat=Math.min(100,starHeat+dt/1000*(100/75)*(1+5*starDanger)*tutBoost);
   }
   if(starHeat<100)return;
   if(gokTut&&gokTut.step<4)return;                 // öğretici 1–3: oluk dolu olsa da göktaşı bekler
@@ -143,7 +143,7 @@ function starFusion(x,y){
     starHeat=100;blooms.push({x,y,r:120,t:0});shakeMag=10;toast('YILDIZ ÇEKİRDEĞİ');
     beep(660,.6,'sine',.16);return;
   }
-  evolved=true;
+  evolved=true;gokStep=physStep;
   if(!sprLit[STAR_CORE])bakeOne(STAR_CORE);
   for(let t=GOK0;t<=GOKTASI;t++)if(!sprLit[t])bakeOne(t);
   const hx=Math.max(110,Math.min(W-90,x));
@@ -379,6 +379,7 @@ function mergePartners(t,b){
   if(b.isStatic||b.plugin.dead||b.plugin.frozen||bt===undefined||bt<0)return false;
   if(t===KRISTAL)return bt>=0&&bt<MAXT-1;               // kristal: Platin'e kadar her metal
   if(evolved&&t<=MAXT)return bt===t||bt===GOK0+t;      // Gök: klasik eş + gök karşılığı
+  if(evolved&&isGok(t))return bt===t||bt===t-GOK0;      // düşen gök metali: gök eşi + klasik karşılığı
   return bt===t&&t<=MAXT;
 }
 function drawMergeHints(now){

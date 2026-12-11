@@ -1,13 +1,13 @@
 /* Yerel dosyalar kurulumda birlikte önbelleğe alınır. */
-const SURUM='pota-v1.1.7';
+const SURUM='pota-v1.1.8';
 const YEREL=[
   "./",
   "./index.html",
   "./boot.js",
   "./game.js",
-  "./game.js?theme=salon-1&v=3-arkaplan",
+  "./game.js?theme=salon-1&v=4-gokdusus",
   "./gok.js",
-  "./gok.js?v=2-boyut",
+  "./gok.js?v=4-gokdusus",
   "./buzul.js",
   "./buzul.js?v=2-boyut",
   "../../game-theme.css",

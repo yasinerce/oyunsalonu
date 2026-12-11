@@ -4,7 +4,7 @@ window.__POTA_YUKLENDI=true;
 (function(){
   function isaret(){
     var v=document.querySelector('.ver');
-    if(v)v.textContent='SÜRÜM 1.1.7';
+    if(v)v.textContent='SÜRÜM 1.1.8';
   }
   if(document.readyState==='loading')
     document.addEventListener('DOMContentLoaded',isaret);
@@ -24,7 +24,7 @@ if(typeof Matter==='undefined'){
   throw new Error('Matter.js yuklenemedi');
 }
 const {Engine,World,Bodies,Body,Composite,Events,Vector,Sleeping}=Matter;
-const VERSION='1.1.7';
+const VERSION='1.1.8';
 
 /* Kalıcı web/WebView kaydı. Depolama engellenirse oyun bellekle sürer. */
 const Store=(()=>{
@@ -80,6 +80,10 @@ const STAR_CORE=MAXT+1, STAR_WARNING=1800;
 // ?deney=yildiz yalnızca deneme kısayolu: oyun iki Yıldız Çeliği ile başlar.
 // Evrim her oyunda, iki Yıldız Çeliği birleşince başlar ve oyun bitene kadar sürer.
 let evolved=false;
+/* Gök'te bir süre sonra sıradaki taşlar da gök metali olabilir; yalnızca bu oyunda
+   potada oluşmuş (göktaşıyla açılmış) küçük gök metalleri gelir. */
+let gokStep=null,gokDropShown=false;const gokOpen=new Set();
+const GOK_DROP_AFTER=40,GOK_DROP_RAMP=60,GOK_DROP_MAX=.4;
 const starEvolved=()=>evolved;
 // Arayüz ocak görünümüne ancak tavan yarıldığında geçer (geçişin ortasında değil)
 const evolvedShown=()=>evolved&&(!cine||cine.hit);
@@ -690,7 +694,7 @@ function reset(){
   engine.enableSleeping=false;
   acc=0;
   burnUses=0;coolStar();
-  score=0;combo=0;maxCombo=0;heat=0;peak=-1;gokPeak=-1;merges=0;dropCount=0;
+  score=0;combo=0;maxCombo=0;heat=0;peak=-1;gokPeak=-1;merges=0;dropCount=0;gokStep=null;gokOpen.clear();gokDropShown=false;
   buzTut=null;bBurn.classList.remove('tut-glow');
   buzulOn=false;buzCine=null;snow=[];buzStage=0;buzKor=null;tipi=null;buzulDone=false;buzQ=[];
   inset=targetInset=BASE_INSET;
@@ -782,6 +786,13 @@ let last2=[-1,-1];
 function rnd(){
   const piece=pickDrop(dropRand,last2,peak);
   last2=[last2[1],piece];
+  if(evolved&&gokStep!==null&&gokOpen.has(piece)){
+    const sec=(physStep-gokStep)*FIXED/1000,p=Math.max(0,Math.min(1,(sec-GOK_DROP_AFTER)/GOK_DROP_RAMP))*GOK_DROP_MAX;
+    if(p>0&&dropRand()<p){
+      if(!gokDropShown){gokDropShown=true;toast('ARTIK GÖK METALİ DE DÜŞÜYOR');}
+      return GOK0+piece;
+    }
+  }
   return piece;
 }
 
@@ -992,7 +1003,7 @@ function flush(){
     const chainK=(buzulOn&&(a.plugin.thaw>physStep||b.plugin.thaw>physStep))?2:1;
     const gain=chainK*Math.round(out===GOKTASI?30:conv?(out-GOK0+1)*15:isGok(out)?(out-GOK0+1)*20*m:out*10*m);
     score+=gain;scorePunch=1;
-    if(starEvolved())starHeat=Math.min(100,starHeat+Math.round((8+Math.min(6,(combo-1)*2))*(isGok(out)?1.5:1)));
+    if(starEvolved())starHeat=Math.min(100,starHeat+Math.round((5+Math.min(4,(combo-1)*1.5))*(isGok(out)?1.3:1)));
     if(score>best){best=score;saveBest(best);}
     /* Eskiden 4+kademe*1.5 idi: geç oyunda üç birleştirme Ergit'e yetiyor,
        yetenekler ilerledikçe UCUZLUYORDU. Eğim düşürüldü.                   */
@@ -1001,7 +1012,7 @@ function flush(){
     if(combo>=2)tip('combo','Hızlı birleştirmeler çarpanı yükseltir');
     const previousDropMax=unlockedDropMax(peak);
     if(out<=STAR_CORE)peak=Math.max(peak,out);
-    else if(isGok(out))gokPeak=Math.max(gokPeak,out-GOK0);
+    else if(isGok(out)){gokPeak=Math.max(gokPeak,out-GOK0);if(out-GOK0<SPAWNABLE)gokOpen.add(out-GOK0);}
     const newDropMax=unlockedDropMax(peak);
     if(newDropMax>previousDropMax)toast('DÖKÜM AÇILDI: '+TIERS[newDropMax].n.toUpperCase());
 
@@ -1792,7 +1803,7 @@ function drawHeader(now){
     const qx=tx+26+(i-1)*38,r=12;
     if(sprShadow){ctx.globalAlpha=.6;ctx.drawImage(sprShadow,qx-r*1.15,ty+r*.45,r*2.3,r*.7);ctx.globalAlpha=1;}
     const qs=sprLit[queue[i]];
-    if(qs){ctx.drawImage(qs,qx-r,ty-r,r*2,r*2);ctx.drawImage(sprTex[queue[i]],qx-r,ty-r,r*2,r*2);}
+    if(qs){ctx.drawImage(qs,qx-r,ty-r,r*2,r*2);ctx.drawImage(sprTex[queue[i]],qx-r,ty-r,r*2,r*2);if(sprGloss[queue[i]])ctx.drawImage(sprGloss[queue[i]],qx-r,ty-r,r*2,r*2);}
     else{ctx.beginPath();ctx.arc(qx,ty,r,0,7);ctx.fillStyle=metalFill(qx,ty,r,t.c);ctx.fill();}
     ctx.font=`700 10px ${F_D}`;ctx.textAlign='center';
     dropText(t.s,qx,ty+3.5,'#fff6eb','rgba(0,0,0,.85)',1);
@@ -1964,7 +1975,8 @@ function draw(now){
     ctx.globalAlpha=dropReady?1:.3;
     const ls=sprLit[queue[0]];
     if(ls){ctx.drawImage(ls,dropX-t.r,py-t.r,t.r*2,t.r*2);
-           ctx.drawImage(sprTex[queue[0]],dropX-t.r,py-t.r,t.r*2,t.r*2);}
+           ctx.drawImage(sprTex[queue[0]],dropX-t.r,py-t.r,t.r*2,t.r*2);
+           if(sprGloss[queue[0]])ctx.drawImage(sprGloss[queue[0]],dropX-t.r,py-t.r,t.r*2,t.r*2);}
     else{ctx.beginPath();ctx.arc(dropX,py,t.r,0,7);ctx.fillStyle=t.c;ctx.fill();}
     ctx.globalAlpha=1;
   }
