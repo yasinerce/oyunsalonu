@@ -32,7 +32,7 @@ export async function loadCreature(base = './', v = '1') {
   const eyeMat = new THREE.MeshBasicMaterial({ color: 0xe9e4d6, fog: false });
   for (const s of [-1, 1]) {
     const e = new THREE.Mesh(new THREE.SphereGeometry(0.011, 8, 6), eyeMat);
-    e.position.set(s * 0.046, 0.165, -0.118); head.add(e);
+    e.position.set(s * 0.046, 0.165, -0.128); head.add(e);
   }
   const armG = geometry(bin, meta.kol);
   // sol kol: aynalanmış kopya (x → -x, üçgen sırası çevrilir)

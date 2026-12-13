@@ -116,7 +116,7 @@ function makeCreature() {
 }
 let creature = makeCreature();            // yontulmuş model yüklenene kadar basit siluet
 scene.add(creature);
-loadCreature('./', '1').then(m => {
+loadCreature('./', '2').then(m => {
   m.userData.arms[0].rotation.z = -0.07; m.userData.arms[1].rotation.z = 0.07;
   scene.remove(creature); creature = m; scene.add(m);
 }).catch(() => {});
