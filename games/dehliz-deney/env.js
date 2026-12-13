@@ -252,13 +252,12 @@ export function buildEnvironment(group, levelNo, m, H, avoid) {
   }
 
   // duvar izleri: çizik, el izi, yazı — duvara bakan koridor karelerinde
-  const words = ['KAÇ', 'ÇIK', 'BURADA', 'DUY'];
   const marks = shuffle(fl.slice()).slice(0, 3 + Math.min(4, levelNo));
   for (const [x, z] of marks) {
     const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dz]) => solid(m, x + dx, z + dz));
     if (!dirs.length) continue;
     const [dx, dz] = dirs[Math.floor(Math.random() * dirs.length)];
-    const r = Math.random(), kind = r < 0.4 ? 'claw' : r < 0.7 ? 'hand' : words[Math.floor(Math.random() * words.length)];
+    const kind = Math.random() < 0.6 ? 'claw' : 'hand';
     const mat = new THREE.MeshStandardMaterial({ map: decalTex(kind), transparent: true, depthWrite: false, roughness: 0.9,
       polygonOffset: true, polygonOffsetFactor: -2 });
     const pl = new THREE.Mesh(new THREE.PlaneGeometry(kind === 'claw' || kind === 'hand' ? 0.8 : 1.1, kind === 'claw' || kind === 'hand' ? 0.8 : 1.1), mat);

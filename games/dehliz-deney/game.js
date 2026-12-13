@@ -182,7 +182,7 @@ function startLevel(keepPlayer = false) {
   const [cx, cz] = tileCenter(S.lay.lair);
   S.cr = { x: cx, z: cz, state: 'dormant', wake: Math.max(6, 13 - S.level), path: [], think: 0, searchT: 0, last: null, face: 0, seen: false };
   $('key').classList.remove('got');
-  $('level').textContent = 'BÖLÜM ' + S.level;
+  $('place').textContent = roman(S.level) + ' · ' + placeName(S.level);
 }
 
 /* ───────── giriş ───────── */
@@ -220,9 +220,11 @@ canvas.addEventListener('pointermove', e => {
     const l = Math.hypot(dx, dy);
     if (l > JOY_R) { dx *= JOY_R / l; dy *= JOY_R / l; }
     joy.x = dx / JOY_R; joy.y = dy / JOY_R;
+    if (Math.hypot(dx, dy) > 20) coachMove = true;
     $('knob').style.transform = `translate(${dx}px,${dy}px)`;
   } else if (e.pointerId === look.id) {
     turn((e.clientX - look.x) * 0.0062, (e.clientY - look.y) * 0.0052);
+    if (Math.abs(e.clientX - look.x) > 2) coachLook = true;
     look.x = e.clientX; look.y = e.clientY;
   }
 });
@@ -253,13 +255,16 @@ function readInput() {
 }
 
 function toggleFlash() {
-  if (S.battery <= 0) { toast('Pil bitti'); return; }
+  if (S.battery <= 0) { toast('Pil bitti.'); return; }
   S.flashOn = !S.flashOn; sound.click();
   $('flashBtn').classList.toggle('off', !S.flashOn);
 }
 $('flashBtn').addEventListener('pointerdown', e => { e.stopPropagation(); if (S.mode === 'play') toggleFlash(); });
 
 /* ───────── yardımcılar ───────── */
+const PLACES = ['Kazan Dairesi', 'Eski Arşiv', 'Çamaşırhane', 'Morg', 'Su Tahliyesi', 'Kömürlük', 'Kuyu Dibi'];
+const placeName = n => PLACES[(n - 1) % PLACES.length];
+const roman = n => { let s = ''; for (const [v, r] of [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']]) while (n >= v) { s += r; n -= v; } return s; };
 let toastTimer = 0;
 function toast(msg, ms = 2200) {
   const t = $('toast'); t.textContent = msg; t.classList.add('show');
@@ -375,7 +380,7 @@ function update(dt) {
   // pil
   if (S.flashOn) {
     S.battery = Math.max(0, S.battery - dt * 0.62);
-    if (S.battery <= 0) { S.flashOn = false; $('flashBtn').classList.add('off'); toast('Pil bitti'); }
+    if (S.battery <= 0) { S.flashOn = false; $('flashBtn').classList.add('off'); toast('Fener söndü. Pil bitti.', 2800); }
   }
   // eşyalar
   for (const it of S.items) {
@@ -384,17 +389,18 @@ function update(dt) {
     it.obj.position.y += Math.sin(S.t * 2 + it.x) * dt * 0.05;
     if (Math.hypot(S.px - it.x, S.pz - it.z) < 0.9) {
       it.taken = true; it.obj.visible = false;
-      if (it.type === 'key') { S.hasKey = true; $('key').classList.add('got'); sound.pickup(true); toast('ANAHTAR ALINDI · Çıkışı bul', 2800); }
-      else { S.battery = Math.min(100, S.battery + 45); sound.pickup(); toast('PİL +45'); if (!S.flashOn) { S.flashOn = true; $('flashBtn').classList.remove('off'); } }
+      if (it.type === 'key') { S.hasKey = true; $('key').classList.add('got'); sound.pickup(true); toast('Anahtarı aldın. Şimdi çıkışı bul.', 3000); }
+      else { S.battery = Math.min(100, S.battery + 45); sound.pickup(); toast('Yedek pil.'); if (!S.flashOn) { S.flashOn = true; $('flashBtn').classList.remove('off'); } }
     }
   }
+  if ((coachMove && coachLook) || (!touch && S.t > 7)) { if ($('coach').classList.contains('show') || !store.get('coached')) { coach(false); store.set('coached', '1'); } }
   markTile();
   guide(dt);
   // çıkış
   const de = Math.hypot(S.px - S.exitPos[0], S.pz - S.exitPos[1]);
   if (de < 1.0) {
     if (S.hasKey) { win(); return; }
-    if (S.t - S.lockedToast > 4) { S.lockedToast = S.t; toast('Kapı kilitli. Anahtar lazım.'); }
+    if (S.t - S.lockedToast > 4) { S.lockedToast = S.t; toast('Kilitli. Anahtar lazım.'); }
   }
   // varlık
   const dc = updateCreature(dt);
@@ -455,7 +461,6 @@ function guide(dt) {
   el.firstElementChild.style.transform = `rotate(${-ang}rad)`;
   el.classList.toggle('exit', S.hasKey);
   el.classList.toggle('near', S.guideLen < 4);
-  $('guideText').textContent = (S.hasKey ? 'ÇIKIŞ ' : 'ANAHTAR ') + S.guideLen * TILE + ' m';
   if (S.beaconT <= 0) {
     S.beaconT = 3.2;
     sound.beacon({ x: wx, z: wz }, Math.max(0.25, 1 - S.guideLen / 40), S.hasKey);
@@ -483,29 +488,33 @@ function updateCaught(dt) {
   S.flashOn = true;
   if (S.caughtT > 1.5 && S.mode === 'caught') {
     S.mode = 'dead';
-    $('deadInfo').textContent = 'Bölüm ' + S.level + (S.level > 1 ? ' · ' + (S.level - 1) + ' bölüm geçtin' : '');
-    show('dead');
+    $('deadInfo').textContent = placeName(S.level) + (S.level > 1 ? ' · ' + (S.level - 1) + ' kat atlattın' : '');
+    $('hud').hidden = true; show('dead');
   }
 }
 
+// Kat geçişi: kapı gıcırdar, ekran kararır, yeni katın adı belirir, karanlıktan açılır.
+function card(n, then) {
+  $('cardNum').textContent = roman(n); $('cardName').textContent = placeName(n);
+  show('card'); setTimeout(() => { show('card', false); then?.(); }, 3000);
+}
 function win() {
   S.mode = 'win';
   sound.doorOpen();
   document.exitPointerLock?.();
-  $('winTitle').textContent = 'BÖLÜM ' + S.level + ' GEÇİLDİ';
-  $('winInfo').textContent = 'Daha derine iniyorsun…';
-  show('win');
+  $('fade').classList.add('on');
   store.set('best', Math.max(+store.get('best') || 0, S.level));
   setTimeout(() => {
     S.level++; S.seed = (Math.random() * 1e9) | 0;
-    startLevel(); show('win', false); S.mode = 'play';
-    toast('BÖLÜM ' + S.level, 1800);
-  }, 2600);
+    startLevel();
+    card(S.level, () => { $('fade').classList.remove('on'); S.mode = 'play'; if (!touch) canvas.requestPointerLock?.(); });
+  }, 1300);
 }
 
 function pause() {
   if (S.mode !== 'play') return;
   S.mode = 'paused'; show('pause'); sound.pause(); document.exitPointerLock?.();
+  $('muteBtn').textContent = 'Ses: ' + (sound.muted ? 'kapalı' : 'açık');
   joy.id = look.id = null; $('joy').classList.remove('show');
 }
 function resume() {
@@ -538,7 +547,7 @@ function render(dt) {
     if (solid(S.lay.m, tileOf(S.px - Math.sin(S.yaw) * d), tileOf(S.pz - Math.cos(S.yaw) * d))) { front = d; break; }
   }
   const near01 = Math.max(0.22, Math.min(1, Math.pow(front / 1.6, 1.5)));
-  flash.intensity = S.flashOn ? 60 * level01 * flick * near01 : 0;
+  flash.intensity = S.flashOn ? 60 * level01 * flick * near01 * (S.mode === 'title' ? 0.45 : 1) : 0;
   nearGlow.intensity = S.flashOn ? 0.5 : 0.18;
   hemi.intensity = S.flashOn ? 0.3 : 0.16;
 
@@ -605,7 +614,7 @@ function frame(now) {
 }
 
 /* ───────── film greni ───────── */
-const gc = $('grain'), gx = gc.getContext('2d'), gimg = gx.createImageData(96, 96);
+const gc = $('grain'), gx = gc.getContext('2d'), gimg = gx.createImageData(gc.width, gc.height);
 let gT = 0;
 function grain(now) {
   if (now - gT < 70) return; gT = now;
@@ -628,23 +637,43 @@ addEventListener('resize', resize);
 resize();
 
 /* ───────── ekranlar ───────── */
-$('controlsHint').innerHTML = touch
-  ? 'Sol taraf: yürü (sonuna kadar it: koş)<br>Sağ taraf: kaydırarak bak<br>Fener düğmesi: aç / kapat'
-  : 'WASD: yürü · Shift: koş · Fare: bak<br>F: fener · Esc: duraklat';
-const bestLv = +store.get('best') || 0;
-$('best').textContent = bestLv ? 'EN DERİN: BÖLÜM ' + (bestLv + 1) : '';
+function showBest() {
+  const b = +store.get('best') || 0;
+  $('best').textContent = b ? 'en derin kat: ' + roman(b + 1) + ' · ' + placeName(b + 1) : '';
+}
+showBest();
 
+// İlk oyunda kontrol ipuçları: kullanıcı yürüyüp bakınca kaybolur.
+let coachMove = false, coachLook = false;
+function coach(on) {
+  if (touch) $('coach').classList.toggle('show', on);
+  else { $('coachDesk').classList.toggle('show', on); if (on) setTimeout(() => $('coachDesk').classList.remove('show'), 7000); }
+}
 function begin() {
   sound.start();
   S.level = 1; S.battery = 100; S.seed = (Math.random() * 1e9) | 0;
   startLevel();
-  ['title', 'dead'].forEach(id => show(id, false));
-  $('hud').hidden = false;
+  ['title', 'dead', 'pause'].forEach(id => show(id, false));
+  $('fade').classList.add('on');
   $('flashBtn').classList.remove('off');
-  S.mode = 'play';
-  toast('Anahtarı bul', 2400);
-  if (!touch) canvas.requestPointerLock?.();
+  S.mode = 'card';
+  card(1, () => {
+    $('hud').hidden = false; $('fade').classList.remove('on'); S.mode = 'play';
+    toast('Anahtarı bul.', 2600);
+    if (!store.get('coached')) { coachMove = coachLook = false; coach(true); }
+    if (!touch) canvas.requestPointerLock?.();
+  });
 }
+function toMenu() {
+  ['pause', 'dead'].forEach(id => show(id, false));
+  $('hud').hidden = true; S.mode = 'title'; show('title'); showBest();
+  S.seed = 7; S.lay = layout(1, 7); buildLevel(); titleView(); S.flashOn = true;
+  S.cr.state = 'dormant'; S.cr.x = S.cr.z = -80; sound.setCreature({ x: -80, z: -80 }, false, false); sound.hum(0); sound.resume();
+  idle();
+}
+$('muteBtn').addEventListener('click', () => { sound.setMuted(!sound.muted); $('muteBtn').textContent = 'Ses: ' + (sound.muted ? 'kapalı' : 'açık'); });
+$('menuBtn').addEventListener('click', toMenu);
+$('menuBtn2').addEventListener('click', toMenu);
 $('enter').addEventListener('click', begin);
 $('again').addEventListener('click', begin);
 $('resume').addEventListener('click', resume);
@@ -663,10 +692,21 @@ canvas.addEventListener('webglcontextrestored', () => { if (S.lay) buildLevel();
 
 // Başlık arkasında yavaşça dönen bir koridor
 S.seed = 7; S.lay = layout(1, 7); buildLevel();
-{ const [sx, sz] = tileCenter(S.lay.start); S.px = sx; S.pz = sz; }
+titleView();
 S.cr = { x: -50, z: -50, state: 'dormant', path: [], face: 0 };
-(function idle() {
-  if (S.mode === 'title') { S.yaw += 0.0016; S.t += 0.016; }
-  if (S.mode === 'title') requestAnimationFrame(idle);
-})();
+// Başlıkta: en uzun düz koridora bakan, hafifçe salınan bir kamera
+function titleView() {
+  const m = S.lay.m; let best = null;
+  for (const [x, z] of floors(m)) for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    let k = 0; while (!solid(m, x + dx * (k + 1), z + dz * (k + 1))) k++;
+    if (!best || k > best[0]) best = [k, x, z, dx, dz];
+  }
+  const [, x, z, dx, dz] = best;
+  [S.px, S.pz] = tileCenter([x, z]); S.titleYaw = Math.atan2(dx, dz) + Math.PI; S.pitch = -0.04;
+}
+function idle() {
+  if (S.mode !== 'title') return;
+  S.t += 0.016; S.yaw = S.titleYaw + Math.sin(S.t * 0.25) * 0.12; requestAnimationFrame(idle);
+}
+idle();
 requestAnimationFrame(frame);

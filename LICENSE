@@ -10,6 +10,6 @@ of Yasin Erce. No part may be copied, modified, distributed, republished or used
 commercially without prior written permission. Viewing the repository and playing
 the published games in a browser is permitted.
 
-İstisna / Exception: games/pota/vendor, games/pota/fonts ve games/dehliz-deney/vendor
-içindeki üçüncü taraf dosyalar kendi lisanslarına tabidir (Matter.js — MIT;
-fontlar — SIL OFL 1.1; three.js — MIT).
+İstisna / Exception: games/pota/vendor, games/pota/fonts, games/dehliz-deney/vendor ve
+games/dehliz-deney/fonts içindeki üçüncü taraf dosyalar kendi lisanslarına tabidir
+(Matter.js — MIT; fontlar — SIL OFL 1.1; three.js — MIT).
