@@ -2,6 +2,7 @@
 import * as THREE from './vendor/three.module.js';
 import { TILE, layout, solid, bfs, path, lineOfSight, floors } from './maze.js';
 import { Sound } from './audio.js';
+import { loadCreature } from './model.js';
 
 const H = 2.6, EYE = 1.55, PR = 0.3;
 const WALK = 2.1, RUN = 3.9;
@@ -141,8 +142,12 @@ function makeCreature() {
   grp.userData = { head, arms };
   return grp;
 }
-const creature = makeCreature();
+let creature = makeCreature();            // yontulmuş model yüklenene kadar basit siluet
 scene.add(creature);
+loadCreature('./', '1').then(m => {
+  m.userData.arms[0].rotation.z = -0.07; m.userData.arms[1].rotation.z = 0.07;
+  scene.remove(creature); creature = m; scene.add(m);
+}).catch(() => {});
 
 /* ───────── durum ───────── */
 const S = {
