@@ -132,6 +132,21 @@ export class Sound {
     });
   }
 
+  // Yol gösteren çan: verilen konumdan (koridor boyunca bir sonraki dönemeç) yumuşak bir tını.
+  beacon(pos, vol, exit) {
+    if (!this.ctx) return;
+    const ctx = this.ctx, t = ctx.currentTime, p = ctx.createPanner();
+    p.panningModel = 'HRTF'; p.distanceModel = 'inverse'; p.refDistance = 2; p.rolloffFactor = 0.6;
+    if (p.positionX) { p.positionX.value = pos.x; p.positionY.value = 1.4; p.positionZ.value = pos.z; } else p.setPosition(pos.x, 1.4, pos.z);
+    p.connect(this.master);
+    (exit ? [392, 523.3] : [880, 1318.5]).forEach((f, i) => {
+      const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0, t + i * 0.14); g.gain.linearRampToValueAtTime(0.16 * vol, t + i * 0.14 + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0006, t + i * 0.14 + 1.3);
+      o.connect(g).connect(p); o.start(t + i * 0.14); o.stop(t + i * 0.14 + 1.4);
+    });
+  }
+
   click() { if (this.ctx) this.burst({ freq: 2400, type: 'highpass', dur: 0.03, gain: 0.25 }); }
 
   scream() {

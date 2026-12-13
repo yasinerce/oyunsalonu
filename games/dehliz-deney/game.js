@@ -62,6 +62,10 @@ function speckle(g, s, n, color, rmin, rmax, amin, amax) {
   }
   g.globalAlpha = 1;
 }
+const chalkTex = () => tex(128, (g, s) => {
+  g.strokeStyle = 'rgba(225,222,210,.75)'; g.lineWidth = 7; g.lineCap = 'round'; g.lineJoin = 'round';
+  g.beginPath(); g.moveTo(64, 104); g.lineTo(64, 30); g.moveTo(38, 54); g.lineTo(64, 26); g.lineTo(90, 54); g.stroke();
+}, true);
 const makeDoorTex = () => tex(128, (g, s) => {
   g.fillStyle = '#4a2e22'; g.fillRect(0, 0, s, s);
   speckle(g, s, 300, '#6e3b22', 1, 4, 0.2, 0.6);
@@ -185,6 +189,10 @@ function buildLevel() {
   sign.lookAt(ex, 2.32, ez); level.add(sign);
   const sg = glowSprite(0x3cff8a, 1.4, 0.22); sg.position.copy(sign.position); level.add(sg);
   S.exitPos = [ex, ez];
+  // tebeşir izleri: geçtiğin karelerin zeminine yön oku (nereden geldiğini, nerelere girdiğini gösterir)
+  const chalk = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.75, 0.75).rotateX(-Math.PI / 2),
+    new THREE.MeshStandardMaterial({ map: chalkTex(), transparent: true, depthWrite: false, roughness: 1, polygonOffset: true, polygonOffsetFactor: -3 }), m.W * m.W);
+  chalk.count = 0; level.add(chalk); S.chalk = chalk; S.visited = new Set();
 }
 
 function startLevel(keepPlayer = false) {
@@ -195,7 +203,7 @@ function startLevel(keepPlayer = false) {
   S.px = sx; S.pz = sz; S.vx = S.vz = 0; S.pitch = 0;
   const open = [[1, 0], [0, 1], [-1, 0], [0, -1]].find(([dx, dz]) => !solid(m, 1 + dx, 1 + dz));
   S.yaw = Math.atan2(-open[0], -open[1]);           // açık koridora bak
-  S.hasKey = false; S.stamina = 100; S.battery = Math.min(100, Math.max(S.battery, 70)); S.flashOn = S.battery > 0;
+  S.hasKey = false; S.lastTile = null; S.guideT = 0; S.beaconT = 2; S.stamina = 100; S.battery = Math.min(100, Math.max(S.battery, 70)); S.flashOn = S.battery > 0;
   S.t = 0; S.knockT = 14 + Math.random() * 10;
   const [cx, cz] = tileCenter(S.lay.lair);
   S.cr = { x: cx, z: cz, state: 'dormant', wake: Math.max(6, 13 - S.level), path: [], think: 0, searchT: 0, last: null, face: 0, seen: false };
@@ -406,6 +414,8 @@ function update(dt) {
       else { S.battery = Math.min(100, S.battery + 45); sound.pickup(); toast('PİL +45'); if (!S.flashOn) { S.flashOn = true; $('flashBtn').classList.remove('off'); } }
     }
   }
+  markTile();
+  guide(dt);
   // çıkış
   const de = Math.hypot(S.px - S.exitPos[0], S.pz - S.exitPos[1]);
   if (de < 1.0) {
@@ -434,6 +444,48 @@ function update(dt) {
   bat.classList.toggle('low', S.battery < 20);
   $('stamina').classList.toggle('show', S.stamina < 99);
   $('stamina').firstElementChild.style.width = S.stamina + '%';
+}
+
+/* ───────── yön bulma ───────── */
+// Yeni bir kareye girince zemine, geldiğin yönü gösteren tebeşir oku çizilir.
+const chalkM = new THREE.Matrix4(), chalkQ = new THREE.Quaternion(), chalkUp = new THREE.Vector3(0, 1, 0);
+function markTile() {
+  const tx = tileOf(S.px), tz = tileOf(S.pz), k = tz * S.lay.m.W + tx;
+  if (S.lastTile && S.lastTile[0] === tx && S.lastTile[1] === tz) return;
+  const prev = S.lastTile; S.lastTile = [tx, tz];
+  if (!prev || S.visited.has(k) || S.chalk.count >= S.lay.m.W * S.lay.m.W) return;
+  S.visited.add(k);
+  const dx = tx - prev[0], dz = tz - prev[1];
+  chalkQ.setFromAxisAngle(chalkUp, Math.atan2(-dx, -dz) + (Math.random() - 0.5) * 0.25);
+  chalkM.compose(new THREE.Vector3((tx + 0.5) * TILE, 0.006, (tz + 0.5) * TILE), chalkQ, new THREE.Vector3(1, 1, 1));
+  S.chalk.setMatrixAt(S.chalk.count++, chalkM); S.chalk.instanceMatrix.needsUpdate = true;
+}
+// Pusula: hedefe (anahtar, sonra çıkış) giden en kısa yolun 2-3 kare ilerisini gösterir; çan sesi oradan gelir.
+function guide(dt) {
+  S.guideT = (S.guideT || 0) - dt; S.beaconT = (S.beaconT ?? 2) - dt;
+  const m = S.lay.m, tgt = S.hasKey ? S.lay.exit : S.lay.key;
+  if (S.guideT <= 0) {
+    S.guideT = 0.25;
+    const pt = path(m, tileOf(S.px), tileOf(S.pz), tgt[0], tgt[1]);
+    S.guideLen = pt.length;
+    // görünen en uzak yol noktası (köşeyi dönünce bir sonrakine geçer; ok duvarı göstermez)
+    let wp = pt[0] || tgt;
+    for (let i = 1; i < Math.min(4, pt.length); i++) {
+      const [cx, cz] = tileCenter(pt[i]);
+      if (lineOfSight(m, S.px, S.pz, cx, cz) && lineOfSight(m, S.px + 0.25, S.pz + 0.25, cx, cz) && lineOfSight(m, S.px - 0.25, S.pz - 0.25, cx, cz)) wp = pt[i]; else break;
+    }
+    S.guideWp = tileCenter(wp);
+  }
+  const [wx, wz] = S.guideWp, ang = Math.atan2(-(wx - S.px), -(wz - S.pz)) - S.yaw;
+  const el = $('guide');
+  el.firstElementChild.style.transform = `rotate(${-ang}rad)`;
+  el.classList.toggle('exit', S.hasKey);
+  el.classList.toggle('near', S.guideLen < 4);
+  $('guideText').textContent = (S.hasKey ? 'ÇIKIŞ ' : 'ANAHTAR ') + S.guideLen * TILE + ' m';
+  if (S.beaconT <= 0) {
+    S.beaconT = 3.2;
+    sound.beacon({ x: wx, z: wz }, Math.max(0.25, 1 - S.guideLen / 40), S.hasKey);
+  }
 }
 
 function caught() {
@@ -506,7 +558,13 @@ function render(dt) {
   const pFlick = 0.004 + danger * danger * 0.35 + (S.battery < 15 ? 0.05 : 0) + (S.flickBurst > 0 ? 0.5 : 0);
   if (Math.random() < pFlick) flick = Math.random() * 0.25; else flick += (1 - flick) * Math.min(1, dt * 14);
   const level01 = S.battery > 25 ? 1 : 0.35 + 0.65 * S.battery / 25;
-  flash.intensity = S.flashOn ? 60 * level01 * flick : 0;
+  // duvara çok yakınken ışık patlamasın: öndeki duvara uzaklığa göre kıs
+  let front = 3;
+  if (S.lay) for (let d = 0.1; d < 3; d += 0.1) {
+    if (solid(S.lay.m, tileOf(S.px - Math.sin(S.yaw) * d), tileOf(S.pz - Math.cos(S.yaw) * d))) { front = d; break; }
+  }
+  const near01 = Math.max(0.22, Math.min(1, Math.pow(front / 1.6, 1.5)));
+  flash.intensity = S.flashOn ? 60 * level01 * flick * near01 : 0;
   nearGlow.intensity = S.flashOn ? 0.5 : 0.18;
   hemi.intensity = S.flashOn ? 0.3 : 0.16;
 
