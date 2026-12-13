@@ -3,6 +3,7 @@ import * as THREE from './vendor/three.module.js';
 import { TILE, layout, solid, bfs, path, lineOfSight, floors } from './maze.js';
 import { Sound } from './audio.js';
 import { loadCreature } from './model.js';
+import { buildEnvironment, makeDust } from './env.js';
 
 const H = 2.6, EYE = 1.55, PR = 0.3;
 const WALK = 2.1, RUN = 3.9;
@@ -38,6 +39,9 @@ flash.target.position.set(0.02, -0.08, -1);
 camera.add(flash.target);
 const nearGlow = new THREE.PointLight(0x8090a0, 0.5, 3.2, 2);
 camera.add(nearGlow);
+// Tavan lambaları için iki sabit ışık: en yakın çalışan lambalara taşınır (ışık sayısı değişmesin diye sabit).
+const lampLights = [0, 1].map(() => { const l = new THREE.PointLight(0xd6f0e2, 0, 7.5, 2); scene.add(l); return l; });
+const dust = makeDust(); camera.add(dust);
 
 /* ───────── prosedürel dokular ───────── */
 function tex(size, draw, srgb = true) {
@@ -58,42 +62,6 @@ function speckle(g, s, n, color, rmin, rmax, amin, amax) {
   }
   g.globalAlpha = 1;
 }
-const makeWallTex = () => tex(256, (g, s) => {
-  g.fillStyle = '#6b675b'; g.fillRect(0, 0, s, s);
-  speckle(g, s, 900, '#4d4a40', 0.5, 2, 0.15, 0.45);
-  speckle(g, s, 40, '#3b362c', 8, 30, 0.05, 0.16);
-  speckle(g, s, 30, '#827d6c', 6, 22, 0.05, 0.12);
-  for (let i = 0; i < 16; i++) {           // akıntı lekeleri
-    const x = rnd(0, s), w = rnd(1, 4), l = rnd(20, 150);
-    const gr = g.createLinearGradient(0, 0, 0, l);
-    gr.addColorStop(0, 'rgba(40,32,22,.45)'); gr.addColorStop(1, 'rgba(40,32,22,0)');
-    g.fillStyle = gr; g.fillRect(x, 0, w, l);
-  }
-  const b = g.createLinearGradient(0, s * 0.72, 0, s);   // dipte kir
-  b.addColorStop(0, 'rgba(20,16,10,0)'); b.addColorStop(1, 'rgba(20,16,10,.7)');
-  g.fillStyle = b; g.fillRect(0, s * 0.72, s, s * 0.28);
-  g.strokeStyle = 'rgba(25,22,18,.55)'; g.lineWidth = 1;
-  for (let i = 0; i < 5; i++) {            // çatlaklar
-    let x = rnd(0, s), y = rnd(0, s); g.beginPath(); g.moveTo(x, y);
-    for (let k = 0; k < 7; k++) { x += rnd(-12, 12); y += rnd(4, 16); g.lineTo(x, y); }
-    g.stroke();
-  }
-});
-const makeFloorTex = () => tex(256, (g, s) => {
-  g.fillStyle = '#2b2924'; g.fillRect(0, 0, s, s);
-  const n = 4, q = s / n;
-  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-    const v = rnd(-10, 10);
-    g.fillStyle = `rgb(${78 + v},${74 + v},${64 + v})`; g.fillRect(x * q + 2, y * q + 2, q - 4, q - 4);
-  }
-  speckle(g, s, 700, '#26231d', 0.5, 2.5, 0.2, 0.5);
-  speckle(g, s, 26, '#1d1a15', 8, 34, 0.08, 0.25);
-});
-const makeCeilTex = () => tex(128, (g, s) => {
-  g.fillStyle = '#2d2b27'; g.fillRect(0, 0, s, s);
-  speckle(g, s, 500, '#1c1a17', 0.5, 2, 0.2, 0.6);
-  speckle(g, s, 14, '#14120f', 6, 22, 0.1, 0.3);
-});
 const makeDoorTex = () => tex(128, (g, s) => {
   g.fillStyle = '#4a2e22'; g.fillRect(0, 0, s, s);
   speckle(g, s, 300, '#6e3b22', 1, 4, 0.2, 0.6);
@@ -183,30 +151,7 @@ function buildLevel() {
   disposeLevel();
   const { m, key, exit, batteries } = S.lay, W = m.W;
   glowTex = makeGlowTex();
-  // duvarlar: yalnızca koridora komşu duvar kareleri (tek çizim çağrısı)
-  const wallTiles = [];
-  for (let z = 0; z < W; z++) for (let x = 0; x < W; x++) {
-    if (!solid(m, x, z)) continue;
-    let edge = false;
-    for (let dz = -1; dz <= 1 && !edge; dz++) for (let dx = -1; dx <= 1; dx++)
-      if (!solid(m, x + dx, z + dz)) { edge = true; break; }
-    if (edge) wallTiles.push([x, z]);
-  }
-  const wallMat = new THREE.MeshStandardMaterial({ map: makeWallTex(), roughness: 0.92 });
-  const walls = new THREE.InstancedMesh(new THREE.BoxGeometry(TILE, H, TILE), wallMat, wallTiles.length);
-  const mx = new THREE.Matrix4(), col = new THREE.Color();
-  wallTiles.forEach(([x, z], i) => {
-    mx.makeTranslation((x + 0.5) * TILE, H / 2, (z + 0.5) * TILE); walls.setMatrixAt(i, mx);
-    const v = 0.72 + Math.random() * 0.34; walls.setColorAt(i, col.setRGB(v, v * 0.98, v * 0.94));
-  });
-  level.add(walls);
-  const size = W * TILE;
-  const ft = makeFloorTex(); ft.repeat.set(W, W);
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshStandardMaterial({ map: ft, roughness: 0.85 }));
-  floor.rotation.x = -Math.PI / 2; floor.position.set(size / 2, 0, size / 2); level.add(floor);
-  const ct = makeCeilTex(); ct.repeat.set(W, W);
-  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshStandardMaterial({ map: ct, roughness: 1 }));
-  ceil.rotation.x = Math.PI / 2; ceil.position.set(size / 2, H, size / 2); level.add(ceil);
+  S.env = buildEnvironment(level, S.level, m, H, [S.lay.start, key, exit, ...batteries]);
 
   S.items = [];
   // anahtar
@@ -577,7 +522,41 @@ function render(dt) {
     u.arms[1].rotation.x = -Math.sin(S.t * (hunting ? 9 : 3)) * (hunting ? 0.5 : 0.12) - (hunting ? 0.3 : 0);
     creature.visible = true;
   }
+  updateLamps(dt);
+  dust.visible = S.flashOn && S.mode !== 'title';
+  if (dust.visible && dt) dust.userData.step(dt, 0, 0);
   renderer.render(scene, camera);
+}
+
+// Floresanlar: çalışanlar arada sönüp vızıldar; varlık yakınken hepsi çılgınca titrer.
+let lampPick = 0;
+function updateLamps(dt) {
+  const env = S.env; if (!env) return;
+  const danger = S.danger || 0;
+  for (const L of env.lamps) {
+    if (!L.live) continue;
+    L.t -= dt;
+    if (L.t <= 0) {
+      if (L.on > 0.5) { L.on = 0; L.t = Math.random() < 0.7 ? 0.04 + Math.random() * 0.12 : 0.6 + Math.random() * 1.8; }
+      else { L.on = 0.75 + Math.random() * 0.25; L.t = 0.3 + Math.random() * (3 - danger * 2.6); }
+    }
+    L.mat.emissiveIntensity = L.on * 2.4;
+  }
+  lampPick -= dt;
+  if (lampPick <= 0) {
+    lampPick = 0.4;
+    const near = env.lamps.filter(l => l.live).map(l => [l, Math.hypot(l.x - S.px, l.z - S.pz)]).filter(a => a[1] < 14).sort((a, b) => a[1] - b[1]);
+    lampLights.forEach((li, i) => { li.userData.lamp = near[i] ? near[i][0] : null; });
+  }
+  let hum = 0;
+  for (const li of lampLights) {
+    const L = li.userData.lamp;
+    if (!L) { li.intensity = 0; continue; }
+    li.position.set(L.x, H - 0.25, L.z);
+    li.intensity = L.on * 3.2;
+    hum = Math.max(hum, L.on * Math.max(0, 1 - Math.hypot(L.x - S.px, L.z - S.pz) / 6));
+  }
+  sound.hum(S.mode === 'play' ? hum : 0);
 }
 
 let last = performance.now();

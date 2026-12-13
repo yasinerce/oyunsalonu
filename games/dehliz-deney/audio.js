@@ -54,6 +54,20 @@ export class Sound {
     this.breathLfo = lfo; this.growl = o;
   }
 
+  // Floresan vızıltısı (yakındaki çalışan lambaya göre)
+  hum(v) {
+    if (!this.ctx) return;
+    if (!this.humG) {
+      const ctx = this.ctx, o = ctx.createOscillator(), o2 = ctx.createOscillator(), f = ctx.createBiquadFilter();
+      o.type = 'sawtooth'; o.frequency.value = 100; o2.type = 'square'; o2.frequency.value = 200.6;
+      f.type = 'bandpass'; f.frequency.value = 900; f.Q.value = 3;
+      this.humG = ctx.createGain(); this.humG.gain.value = 0;
+      const g2 = ctx.createGain(); g2.gain.value = 0.4;
+      o.connect(f); o2.connect(g2).connect(f); f.connect(this.humG).connect(this.master); o.start(); o2.start();
+    }
+    this.humG.gain.setTargetAtTime(v * 0.05, this.ctx.currentTime, 0.03);
+  }
+
   setListener(pos, fwd) {
     if (!this.ctx) return;
     const l = this.ctx.listener, t = this.ctx.currentTime;
