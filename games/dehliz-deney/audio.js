@@ -17,6 +17,9 @@ export class Sound {
     this.creatureVoice();
   }
 
+  // Ortam uğultusu: ölüm ekranında ve menüde kısılır, oyunda geri gelir
+  ambient(on) { if (this.droneOut) this.droneOut.gain.setTargetAtTime(on ? 0.16 : 0, this.ctx.currentTime, on ? 0.8 : 0.25); }
+
   setMuted(v) { this.muted = v; if (this.master) this.master.gain.setTargetAtTime(v ? 0 : 0.9, this.ctx.currentTime, 0.05); }
   pause() { this.ctx?.suspend(); }
   resume() { this.ctx?.resume(); }
@@ -84,7 +87,7 @@ export class Sound {
     const t = this.ctx.currentTime, p = this.panner;
     if (p.positionX) { p.positionX.setTargetAtTime(pos.x, t, 0.05); p.positionY.setTargetAtTime(1.5, t, 0.05); p.positionZ.setTargetAtTime(pos.z, t, 0.05); }
     else p.setPosition(pos.x, 1.5, pos.z);
-    this.cVol.gain.setTargetAtTime(active ? (hunting ? 1.4 : 0.9) : 0, t, 0.3);
+    this.cVol.gain.setTargetAtTime(active ? (hunting ? 1.4 : 0.9) : 0, t, active ? 0.3 : 0.08);
     this.breathLfo.frequency.setTargetAtTime(hunting ? 0.95 : 0.42, t, 0.5);
     this.growl.frequency.setTargetAtTime(hunting ? 61 : 52, t, 0.5);
   }

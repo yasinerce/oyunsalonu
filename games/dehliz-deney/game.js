@@ -103,7 +103,7 @@ const S = {
   t: 0, bob: 0, stepPhase: 0, knockT: 20, heartT: 0, lockedToast: 0,
   items: [], cr: null, caughtT: 0
 };
-window.__dz = S;                       // deney: test kancası
+window.__dz = S; window.__snd = sound;  // deney: test kancası
 
 const level = new THREE.Group();
 scene.add(level);
@@ -488,18 +488,22 @@ function updateCaught(dt) {
   S.flashOn = true;
   if (S.caughtT > 1.5 && S.mode === 'caught') {
     S.mode = 'dead';
+    hush();
     $('deadInfo').textContent = placeName(S.level) + (S.level > 1 ? ' · ' + (S.level - 1) + ' kat atlattın' : '');
     $('hud').hidden = true; show('dead');
   }
 }
 
 // Kat geçişi: kapı gıcırdar, ekran kararır, yeni katın adı belirir, karanlıktan açılır.
+// Varlığın nefesi/hırıltısı ve lamba vızıltısı oyun dışında susar (ölüm, kat geçişi, menü).
+function hush(ambient = false) { sound.setCreature({ x: S.cr.x, z: S.cr.z }, false, false); sound.hum(0); sound.ambient(ambient); }
 function card(n, then) {
   $('cardNum').textContent = roman(n); $('cardName').textContent = placeName(n);
   show('card'); setTimeout(() => { show('card', false); then?.(); }, 3000);
 }
 function win() {
   S.mode = 'win';
+  hush(true);
   sound.doorOpen();
   document.exitPointerLock?.();
   $('fade').classList.add('on');
@@ -658,7 +662,7 @@ function begin() {
   $('flashBtn').classList.remove('off');
   S.mode = 'card';
   card(1, () => {
-    $('hud').hidden = false; $('fade').classList.remove('on'); S.mode = 'play';
+    $('hud').hidden = false; $('fade').classList.remove('on'); S.mode = 'play'; sound.ambient(true);
     toast('Anahtarı bul.', 2600);
     if (!store.get('coached')) { coachMove = coachLook = false; coach(true); }
     if (!touch) canvas.requestPointerLock?.();
@@ -668,7 +672,7 @@ function toMenu() {
   ['pause', 'dead'].forEach(id => show(id, false));
   $('hud').hidden = true; S.mode = 'title'; show('title'); showBest();
   S.seed = 7; S.lay = layout(1, 7); buildLevel(); titleView(); S.flashOn = true;
-  S.cr.state = 'dormant'; S.cr.x = S.cr.z = -80; sound.setCreature({ x: -80, z: -80 }, false, false); sound.hum(0); sound.resume();
+  S.cr.state = 'dormant'; S.cr.x = S.cr.z = -80; hush(); sound.resume();
   idle();
 }
 $('muteBtn').addEventListener('click', () => { sound.setMuted(!sound.muted); $('muteBtn').textContent = 'Ses: ' + (sound.muted ? 'kapalı' : 'açık'); });
