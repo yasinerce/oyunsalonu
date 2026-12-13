@@ -85,39 +85,13 @@ const makeGlowTex = () => tex(64, (g, s) => {
   g.fillStyle = r; g.fillRect(0, 0, s, s);
 });
 
-/* ───────── varlık ───────── */
-// Uzun, ince, kapkara bir figür: uzun kollar, öne eğik kafa, iki soluk göz.
-function makeCreature() {
-  const grp = new THREE.Group();
-  const skin = new THREE.MeshStandardMaterial({ color: 0x0b0a0a, roughness: 0.35, metalness: 0.1 });
-  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.2, 1.45, 7), skin);
-  body.position.y = 1.0; grp.add(body);
-  const hips = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.05, 0.4, 5), skin);
-  hips.position.set(0, 0.2, 0); grp.add(hips);
-  const head = new THREE.Group(); head.position.set(0, 1.86, -0.06); grp.add(head);
-  const skull = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), skin);
-  skull.scale.set(0.9, 1.35, 1); head.add(skull);
-  const eyeMat = new THREE.MeshBasicMaterial({ color: 0xe8e4da, fog: false });
-  for (const s of [-1, 1]) {
-    const e = new THREE.Mesh(new THREE.SphereGeometry(0.022, 6, 4), eyeMat);
-    e.position.set(s * 0.055, 0.03, -0.14); head.add(e);
-  }
-  const arms = [];
-  for (const s of [-1, 1]) {
-    const pivot = new THREE.Group(); pivot.position.set(s * 0.16, 1.62, 0);
-    const a = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.022, 1.25, 5), skin);
-    a.position.y = -0.62; pivot.add(a);
-    const fingers = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.26, 5), skin);
-    fingers.position.y = -1.36; fingers.rotation.x = Math.PI; pivot.add(fingers);
-    pivot.rotation.z = s * 0.1; grp.add(pivot); arms.push(pivot);
-  }
-  grp.userData = { head, arms };
-  return grp;
-}
-let creature = makeCreature();            // yontulmuş model yüklenene kadar basit siluet
+/* ───────── varlık: Sculta ile yontulmuş örümcek ───────── */
+let creature = new THREE.Group();          // model yüklenene kadar boş
+creature.userData.animate = () => {};
+creature.rotation.order = 'YXZ';
 scene.add(creature);
-loadCreature('./', '2').then(m => {
-  m.userData.arms[0].rotation.z = -0.07; m.userData.arms[1].rotation.z = 0.07;
+loadCreature('./', '3').then(m => {
+  m.rotation.order = 'YXZ';
   scene.remove(creature); creature = m; scene.add(m);
 }).catch(() => {});
 
@@ -373,7 +347,7 @@ function updateCreature(dt) {
     const sp = crSpeed(c) * dt; c.x += (S.px - c.x) / d * sp; c.z += (S.pz - c.z) / d * sp;
     c.face = Math.atan2(c.x - S.px, c.z - S.pz);
   }
-  if (d < 0.75) caught();
+  if (d < 1.0) caught();
   return d;
 }
 
@@ -503,9 +477,9 @@ function updateCaught(dt) {
   S.caughtT += dt;
   // varlık yüzüne yapışır, ekran sarsılır
   const fx = -Math.sin(S.yaw), fz = -Math.cos(S.yaw);
-  const c = S.cr, dist = 0.62;
+  const c = S.cr, dist = 1.05;
   c.x = S.px + fx * dist; c.z = S.pz + fz * dist; c.face = Math.atan2(c.x - S.px, c.z - S.pz);
-  S.pitch += (0.32 - S.pitch) * Math.min(1, dt * 12);
+  S.pitch += (-0.42 - S.pitch) * Math.min(1, dt * 12);
   S.flashOn = true;
   if (S.caughtT > 1.5 && S.mode === 'caught') {
     S.mode = 'dead';
@@ -571,13 +545,16 @@ function render(dt) {
   // varlık duruşu ve seğirme
   if (S.cr) {
     const c = S.cr, u = creature.userData;
+    const sp = dt ? Math.hypot(c.x - (c.px ?? c.x), c.z - (c.pz ?? c.z)) / dt : 0;
+    c.px = c.x; c.pz = c.z;
+    c.spd = (c.spd || 0) + (Math.min(6, sp) - (c.spd || 0)) * Math.min(1, dt * 8);
     creature.position.set(c.x, 0, c.z);
-    creature.rotation.y = c.face;
     const hunting = c.state === 'hunt' || S.mode === 'caught';
-    u.head.rotation.z = Math.sin(S.t * 7.3) * 0.05 + (Math.random() < 0.02 ? (Math.random() - 0.5) * 0.6 : 0);
-    u.head.rotation.x = hunting ? 0.35 : 0.15;
-    u.arms[0].rotation.x = Math.sin(S.t * (hunting ? 9 : 3)) * (hunting ? 0.5 : 0.12) - (hunting ? 0.3 : 0);
-    u.arms[1].rotation.x = -Math.sin(S.t * (hunting ? 9 : 3)) * (hunting ? 0.5 : 0.12) - (hunting ? 0.3 : 0);
+    // yakalayınca ön tarafını kaldırıp üstüne kapanır
+    creature.rotation.set(S.mode === 'caught' ? -0.45 : 0, c.face, 0);
+    const before = Math.floor((u.steps?.() || 0) / Math.PI);
+    u.animate(dt, c.spd, hunting, S.t);
+    if (dt && Math.floor((u.steps?.() || 0) / Math.PI) !== before && c.state !== 'dormant') sound.skitter();
     creature.visible = true;
   }
   updateLamps(dt);

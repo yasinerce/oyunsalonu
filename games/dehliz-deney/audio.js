@@ -89,6 +89,12 @@ export class Sound {
     this.growl.frequency.setTargetAtTime(hunting ? 61 : 52, t, 0.5);
   }
 
+  // Örümcek adımları: varlığın konumundan art arda kuru tıkırtılar
+  skitter() {
+    if (!this.ctx || !this.panner) return;
+    for (let i = 0; i < 4; i++) this.burst({ freq: 2600 + Math.random() * 1800, q: 4, dur: 0.025, gain: 0.5, type: 'bandpass', at: i * 0.045 + Math.random() * 0.02, out: this.panner });
+  }
+
   burst({ freq = 300, q = 1, dur = 0.08, gain = 0.3, type = 'lowpass', at = 0, out = this.master }) {
     const ctx = this.ctx, s = this.src(), f = ctx.createBiquadFilter(), g = ctx.createGain(), t = ctx.currentTime + at;
     f.type = type; f.frequency.value = freq; f.Q.value = q;
