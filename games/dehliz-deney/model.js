@@ -23,11 +23,23 @@ function geometry(bin, e, mirror = false) {
   return g;
 }
 
-export async function loadCreature(base = './', v = '1') {
+async function fetchModel(base, name, v) {
   const [meta, bin] = await Promise.all([
-    fetch(base + 'orumcek.json?v=' + v).then(r => r.json()),
-    fetch(base + 'orumcek.bin?v=' + v).then(r => r.arrayBuffer())
+    fetch(base + name + '.json?v=' + v).then(r => r.json()),
+    fetch(base + name + '.bin?v=' + v).then(r => r.arrayBuffer())
   ]);
+  return { meta, bin };
+}
+
+// Her kat ailesinin kendi yaratığı: örümcek, kırkayak, örtülü.
+export async function loadCreature(kind = 'orumcek', base = './', v = '1') {
+  const { meta, bin } = await fetchModel(base, kind, v);
+  if (kind === 'kirkayak') return centipede(meta, bin);
+  if (kind === 'ortulu') return shrouded(meta, bin);
+  return spider(meta, bin);
+}
+
+function spider(meta, bin) {
   const P = meta.parts;
   const skin = new THREE.MeshStandardMaterial({ color: 0x0e0c0b, roughness: 0.34, metalness: 0.12 });
   const grp = new THREE.Group();
@@ -78,5 +90,88 @@ export async function loadCreature(base = './', v = '1') {
     body.rotation.z = moving ? Math.sin(walk) * 0.02 : 0;
   };
   grp.userData.steps = () => walk;
+  return grp;
+}
+
+/* Kırkayak: boğumlar dünyada, başın izlediği yolun üzerine dizilir; her boğumun iki bacağı dalga halinde kürek çeker.
+   Avlanırken ön boğumlar yerden kalkar (şahlanır). */
+function centipede(meta, bin) {
+  const P = meta.parts, N = 18, SC = 1.65, GAP = 0.165 * SC;   // büyütülmüş: koridoru dolduran dev kırkayak
+  const skin = new THREE.MeshStandardMaterial({ color: 0x2a1a10, roughness: 0.28, metalness: 0.15 });
+  const eyeMat = new THREE.MeshBasicMaterial({ color: 0xd9c7a0, fog: false });
+  const gHead = geometry(bin, P.bas), gSeg = geometry(bin, P.govde), gTail = geometry(bin, P.kuyruk);
+  const gLegR = geometry(bin, P.bacak), gLegL = geometry(bin, P.bacak, true);
+  const grp = new THREE.Group(), segs = [], up = new THREE.Vector3(0, 1, 0), q = new THREE.Quaternion();
+  const piv = new THREE.Vector3(...P.bacak.pivot);
+  for (let i = 0; i < N; i++) {
+    const g = new THREE.Group(); g.scale.setScalar(SC); grp.add(g);
+    const body = new THREE.Group(); g.add(body);
+    body.add(new THREE.Mesh(i === 0 ? gHead : i === N - 1 ? gTail : gSeg, skin));
+    if (i === 0) for (const sx of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.012, 6, 4), eyeMat); e.position.set(sx * 0.05, 0.155, -0.075); body.add(e); }
+    const legs = [];
+    if (i > 0 && i < N - 1) for (const side of [1, -1]) {
+      const hip = new THREE.Group(); hip.position.set(side * piv.x, piv.y, piv.z); body.add(hip);
+      const yaw = new THREE.Group(); hip.add(yaw);
+      yaw.add(new THREE.Mesh(side > 0 ? gLegR : gLegL, skin));
+      const axis = new THREE.Vector3().crossVectors(up, new THREE.Vector3(side, 0, 0)).normalize();
+      legs.push({ yaw, axis, side });
+    }
+    segs.push({ g, body, legs });
+  }
+  const trail = [];                       // [x, z] baş konumları, en yenisi başta
+  let walk = 0;
+  const sample = d => {                   // iz boyunca d metre gerideki nokta ve yön
+    let acc = 0;
+    for (let k = 0; k < trail.length - 1; k++) {
+      const a = trail[k], b = trail[k + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      if (acc + l >= d) { const t = (d - acc) / (l || 1); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, Math.atan2(a[0] - b[0], a[1] - b[1])]; }
+      acc += l;
+    }
+    const a = trail[trail.length - 1], b = trail[Math.max(0, trail.length - 2)];
+    return [a[0], a[1], Math.atan2(b[0] - a[0], b[1] - a[1]) || 0];
+  };
+  grp.userData.worldSpace = true;
+  grp.userData.steps = () => walk;
+  grp.userData.place = (x, z, face, dt, speed, hunting, t, rear = 0) => {
+    if (!trail.length) for (let k = 0; k <= N * 3; k++) trail.push([x + Math.sin(face) * k * GAP / 3, z + Math.cos(face) * k * GAP / 3]);
+    const h = trail[0];
+    if (Math.hypot(x - h[0], z - h[1]) > 0.03) { trail.unshift([x, z]); if (trail.length > N * 8) trail.pop(); }
+    else { h[0] = x; h[1] = z; }
+    walk += dt * Math.min(18, speed * 7);
+    for (let i = 0; i < N; i++) {
+      const [sx, sz, yaw] = sample(i * GAP), S = segs[i];
+      const lift = rear * Math.max(0, 1 - i / 5);                       // ön boğumlar şahlanır
+      S.g.position.set(sx, lift * 0.75 * SC, sz);
+      S.g.rotation.set(0, (i === 0 && trail.length < 3 ? face : yaw) + Math.PI, 0);
+      S.body.rotation.x = -lift * 0.9;
+      S.body.position.y = Math.sin(walk * 0.5 - i * 0.8) * 0.006;
+      for (const L of S.legs) {
+        const ph = walk - i * 0.55 + (L.side > 0 ? 0 : Math.PI);
+        L.yaw.quaternion.setFromAxisAngle(up, Math.sin(ph) * (speed > 0.1 ? 0.38 : 0.04))
+          .multiply(q.setFromAxisAngle(L.axis, -Math.max(0, Math.cos(ph)) * (speed > 0.1 ? 0.35 : 0) - lift * 0.6));
+      }
+    }
+  };
+  return grp;
+}
+
+/* Örtülü: çarşaf altında bir figür. Bakılırken kıpırdamaz; arkanı dönünce süzülür. Başı yavaşça yana düşer. */
+function shrouded(meta, bin) {
+  const P = meta.parts;
+  const cloth = new THREE.MeshStandardMaterial({ color: 0x6e675b, roughness: 1, metalness: 0 });
+  const skin = new THREE.MeshStandardMaterial({ color: 0x5a524a, roughness: 0.6 });
+  const grp = new THREE.Group(), body = new THREE.Group(); grp.add(body);
+  body.add(new THREE.Mesh(geometry(bin, P.govde), cloth));
+  body.add(new THREE.Mesh(geometry(bin, P.eller), skin));
+  const head = new THREE.Group(); head.position.fromArray(P.bas.pivot); body.add(head);
+  head.add(new THREE.Mesh(geometry(bin, P.bas), cloth));
+  let tilt = 0.25;
+  grp.userData.steps = () => 0;
+  grp.userData.animate = (dt, speed, hunting, t) => {
+    if (speed > 0.1) { body.rotation.x = -0.12; tilt += (Math.sin(t * 0.7) * 0.5 - tilt) * Math.min(1, dt * 3); }
+    else body.rotation.x *= 0.9;
+    head.rotation.z = tilt; head.rotation.x = 0.18;
+    body.rotation.z = Math.sin(t * 0.4) * 0.01;
+  };
   return grp;
 }

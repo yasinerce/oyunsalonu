@@ -85,15 +85,24 @@ const makeGlowTex = () => tex(64, (g, s) => {
   g.fillStyle = r; g.fillRect(0, 0, s, s);
 });
 
-/* ───────── varlık: Sculta ile yontulmuş örümcek ───────── */
+/* ───────── varlıklar: Sculta ile yontuldu; her kat ailesinin kendi yaratığı ───────── */
+// orumcek: görür ve duyar · kirkayak: kör ama her adımı duyar, çok hızlı · ortulu: bakılırken kıpırdamaz, yerini hep bilir
+const KINDS = ['orumcek', 'kirkayak', 'ortulu'];
+const kindFor = lv => KINDS[(lv - 1) % KINDS.length];
+const KIND_TIP = {
+  orumcek: 'Bir şey burada. Seni görürse, duyarsa gelir.',
+  kirkayak: 'Kör. Ama her adımını duyuyor. Yavaş yürü.',
+  ortulu: 'Ona baktığın sürece kıpırdamaz. Feneri üstünde tut.'
+};
+const models = {};
 let creature = new THREE.Group();          // model yüklenene kadar boş
 creature.userData.animate = () => {};
-creature.rotation.order = 'YXZ';
 scene.add(creature);
-loadCreature('./', '3').then(m => {
-  m.rotation.order = 'YXZ';
-  scene.remove(creature); creature = m; scene.add(m);
-}).catch(() => {});
+function useCreature(kind) {
+  const swap = m => { if (creature === m) return; scene.remove(creature); creature = m; m.rotation.order = 'YXZ'; scene.add(m); };
+  if (models[kind] instanceof THREE.Object3D) return swap(models[kind]);
+  if (!models[kind]) models[kind] = loadCreature(kind, './', '5').then(m => { models[kind] = m; if (S.cr?.kind === kind) swap(m); }).catch(() => { delete models[kind]; });
+}
 
 /* ───────── durum ───────── */
 const S = {
@@ -183,7 +192,11 @@ function startLevel(keepPlayer = false) {
   S.hasKey = false; S.lastTile = null; S.guideT = 0; S.beaconT = 2; S.stamina = 100; S.battery = Math.min(100, Math.max(S.battery, 70)); S.flashOn = S.battery > 0;
   S.t = 0; S.knockT = 14 + Math.random() * 10;
   const [cx, cz] = tileCenter(S.lay.lair);
-  S.cr = { x: cx, z: cz, state: 'dormant', wake: Math.max(6, 13 - S.level), path: [], think: 0, searchT: 0, last: null, face: 0, seen: false };
+  const kind = kindFor(S.level);
+  S.cr = { kind, x: cx, z: cz, state: 'dormant', wake: kind === 'ortulu' ? 10 : Math.max(6, 13 - S.level), path: [], think: 0, searchT: 0, last: null, face: 0, seen: false };
+  useCreature(kind);
+  S.seenKinds = S.seenKinds || new Set();
+  S.kindTip = S.seenKinds.has(kind) ? null : KIND_TIP[kind]; S.seenKinds.add(kind);
   $('key').classList.remove('got');
   $('place').textContent = roman(S.level) + ' · ' + placeName(S.level);
 }
@@ -295,6 +308,8 @@ function collide() {
 /* ───────── varlığın aklı ───────── */
 function crSpeed(c) {
   const lv = S.level - 1;
+  if (c.kind === 'kirkayak') return c.state === 'hunt' ? Math.min(3.75, 3.2 + lv * 0.08) : c.state === 'search' ? 2.2 : 1.7;
+  if (c.kind === 'ortulu') return c.watched ? 0 : Math.min(3.6, 2.6 + lv * 0.1);
   return c.state === 'hunt' ? Math.min(3.45, 2.7 + lv * 0.15) : c.state === 'search' ? 1.6 : 1.2 + lv * 0.05;
 }
 function pickWander(c) {
@@ -313,9 +328,15 @@ function setTarget(c, t) {
 function think(c) {
   const m = S.lay.m, d = Math.hypot(S.px - c.x, S.pz - c.z);
   const los = lineOfSight(m, c.x, c.z, S.px, S.pz);
-  let noise = S.moving ? (S.running ? 11 : 4.2) : 1.1;
+  // yavaş yürüyüş (çubuğu az itmek) neredeyse sessiz
+  let noise = !S.moving ? 1.1 : S.running ? 11 : S.speed < 1.4 ? 1.8 : 4.2;
   if (!los) noise *= 0.55;
-  const sight = los && d < (S.flashOn ? 13 : 4.5);
+  let sight = los && d < (S.flashOn ? 13 : 4.5);
+  if (c.kind === 'kirkayak') { noise *= 1.6; sight = d < 1.6; }        // kör, kulakları keskin
+  if (c.kind === 'ortulu') {                                            // hep bilir; uyanınca doğrudan gelir
+    if (c.state === 'dormant') { if (S.t > c.wake) c.state = 'hunt'; return; }
+    c.state = 'hunt'; setTarget(c, [tileOf(S.px), tileOf(S.pz)]); return;
+  }
   const perceive = sight || d < noise;
   const ptile = [tileOf(S.px), tileOf(S.pz)];
   if (c.state === 'dormant') {
@@ -324,7 +345,7 @@ function think(c) {
   }
   if (perceive) {
     if (c.state !== 'hunt') { c.state = 'hunt'; S.flickBurst = 0.6; }
-    c.last = ptile; setTarget(c, ptile); c.searchT = 6;
+    c.last = ptile; setTarget(c, ptile); c.searchT = c.kind === 'kirkayak' ? 3 : 6;
     return;
   }
   if (c.state === 'hunt' && !c.path.length) { c.state = 'search'; c.searchT = 6; }
@@ -337,8 +358,25 @@ function think(c) {
   }
   if (c.state === 'wander' && !c.path.length) setTarget(c, pickWander(c));
 }
+// Örtülü için: ekranda ve ışıkta mı (ya da çok yakında mı)? Görülüyorsa donar.
+const toCr = new THREE.Vector3();
+function watched(c) {
+  const d = Math.hypot(S.px - c.x, S.pz - c.z);
+  if (!lineOfSight(S.lay.m, S.px, S.pz, c.x, c.z)) return false;
+  const lit = (S.flashOn && S.battery > 0 && d < 15) || d < 2.6;
+  if (!lit) return false;
+  toCr.set(c.x - S.px, 1.4 - EYE, c.z - S.pz).normalize();
+  camera.getWorldDirection(fwd);
+  const half = THREE.MathUtils.degToRad(camera.fov / 2) * 0.92, ang = Math.acos(Math.max(-1, Math.min(1, toCr.dot(fwd))));
+  return ang < Math.max(half, half * camera.aspect);
+}
 function updateCreature(dt) {
   const c = S.cr;
+  if (c.kind === 'ortulu') {
+    const was = c.watched; c.watched = c.state !== 'dormant' && watched(c);
+    if (was && !c.watched) c.rustleT = 0;
+    if (!c.watched && c.state === 'hunt') { c.rustleT = (c.rustleT || 0) - dt; if (c.rustleT <= 0) { c.rustleT = 0.5; sound.rustle(); } }
+  }
   c.think -= dt; c.searchT -= dt;
   if (c.think <= 0) { c.think = 0.3; think(c); }
   if (c.state !== 'dormant' && c.path.length) {
@@ -351,11 +389,11 @@ function updateCreature(dt) {
   }
   // avdayken son metrede doğrudan oyuncuya atıl
   const d = Math.hypot(S.px - c.x, S.pz - c.z);
-  if (c.state === 'hunt' && d < 2.2 && lineOfSight(S.lay.m, c.x, c.z, S.px, S.pz)) {
+  if (c.state === 'hunt' && d < 2.2 && crSpeed(c) > 0 && lineOfSight(S.lay.m, c.x, c.z, S.px, S.pz)) {
     const sp = crSpeed(c) * dt; c.x += (S.px - c.x) / d * sp; c.z += (S.pz - c.z) / d * sp;
     c.face = Math.atan2(c.x - S.px, c.z - S.pz);
   }
-  if (d < 1.0) caught();
+  if (d < (c.kind === 'kirkayak' ? 0.9 : 1.0) && !(c.kind === 'ortulu' && c.watched)) caught();
   return d;
 }
 
@@ -374,7 +412,7 @@ function update(dt) {
   S.vx += (tvx - S.vx) * k; S.vz += (tvz - S.vz) * k;
   S.px += S.vx * dt; S.pz += S.vz * dt;
   collide();
-  const speed = Math.hypot(S.vx, S.vz);
+  const speed = Math.hypot(S.vx, S.vz); S.speed = speed;
   const prev = S.stepPhase;
   S.stepPhase += speed * dt * 2.15;
   if (Math.floor(prev / Math.PI) !== Math.floor(S.stepPhase / Math.PI) && speed > 0.6) sound.step(S.running);
@@ -409,7 +447,7 @@ function update(dt) {
   const dc = updateCreature(dt);
   if (S.mode !== 'play') return;
   const c = S.cr, awake = c.state !== 'dormant';
-  sound.setCreature({ x: c.x, z: c.z }, awake, c.state === 'hunt');
+  sound.setCreature({ x: c.x, z: c.z }, awake, c.state === 'hunt', { orumcek: 1, kirkayak: 0.45, ortulu: 0.12 }[c.kind]);
   S.danger = awake ? Math.max(0, 1 - dc / 11) : 0;
   // kalp atışı
   S.heartT -= dt;
@@ -487,7 +525,8 @@ function updateCaught(dt) {
   const fx = -Math.sin(S.yaw), fz = -Math.cos(S.yaw);
   const c = S.cr, dist = 1.05;
   c.x = S.px + fx * dist; c.z = S.pz + fz * dist; c.face = Math.atan2(c.x - S.px, c.z - S.pz);
-  S.pitch += (-0.42 - S.pitch) * Math.min(1, dt * 12);
+  const lookAt = { orumcek: -0.42, kirkayak: -0.15, ortulu: 0.14 }[S.cr.kind] ?? -0.3;
+  S.pitch += (lookAt - S.pitch) * Math.min(1, dt * 12);
   S.flashOn = true;
   if (S.caughtT > 1.5 && S.mode === 'caught') {
     S.mode = 'dead';
@@ -514,7 +553,7 @@ function win() {
   setTimeout(() => {
     S.level++; S.seed = (Math.random() * 1e9) | 0;
     startLevel();
-    card(S.level, () => { $('fade').classList.remove('on'); S.mode = 'play'; if (!touch) canvas.requestPointerLock?.(); });
+    card(S.level, () => { $('fade').classList.remove('on'); S.mode = 'play'; sound.ambient(true); if (S.kindTip) toast(S.kindTip, 4200); if (!touch) canvas.requestPointerLock?.(); });
   }, 1300);
 }
 
@@ -564,12 +603,17 @@ function render(dt) {
     const sp = dt ? Math.hypot(c.x - (c.px ?? c.x), c.z - (c.pz ?? c.z)) / dt : 0;
     c.px = c.x; c.pz = c.z;
     c.spd = (c.spd || 0) + (Math.min(6, sp) - (c.spd || 0)) * Math.min(1, dt * 8);
-    creature.position.set(c.x, 0, c.z);
     const hunting = c.state === 'hunt' || S.mode === 'caught';
-    // yakalayınca ön tarafını kaldırıp üstüne kapanır
-    creature.rotation.set(S.mode === 'caught' ? -0.45 : 0, c.face, 0);
     const before = Math.floor((u.steps?.() || 0) / Math.PI);
-    u.animate(dt, c.spd, hunting, S.t);
+    if (u.worldSpace) {
+      const dd = Math.hypot(S.px - c.x, S.pz - c.z);
+      u.place(c.x, c.z, c.face, dt, c.spd, hunting, S.t, S.mode === 'caught' ? 1 : hunting && dd < 4 ? 0.55 : 0);
+    } else {
+      creature.position.set(c.x, 0, c.z);
+      // yakalayınca üstüne kapanır
+      creature.rotation.set(S.mode === 'caught' ? (c.kind === 'ortulu' ? -0.2 : -0.45) : 0, c.face, 0);
+      u.animate(dt, c.spd, hunting, S.t);
+    }
     if (dt && Math.floor((u.steps?.() || 0) / Math.PI) !== before && c.state !== 'dormant') sound.skitter();
     creature.visible = true;
   }
@@ -666,7 +710,7 @@ function begin() {
   S.mode = 'card';
   card(1, () => {
     $('hud').hidden = false; $('fade').classList.remove('on'); S.mode = 'play'; sound.ambient(true);
-    toast('Anahtarı bul.', 2600);
+    toast(S.kindTip || 'Anahtarı bul.', S.kindTip ? 4200 : 2600);
     if (!store.get('coached')) { coachMove = coachLook = false; coach(true); }
     if (!touch) canvas.requestPointerLock?.();
   });

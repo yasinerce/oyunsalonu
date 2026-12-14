@@ -82,14 +82,20 @@ export class Sound {
   }
 
   // hunting: avdayken nefes hızlanır ve sertleşir
-  setCreature(pos, active, hunting) {
+  setCreature(pos, active, hunting, level = 1) {
     if (!this.ctx) return;
     const t = this.ctx.currentTime, p = this.panner;
     if (p.positionX) { p.positionX.setTargetAtTime(pos.x, t, 0.05); p.positionY.setTargetAtTime(1.5, t, 0.05); p.positionZ.setTargetAtTime(pos.z, t, 0.05); }
     else p.setPosition(pos.x, 1.5, pos.z);
-    this.cVol.gain.setTargetAtTime(active ? (hunting ? 1.4 : 0.9) : 0, t, active ? 0.3 : 0.08);
+    this.cVol.gain.setTargetAtTime(active ? (hunting ? 1.4 : 0.9) * level : 0, t, active ? 0.3 : 0.08);
     this.breathLfo.frequency.setTargetAtTime(hunting ? 0.95 : 0.42, t, 0.5);
     this.growl.frequency.setTargetAtTime(hunting ? 61 : 52, t, 0.5);
+  }
+
+  // Örtülü süzülürken: varlığın konumundan boğuk kumaş hışırtısı
+  rustle() {
+    if (!this.ctx || !this.panner) return;
+    this.burst({ freq: 700, q: 0.7, dur: 0.45, gain: 0.55, type: 'bandpass', out: this.panner });
   }
 
   // Örümcek adımları: varlığın konumundan art arda kuru tıkırtılar
