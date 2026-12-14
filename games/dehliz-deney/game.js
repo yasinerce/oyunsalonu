@@ -130,6 +130,9 @@ function buildLevel() {
   const { m, key, exit, batteries } = S.lay, W = m.W;
   glowTex = makeGlowTex();
   S.env = buildEnvironment(level, S.level, m, H, [S.lay.start, key, exit, ...batteries]);
+  const T = S.env.theme;                    // katın havası: sis rengi/yoğunluğu, lamba ışığı
+  scene.fog.color.setHex(T.fog); scene.background.setHex(T.fog); scene.fog.density = T.density;
+  lampLights.forEach(l => l.color.setHex(T.lamp));
 
   S.items = [];
   // anahtar
