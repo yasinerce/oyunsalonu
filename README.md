@@ -11,6 +11,7 @@ Tarayıcıda çalışan, kurulum gerektirmeyen küçük bir oyun salonu. Konsol 
 | Kule Dengesi | `games/kule-dengesi` | Hareketli bloğu hizala; taşan parça düşer, alan daralır. |
 | Tek Atış | `games/tek-atis` | Hareketli hedefe merminin varacağı anı hesaplayarak ateş et. |
 | Sıçra | `games/sicra` | Basılı tutup güç biriktir, bırakıp enerji adaları arasında atla. |
+| Dehliz | `games/dehliz` | Birinci şahıs 3B korku labirenti; anahtarı bul, çıkışa ulaş. |
 | HORI | `hori-lab` | Gölgeyi Ye: dash ile hücumu kes, özleri sunağa taşı. |
 
 ## Çalıştırma
@@ -39,7 +40,7 @@ Ayrıntılı Türkçe notlar `README.txt` içinde.
 
 ## Telif
 
-Oyun Salonu ve içindeki oyunların (POTA, HORI, Yörünge, Kule Dengesi, Tek Atış, Sıçra) kodu, tasarımı ve görselleri © 2026 Yasin Erce. Tüm hakları saklıdır. Ayrıntı: `LICENSE`.
+Oyun Salonu ve içindeki oyunların (POTA, HORI, Yörünge, Kule Dengesi, Tek Atış, Sıçra, Dehliz) kodu, tasarımı ve görselleri © 2026 Yasin Erce. Tüm hakları saklıdır. Ayrıntı: `LICENSE`.
 
 ## Üçüncü taraf lisansları
 

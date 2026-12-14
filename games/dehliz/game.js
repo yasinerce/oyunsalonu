@@ -10,8 +10,8 @@ const H = 2.6, EYE = 1.55, PR = 0.3;
 const WALK = 2.1, RUN = 3.9;
 const $ = id => document.getElementById(id);
 const store = {
-  get: k => { try { return localStorage.getItem('dehliz.deney.' + k); } catch (e) { return null; } },
-  set: (k, v) => { try { localStorage.setItem('dehliz.deney.' + k, v); } catch (e) {} }
+  get: k => { try { return localStorage.getItem('dehliz.' + k); } catch (e) { return null; } },
+  set: (k, v) => { try { localStorage.setItem('dehliz.' + k, v); } catch (e) {} }
 };
 const touch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
 const sound = new Sound();
@@ -115,7 +115,7 @@ const S = {
   t: 0, bob: 0, stepPhase: 0, knockT: 20, heartT: 0, lockedToast: 0,
   items: [], cr: null, caughtT: 0
 };
-window.__dz = S; window.__snd = sound;  // deney: test kancası
+window.__dz = S;                       // test kancası (yalnızca okuma/deneme için)
 
 const level = new THREE.Group();
 scene.add(level);
