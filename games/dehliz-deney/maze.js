@@ -125,8 +125,16 @@ export function layout(level, seed) {
   const batteries = [];
   for (let i = 0; i < Math.max(1, 3 - Math.floor(level / 2)) && free.length; i++)
     batteries.push(free.splice(Math.floor(rand() * free.length), 1)[0]);
+  // yakma malzemesi: gaz yağı ve kibrit (çıkmazlarda, yoksa rastgele koridorda)
+  for (const b of batteries) taken.add(b[1] * m.W + b[0]);
+  const pickFree = () => {
+    const pool = free.length ? free : fl.filter(([x, z]) => !taken.has(z * m.W + x) && dS[z * m.W + x] > 3);
+    const t = pool.splice ? pool.splice(Math.floor(rand() * pool.length), 1)[0] : pool[0];
+    taken.add(t[1] * m.W + t[0]); return t;
+  };
+  const fuel = pickFree(), match = pickFree();
   const maxD = Math.max(...fl.map(([x, z]) => dS[z * m.W + x]));
-  const lairPool = fl.filter(([x, z]) => dS[z * m.W + x] > maxD * 0.55);
+  const lairPool = fl.filter(([x, z]) => dS[z * m.W + x] > maxD * 0.55 && !taken.has(z * m.W + x));
   const lair = lairPool[Math.floor(rand() * lairPool.length)] || key;
-  return { m, start, key, exit, batteries, lair, rand };
+  return { m, start, key, exit, batteries, fuel, match, lair, rand };
 }

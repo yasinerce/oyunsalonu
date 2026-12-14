@@ -92,6 +92,59 @@ export class Sound {
     this.growl.frequency.setTargetAtTime(hunting ? 61 : 52, t, 0.5);
   }
 
+  // Yuvanın fısıltısı: yerinden gelen, yavaş kabarıp sönen boğuk bir uğultu (bulmaya yardım eder)
+  nest(pos, on) {
+    if (!this.ctx) return;
+    const ctx = this.ctx;
+    if (!this.nestP) {
+      const p = this.nestP = ctx.createPanner();
+      p.panningModel = 'HRTF'; p.distanceModel = 'exponential'; p.refDistance = 1.5; p.rolloffFactor = 1.3; p.connect(this.master);
+      this.nestG = ctx.createGain(); this.nestG.gain.value = 0; this.nestG.connect(p);
+      const n = this.src(true), bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 340; bp.Q.value = 6;
+      const amp = ctx.createGain(); amp.gain.value = 0.5;
+      const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 0.18; lg.gain.value = 0.45; lfo.connect(lg).connect(amp.gain); lfo.start();
+      n.connect(bp).connect(amp).connect(this.nestG); n.start();
+      for (const f of [69, 69.8]) { const o = ctx.createOscillator(); o.frequency.value = f; const g = ctx.createGain(); g.gain.value = 0.18; o.connect(g).connect(this.nestG); o.start(); }
+    }
+    const p = this.nestP, t = ctx.currentTime;
+    if (p.positionX) { p.positionX.value = pos.x; p.positionY.value = 0.6; p.positionZ.value = pos.z; } else p.setPosition(pos.x, 0.6, pos.z);
+    this.nestG.gain.setTargetAtTime(on ? 0.9 : 0, t, 0.3);
+  }
+
+  // Alev: konumlu, çıtırtılı yanma sesi; fire(null) söndürür
+  fire(pos) {
+    if (!this.ctx) return;
+    const ctx = this.ctx, t = ctx.currentTime;
+    if (!this.fireP) {
+      const p = this.fireP = ctx.createPanner();
+      p.panningModel = 'HRTF'; p.distanceModel = 'exponential'; p.refDistance = 2; p.rolloffFactor = 1.1; p.connect(this.master);
+      this.fireG = ctx.createGain(); this.fireG.gain.value = 0; this.fireG.connect(p);
+      const n = this.src(true), lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 700;
+      const g = ctx.createGain(); g.gain.value = 0.7; n.connect(lp).connect(g).connect(this.fireG); n.start();
+    }
+    if (!pos) { this.fireG.gain.setTargetAtTime(0, t, 0.4); return; }
+    const p = this.fireP;
+    if (p.positionX) { p.positionX.value = pos.x; p.positionY.value = 0.8; p.positionZ.value = pos.z; } else p.setPosition(pos.x, 0.8, pos.z);
+    this.fireG.gain.setTargetAtTime(1, t, 0.15);
+    this.burst({ freq: 300, q: 0.5, dur: 0.9, gain: 1.1, type: 'lowpass', out: p });          // tutuşma: boğuk "vuf"
+  }
+  crackle() {
+    if (!this.ctx || !this.fireP) return;
+    for (let i = 0; i < 3; i++) this.burst({ freq: 1800 + Math.random() * 2500, q: 2, dur: 0.03, gain: 0.5, type: 'bandpass', at: Math.random() * 0.2, out: this.fireP });
+  }
+  // Yanan yaratığın çığlığı: kendi konumundan
+  shriek() {
+    if (!this.ctx || !this.panner) return;
+    const ctx = this.ctx, t = ctx.currentTime, g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(1.2, t + 0.05); g.gain.exponentialRampToValueAtTime(0.001, t + 2.4);
+    g.connect(this.panner);
+    for (const [f, ty] of [[520, 'sawtooth'], [553, 'square'], [260, 'sawtooth']]) {
+      const o = ctx.createOscillator(); o.type = ty;
+      o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 1.8, t + 0.4); o.frequency.exponentialRampToValueAtTime(f * 0.35, t + 2.3);
+      const og = ctx.createGain(); og.gain.value = 0.16; o.connect(og).connect(g); o.start(t); o.stop(t + 2.5);
+    }
+  }
+
   // Örtülü süzülürken: varlığın konumundan boğuk kumaş hışırtısı
   rustle() {
     if (!this.ctx || !this.panner) return;

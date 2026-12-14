@@ -4,6 +4,7 @@ import { TILE, layout, solid, bfs, path, lineOfSight, floors } from './maze.js';
 import { Sound } from './audio.js';
 import { loadCreature } from './model.js';
 import { buildEnvironment, makeDust } from './env.js';
+import { makeNest, makePickup, flames } from './ritual.js';
 
 const H = 2.6, EYE = 1.55, PR = 0.3;
 const WALK = 2.1, RUN = 3.9;
@@ -42,6 +43,8 @@ camera.add(nearGlow);
 // Tavan lambaları için iki sabit ışık: en yakın çalışan lambalara taşınır (ışık sayısı değişmesin diye sabit).
 const lampLights = [0, 1].map(() => { const l = new THREE.PointLight(0xd6f0e2, 0, 7.5, 2); scene.add(l); return l; });
 const dust = makeDust(); camera.add(dust);
+const fireLight = new THREE.PointLight(0xff8a3a, 0, 9, 2); scene.add(fireLight);
+const crFire = flames(12, 0.5, 1.6); crFire.visible = false; scene.add(crFire);
 
 /* ───────── prosedürel dokular ───────── */
 function tex(size, draw, srgb = true) {
@@ -99,7 +102,7 @@ let creature = new THREE.Group();          // model yüklenene kadar boş
 creature.userData.animate = () => {};
 scene.add(creature);
 function useCreature(kind) {
-  const swap = m => { if (creature === m) return; scene.remove(creature); creature = m; m.rotation.order = 'YXZ'; scene.add(m); };
+  const swap = m => { m.visible = true; m.position.y = 0; if (creature === m) return; scene.remove(creature); creature = m; m.rotation.order = 'YXZ'; scene.add(m); };
   if (models[kind] instanceof THREE.Object3D) return swap(models[kind]);
   if (!models[kind]) models[kind] = loadCreature(kind, './', '5').then(m => { models[kind] = m; if (S.cr?.kind === kind) swap(m); }).catch(() => { delete models[kind]; });
 }
@@ -162,6 +165,16 @@ function buildLevel() {
     const [bx, bz] = tileCenter(b); bg.position.set(bx, 0.35, bz); level.add(bg);
     S.items.push({ type: 'battery', obj: bg, x: bx, z: bz, taken: false });
   }
+  // yakma malzemesi ve yuva
+  for (const [type, t] of [['fuel', S.lay.fuel], ['match', S.lay.match]]) {
+    const g = makePickup(type); g.add(glowSprite(0xffa060, 0.55, 0.3).translateY(0.3));
+    const [x, z] = tileCenter(t); g.position.set(x, 0, z); level.add(g);
+    S.items.push({ type, obj: g, x, z, taken: false, noBob: true });
+  }
+  {
+    const [nx, nz] = tileCenter(S.lay.lair), nest = makeNest(kindFor(S.level), nx, nz, H);
+    level.add(nest); S.nest = { obj: nest, x: nx, z: nz, burnT: -1 };
+  }
   // çıkış kapısı: çıkmaz sokağın kapalı ucundaki duvarda
   const [ex, ez] = tileCenter(exit);
   const open = [[1, 0], [-1, 0], [0, 1], [0, -1]].find(([dx, dz]) => !solid(m, exit[0] + dx, exit[1] + dz)) || [1, 0];
@@ -189,7 +202,9 @@ function startLevel(keepPlayer = false) {
   S.px = sx; S.pz = sz; S.vx = S.vz = 0; S.pitch = 0;
   const open = [[1, 0], [0, 1], [-1, 0], [0, -1]].find(([dx, dz]) => !solid(m, 1 + dx, 1 + dz));
   S.yaw = Math.atan2(-open[0], -open[1]);           // açık koridora bak
-  S.hasKey = false; S.lastTile = null; S.guideT = 0; S.beaconT = 2; S.stamina = 100; S.battery = Math.min(100, Math.max(S.battery, 70)); S.flashOn = S.battery > 0;
+  S.hasKey = false; S.fuel = S.match = false; S.burnHold = 0; S.burnNoise = false; ['fuel', 'match'].forEach(id => $(id).classList.remove('got'));
+  creature.visible = true; creature.position.y = 0; creature.scale.setScalar(1); crFire.visible = false; fireLight.intensity = 0;
+  S.lastTile = null; S.guideT = 0; S.beaconT = 2; S.stamina = 100; S.battery = Math.min(100, Math.max(S.battery, 70)); S.flashOn = S.battery > 0;
   S.t = 0; S.knockT = 14 + Math.random() * 10;
   const [cx, cz] = tileCenter(S.lay.lair);
   const kind = kindFor(S.level);
@@ -330,6 +345,7 @@ function think(c) {
   const los = lineOfSight(m, c.x, c.z, S.px, S.pz);
   // yavaş yürüyüş (çubuğu az itmek) neredeyse sessiz
   let noise = !S.moving ? 1.1 : S.running ? 11 : S.speed < 1.4 ? 1.8 : 4.2;
+  if (S.burnNoise) noise = Math.max(noise, 7);
   if (!los) noise *= 0.55;
   let sight = los && d < (S.flashOn ? 13 : 4.5);
   if (c.kind === 'kirkayak') { noise *= 1.6; sight = d < 1.6; }        // kör, kulakları keskin
@@ -372,6 +388,7 @@ function watched(c) {
 }
 function updateCreature(dt) {
   const c = S.cr;
+  if (c.state === 'burning' || c.state === 'gone') { updateBurning(dt); return 99; }
   if (c.kind === 'ortulu') {
     const was = c.watched; c.watched = c.state !== 'dormant' && watched(c);
     if (was && !c.watched) c.rustleT = 0;
@@ -426,15 +443,19 @@ function update(dt) {
   // eşyalar
   for (const it of S.items) {
     if (it.taken) continue;
-    it.obj.rotation.y += dt * 1.4;
-    it.obj.position.y += Math.sin(S.t * 2 + it.x) * dt * 0.05;
+    if (!it.noBob) { it.obj.rotation.y += dt * 1.4; it.obj.position.y += Math.sin(S.t * 2 + it.x) * dt * 0.05; }
     if (Math.hypot(S.px - it.x, S.pz - it.z) < 0.9) {
       it.taken = true; it.obj.visible = false;
       if (it.type === 'key') { S.hasKey = true; $('key').classList.add('got'); sound.pickup(true); toast('Anahtarı aldın. Şimdi çıkışı bul.', 3000); }
+      else if (it.type === 'fuel' || it.type === 'match') {
+        S[it.type] = true; $(it.type).classList.add('got'); sound.pickup();
+        toast(S.fuel && S.match ? 'Yakacak her şey elinde. Yuvasını bul: fısıltıyı izle.' : it.type === 'fuel' ? 'Gaz yağı. Bir de ateş lazım.' : 'Kibrit. Bir de yakacak bir şey lazım.', 3400);
+      }
       else { S.battery = Math.min(100, S.battery + 45); sound.pickup(); toast('Yedek pil.'); if (!S.flashOn) { S.flashOn = true; $('flashBtn').classList.remove('off'); } }
     }
   }
   if ((coachMove && coachLook) || (!touch && S.t > 7)) { if ($('coach').classList.contains('show') || !store.get('coached')) { coach(false); store.set('coached', '1'); } }
+  ritual(dt);
   markTile();
   guide(dt);
   // çıkış
@@ -446,7 +467,7 @@ function update(dt) {
   // varlık
   const dc = updateCreature(dt);
   if (S.mode !== 'play') return;
-  const c = S.cr, awake = c.state !== 'dormant';
+  const c = S.cr, awake = c.state !== 'dormant' && c.state !== 'burning' && c.state !== 'gone';
   sound.setCreature({ x: c.x, z: c.z }, awake, c.state === 'hunt', { orumcek: 1, kirkayak: 0.45, ortulu: 0.12 }[c.kind]);
   S.danger = awake ? Math.max(0, 1 - dc / 11) : 0;
   // kalp atışı
@@ -508,6 +529,56 @@ function guide(dt) {
   }
 }
 
+/* ───────── yakma ───────── */
+const burnInput = { held: false };
+$('burnBtn').addEventListener('pointerdown', e => { e.stopPropagation(); burnInput.held = true; });
+for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) $('burnBtn').addEventListener(ev, () => { burnInput.held = false; });
+const BURN_TIME = 1.6;
+function ritual(dt) {
+  const N = S.nest, c = S.cr; if (!N) return;
+  const d = Math.hypot(S.px - N.x, S.pz - N.z), alive = c.state !== 'burning' && c.state !== 'gone';
+  sound.nest({ x: N.x, z: N.z }, alive && N.burnT < 0);
+  N.obj.userData.candles?.forEach(f => f.userData.tick(S.t, N.burnT < 0 ? 1 : 0));
+  if (N.burnT >= 0) {                                           // yuva yanıyor
+    N.burnT += dt;
+    const p = Math.min(1, N.burnT * 2) * Math.max(0, 1 - Math.max(0, N.burnT - 9) / 3);
+    N.obj.userData.fire.userData.tick(S.t, p);
+    fireLight.position.set(N.x, 0.9, N.z); fireLight.intensity = p * (5 + Math.random() * 2.5);
+    if (Math.random() < dt * 6 * p) sound.crackle();
+    if (p <= 0) sound.fire(null);
+  }
+  const ready = alive && N.burnT < 0 && S.fuel && S.match && d < 1.7;
+  $('burnBtn').classList.toggle('show', ready);
+  $('burnHint').classList.toggle('show', ready);
+  if (ready) $('burnHint').textContent = 'E basılı tut: yak';
+  if (alive && N.burnT < 0 && d < 1.7 && !(S.fuel && S.match) && S.t - (S.nestToast || -99) > 6) {
+    S.nestToast = S.t; toast(S.fuel || S.match ? 'Bunu yakmak için ' + (S.fuel ? 'kibrit' : 'gaz yağı') + ' lazım.' : 'Yuvası bu. Yakmak için gaz yağı ve kibrit lazım.', 3200);
+  }
+  const holding = ready && (burnInput.held || keys.has('KeyE'));
+  S.burnHold = holding ? S.burnHold + dt : Math.max(0, S.burnHold - dt * 2);
+  S.burnNoise = holding;                                        // gaz dökmek ses çıkarır
+  $('burnRing').style.strokeDasharray = (Math.min(1, S.burnHold / BURN_TIME) * 100) + ' 100';
+  if (S.burnHold >= BURN_TIME) ignite();
+}
+function ignite() {
+  const N = S.nest, c = S.cr;
+  N.burnT = 0; S.burnHold = 0; burnInput.held = false;
+  sound.fire({ x: N.x, z: N.z });
+  if (c.state === 'dormant' || c.x < -20) { c.state = 'gone'; toast('Yuva yandı. Burada artık bir şey yok.', 3600); return; }
+  c.state = 'burning'; c.burnT = 0; c.path = [];
+  sound.shriek();
+  crFire.visible = true;
+  toast('Yuva yandı. Onu duyuyor musun?', 3400);
+}
+function updateBurning(dt) {
+  const c = S.cr; if (c.state !== 'burning') return;
+  c.burnT += dt;
+  const k = Math.min(1, c.burnT / 3);
+  crFire.position.set(c.x, 0, c.z); crFire.userData.tick(S.t, Math.min(1, c.burnT * 2) * (1 - Math.max(0, c.burnT - 3) / 1));
+  creature.position.y = -k * k * 1.2;                            // yanarak çöker
+  if (c.burnT > 4) { c.state = 'gone'; creature.visible = false; crFire.visible = false; toast('Yandı. Bu katta artık yalnızsın.', 3400); }
+}
+
 function caught() {
   if (S.mode !== 'play') return;
   S.mode = 'caught'; S.caughtT = 0;
@@ -538,7 +609,7 @@ function updateCaught(dt) {
 
 // Kat geçişi: kapı gıcırdar, ekran kararır, yeni katın adı belirir, karanlıktan açılır.
 // Varlığın nefesi/hırıltısı ve lamba vızıltısı oyun dışında susar (ölüm, kat geçişi, menü).
-function hush(ambient = false) { sound.setCreature({ x: S.cr.x, z: S.cr.z }, false, false); sound.hum(0); sound.ambient(ambient); }
+function hush(ambient = false) { sound.setCreature({ x: S.cr.x, z: S.cr.z }, false, false); sound.hum(0); sound.ambient(ambient); sound.nest({ x: 0, z: 0 }, false); sound.fire(null); $('burnBtn').classList.remove('show'); $('burnHint').classList.remove('show'); }
 function card(n, then) {
   $('cardNum').textContent = roman(n); $('cardName').textContent = placeName(n);
   show('card'); setTimeout(() => { show('card', false); then?.(); }, 3000);
@@ -605,11 +676,12 @@ function render(dt) {
     c.spd = (c.spd || 0) + (Math.min(6, sp) - (c.spd || 0)) * Math.min(1, dt * 8);
     const hunting = c.state === 'hunt' || S.mode === 'caught';
     const before = Math.floor((u.steps?.() || 0) / Math.PI);
-    if (u.worldSpace) {
+    if (c.state === 'gone') { /* görünmez */ }
+    else if (u.worldSpace) {
       const dd = Math.hypot(S.px - c.x, S.pz - c.z);
       u.place(c.x, c.z, c.face, dt, c.spd, hunting, S.t, S.mode === 'caught' ? 1 : hunting && dd < 4 ? 0.55 : 0);
     } else {
-      creature.position.set(c.x, 0, c.z);
+      creature.position.x = c.x; creature.position.z = c.z; if (c.state !== 'burning') creature.position.y = 0;
       // yakalayınca üstüne kapanır
       creature.rotation.set(S.mode === 'caught' ? (c.kind === 'ortulu' ? -0.2 : -0.45) : 0, c.face, 0);
       u.animate(dt, c.spd, hunting, S.t);

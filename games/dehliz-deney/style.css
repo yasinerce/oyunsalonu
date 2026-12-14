@@ -101,3 +101,18 @@ nav button+button{color:var(--dim);font-size:16px}
 .card .name{font:italic clamp(30px,8vw,44px) Fell,serif;color:var(--ink)}
 .card.show{animation:card 3s ease both}
 @keyframes card{0%{opacity:0}25%{opacity:1}75%{opacity:1}100%{opacity:0}}
+
+/* yakma */
+#kit .item{width:17px;height:17px;color:var(--faint);transition:color .5s}
+#kit .item.got{color:#d98a3a;filter:drop-shadow(0 0 4px #d98a3a66)}
+#burnBtn{position:absolute;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));width:84px;height:84px;margin-left:-42px;border-radius:50%;
+  pointer-events:auto;display:none;color:#f0c08a;font:italic 20px Fell,serif;background:#1a0b0499}
+#burnBtn.show{display:block;animation:in .4s ease both}
+#burnBtn .ring{position:absolute;inset:0;transform:rotate(-90deg)}
+#burnBtn .ring circle{stroke:#f0c08a44;stroke-width:2}
+#burnBtn .ring #burnRing{stroke:#ffb060;stroke-width:3;stroke-dasharray:0 100}
+#burnBtn span{position:relative}
+@media (pointer:fine){#burnBtn{display:none!important}}
+#burnHint{position:absolute;left:0;right:0;bottom:calc(120px + env(safe-area-inset-bottom));text-align:center;font:italic 17px Fell,serif;color:#f0c08a;opacity:0;transition:opacity .4s}
+#burnHint.show{opacity:.9}
+@media (pointer:coarse){#burnHint{display:none}}
