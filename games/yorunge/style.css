@@ -2,3 +2,55 @@
 
 .legend[hidden]{display:none}#app:fullscreen{width:100%;max-width:none;padding:20px;background:#0a1420;overflow:auto}#app:fullscreen>*{max-width:480px;margin-left:auto;margin-right:auto}#app:fullscreen .arena{width:min(100%,calc(100dvh - 200px),480px)}
 @media(orientation:landscape) and (max-height:600px){body{padding:12px;align-items:center}#app{width:min(100%,850px);display:grid;grid-template-columns:minmax(220px,1fr) minmax(220px,1fr);gap:0 25px;align-items:center}header{grid-column:1;grid-row:1}.tag{display:none}.hud{grid-column:1;grid-row:2}.arena{grid-column:2;grid-row:1 / span 4;max-width:calc(100dvh - 24px);justify-self:center}footer{grid-column:1;grid-row:3}.footnote{grid-column:1;grid-row:4}.panel{padding:8px}h1{font-size:36px}.legend{gap:9px;margin-bottom:15px}#description{font-size:12px;margin-bottom:14px}.primary{padding:13px 20px}.control{font-size:9px}}
+
+#sky{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;border-radius:28px}.overlay .panel{position:relative}.sky-name{margin:-10px 0 18px;font-size:11px;letter-spacing:.14em;color:var(--amber)}.sky-name[hidden]{display:none}
+
+/* Yörünge kimliği: gözlem defteri. Ortak salon temasının üstüne yazar (game-theme.css sonra yüklenir, bu yüzden seçiciler daha özgül).
+   Tek yazı ailesi eş aralıklı; kart, parıltı ve hap düğme yok; çizgiler ince, renk yalnızca anlam taşıyor. */
+body.salon-mini[data-game=yorunge]{--mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;background:#0f131b;font-family:var(--mono)}
+body.salon-mini[data-game=yorunge] .brand{font-family:var(--mono);letter-spacing:.2em;font-size:11px}
+body.salon-mini[data-game=yorunge] .brand-icon{font-size:18px}
+body.salon-mini[data-game=yorunge] .actions button{border-radius:2px;background:transparent;border-color:#ffffff1c;font-size:14px}
+body.salon-mini[data-game=yorunge] .hud{margin:18px 2px 6px;align-items:flex-end}
+body.salon-mini[data-game=yorunge] .label{font-size:8px;letter-spacing:.24em}
+body.salon-mini[data-game=yorunge] .hud strong{font-family:var(--mono);font-weight:500;letter-spacing:-.04em;font-size:40px;margin-top:2px}
+body.salon-mini[data-game=yorunge] .record strong{font-size:16px;margin:0;color:#8f98a8}
+body.salon-mini[data-game=yorunge] .arena{border:0;background:none;box-shadow:none;border-radius:0;overflow:visible}
+body.salon-mini[data-game=yorunge] canvas,body.salon-mini[data-game=yorunge] #sky{border-radius:0}
+body.salon-mini[data-game=yorunge] .overlay{border-radius:0;background:linear-gradient(90deg,#0f131bf5 0,#0f131be6 60%,#0f131bb3)}
+body.salon-mini[data-game=yorunge] .panel{text-align:left;padding:16px 9%;width:100%}
+body.salon-mini[data-game=yorunge] .eyebrow{font-size:8px;letter-spacing:.22em;color:#8f98a8;margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid #ffffff1a}
+body.salon-mini[data-game=yorunge] h1{font-family:var(--mono);font-weight:500;letter-spacing:.06em;font-size:clamp(26px,7.5vw,38px);margin:0 0 10px;color:var(--text)}
+body.salon-mini[data-game=yorunge] #description{font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.6;color:#b9bfca;margin:0 0 14px;max-width:30ch}
+body.salon-mini[data-game=yorunge] .legend[hidden]{display:none}
+body.salon-mini[data-game=yorunge] .legend{display:grid;justify-content:start;gap:5px;margin:0 0 16px;font-size:9.5px;color:#a4a8b2}
+body.salon-mini[data-game=yorunge] .legend div{display:flex;gap:9px;align-items:center}
+body.salon-mini[data-game=yorunge] .legend dt,body.salon-mini[data-game=yorunge] .legend dd{margin:0}
+body.salon-mini[data-game=yorunge] .dot{width:6px;height:6px;margin:0;border-radius:0}
+body.salon-mini[data-game=yorunge] .dot.teal{border-radius:50%}
+body.salon-mini[data-game=yorunge] .dot.red{height:3px;width:12px}
+body.salon-mini[data-game=yorunge] .dot.amber{transform:rotate(45deg)}
+body.salon-mini[data-game=yorunge] .result{display:grid;grid-template-columns:auto auto;justify-content:start;gap:3px 22px;margin:0 0 14px}
+body.salon-mini[data-game=yorunge] .result[hidden]{display:none}
+body.salon-mini[data-game=yorunge] .result div{display:flex;gap:7px;align-items:baseline}
+body.salon-mini[data-game=yorunge] .result strong{font-size:14px;font-weight:500;letter-spacing:0;order:0}
+body.salon-mini[data-game=yorunge] .result span{font-size:8.5px;letter-spacing:.06em}
+body.salon-mini[data-game=yorunge] .sky-name{margin:0 0 14px;font-size:8.5px;letter-spacing:.18em}
+body.salon-mini[data-game=yorunge] .primary{width:100%;max-width:250px;padding:11px 12px;border-radius:2px;background:transparent;border:1px solid var(--accent);color:var(--accent);box-shadow:none;font-size:11px;letter-spacing:.16em;display:flex;justify-content:space-between;align-items:center}
+body.salon-mini[data-game=yorunge] .primary:hover{background:var(--accent);color:#0f131b;transform:none}
+body.salon-mini[data-game=yorunge] .primary b{font-weight:600}
+body.salon-mini[data-game=yorunge] .primary kbd{font:inherit;font-size:8px;letter-spacing:.1em;border:1px solid currentColor;padding:2px 5px;opacity:.7}
+body.salon-mini[data-game=yorunge] .control{font-size:8px;letter-spacing:.08em;margin-top:10px;color:#7f8796}
+body.salon-mini[data-game=yorunge] #message{top:auto;bottom:calc(50% - 72px);font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-shadow:none}
+/* Alt şerit: zaman çizelgesi. Gelecek tehlikeleri adlarıyla gösterir, geçilenler yanar. */
+body.salon-mini[data-game=yorunge] footer.timeline{border:0;background:none;border-radius:0;padding:12px 2px 0;margin:4px 0 0;display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;font-size:10px}
+#clock{color:#a4a8b2;font-variant-numeric:tabular-nums;min-width:6.2ch}
+body.salon-mini[data-game=yorunge] #multiplier{font-size:13px;font-weight:500;min-width:3ch;text-align:right}
+.track{position:relative;height:28px;border-bottom:1px solid #ffffff2a}
+.track .mark{position:absolute;bottom:0;width:1px;height:6px;background:#ffffff40}
+.track .mark span{position:absolute;bottom:9px;left:0;transform:translateX(-50%) rotate(-50deg);transform-origin:50% 100%;font-style:normal;font-size:6.5px;letter-spacing:.08em;color:#7f8796;white-space:nowrap}
+.track .mark.on{background:var(--red);height:9px}
+.track .mark.on span{color:#d6dae2}
+.track .now{position:absolute;bottom:-4px;width:7px;height:7px;margin-left:-3.5px;background:var(--text);transform:rotate(45deg);transition:left .1s linear}
+@media(max-height:720px){body.salon-mini[data-game=yorunge] .hud strong{font-size:30px}body.salon-mini[data-game=yorunge] footer.timeline{padding-top:6px}}
+body.salon-mini[data-game=yorunge] #sky{-webkit-mask-image:linear-gradient(90deg,transparent 30%,#000 85%);mask-image:linear-gradient(90deg,transparent 30%,#000 85%)}
