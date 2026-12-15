@@ -2,14 +2,43 @@
   "aciklama": "Tek sürüm kaynağı. Bir oyunu değiştirince sürümünü artır ve 'node tools/surum.mjs' çalıştır (ya da 'node tools/surum.mjs pota 1.1.9'). Araç ?v= değerlerini index.html dosyalarına, catalog.js'e ve POTA'nın sw.js önbellek listesine yazar.",
   "salon": "menu2",
   "oyunlar": {
-    "hori": { "klasor": "hori-lab", "surum": "19" },
-    "pota": { "klasor": "games/pota", "surum": "1.1.8" },
-    "yorunge": { "klasor": "games/yorunge", "surum": "5" },
-    "kule-dengesi": { "klasor": "games/kule-dengesi", "surum": "1" },
-    "tek-atis": { "klasor": "games/tek-atis", "surum": "1" },
-    "sicra": { "klasor": "games/sicra", "surum": "21" },
-    "dehliz": { "klasor": "games/dehliz", "surum": "18" },
-    "sicra-deney": { "klasor": "games/sicra-deney", "surum": "d14", "deney": true },
-    "yildiz": { "klasor": "games/yildiz", "surum": "1", "deney": true }
+    "hori": {
+      "klasor": "hori-lab",
+      "surum": "20"
+    },
+    "pota": {
+      "klasor": "games/pota",
+      "surum": "1.1.8"
+    },
+    "yorunge": {
+      "klasor": "games/yorunge",
+      "surum": "5"
+    },
+    "kule-dengesi": {
+      "klasor": "games/kule-dengesi",
+      "surum": "1"
+    },
+    "tek-atis": {
+      "klasor": "games/tek-atis",
+      "surum": "1"
+    },
+    "sicra": {
+      "klasor": "games/sicra",
+      "surum": "21"
+    },
+    "dehliz": {
+      "klasor": "games/dehliz",
+      "surum": "18"
+    },
+    "sicra-deney": {
+      "klasor": "games/sicra-deney",
+      "surum": "d14",
+      "deney": true
+    },
+    "yildiz": {
+      "klasor": "games/yildiz",
+      "surum": "1",
+      "deney": true
+    }
   }
 }
