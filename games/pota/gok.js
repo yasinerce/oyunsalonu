@@ -36,6 +36,7 @@ const GOK_GUIDE={
     ['☄','Göktaşı oluğu','Skorun altındaki oluk birleşmelerle ve kendiliğinden dolar (yaklaşık 75 sn). Dolunca bir göktaşı düşer. Pota dolmaya yaklaştıkça oluk 6 kata kadar hızlanır ve göktaşı en yüksek yığına iner.'],
     ['◐','Dönüşüm','Göktaşı değdiği ilk klasik metali aynı kademedeki gök metaline çevirir: Kum → Tektit, Bakır → Şreibersit … Yıldız Çeliği → Meteor Kalbi. Hiçbir metale değmezse ufalanır.'],
     ['⬡','Gök birleşmesi','Gök metali kendi klasik eşiyle ya da aynı gök metaliyle birleşir ve bir üst gök metali olur. Klasik metaller kendi aralarında eskisi gibi birleşir.'],
+    ['▼','Gök basıncı','Taşma çizgisi yavaşça aşağı iner (yaklaşık 2 dakikada 150 piksel). Tenit ve üstü gök metalleri çizgiyi geri iter, Meteor Kalbi tamamen sıfırlar.'],
     ['◎','Ağırlık','Her metalin gerçek yoğunluğa dayalı ağırlığı var. Gök metalleri klasik eşlerinden küçüktür. Pota bu çağda daralmaz, cüruf düşmez.'],
   ],
   tools:[
@@ -363,6 +364,7 @@ function drawGokTut(now){
 function meteorHeart(x,y){
   score+=1000;scorePunch=1;
   floats.push({x,y,txt:'+1000',t:0,c:'#CFE4FF'});
+  skyRelief(skyPress,x,y);                              // Meteor Kalbi gök basıncını sıfırlar
   for(const o of Composite.allBodies(engine.world))if(!o.isStatic&&o.plugin&&o.plugin.tier<0)burnOff(o);
   blooms.push({x,y,r:120,t:0});shakeMag=16;toast('METEOR KALBİ');beep(660,.8,'sine',.2);
   if(score>best){best=score;saveBest(best);}
