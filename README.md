@@ -37,6 +37,18 @@ Ardından tarayıcıda `http://localhost:8000` adresini aç. `index.html` dosyas
 
 Depo ayarlarında **Settings → Pages → Build and deployment** bölümünde kaynak olarak `main` dalını ve `/ (root)` klasörünü seç. Birkaç dakika içinde site `https://yasinerce.github.io/oyunsalonu/` adresinde yayına girer. Adım adım anlatım: `README_GITHUB_PAGES.md`. Kökteki `.nojekyll` dosyası GitHub'ın dosyaları olduğu gibi sunmasını sağlar.
 
+## Sürüm güncelleme
+
+Tarayıcıların eski dosyayı önbellekten göstermemesi için her dosya bağlantısında `?v=` sürümü bulunur. Bu sürümler tek yerde, `surumler.json` içinde tutulur; elle yazılmaz.
+
+Bir oyunu değiştirdikten sonra sürümünü artır:
+
+```
+node tools/surum.mjs pota 1.1.9
+```
+
+Araç o oyunun `index.html` bağlantılarını, `catalog.js` içindeki yolu ve POTA'nın `sw.js` önbellek listesini birlikte günceller. Ortak dosyalar (`game-theme.*`, `hub-bridge.js`) ya da ana menü değişince `node tools/surum.mjs salon <yeni>` kullan. `node tools/surum.mjs --denetle` hiçbir şeyi değiştirmeden uyuşmazlıkları listeler.
+
 ## Yapı
 
 - `index.html`, `app.js`, `style.css`, `catalog.js`: ana menü, kütüphane ve favoriler

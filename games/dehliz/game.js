@@ -1,10 +1,10 @@
 // Dehliz — birinci şahıs korku labirenti (deneme). Three.js r187.
 import * as THREE from './vendor/three.module.js';
-import { TILE, layout, solid, bfs, path, lineOfSight, floors } from './maze.js';
-import { Sound } from './audio.js';
-import { loadCreature } from './model.js';
-import { buildEnvironment, makeDust } from './env.js';
-import { makeNest, makePickup, flames } from './ritual.js';
+import { TILE, layout, solid, bfs, path, lineOfSight, floors } from './maze.js?v=18';
+import { Sound } from './audio.js?v=18';
+import { loadCreature } from './model.js?v=18';
+import { buildEnvironment, makeDust } from './env.js?v=18';
+import { makeNest, makePickup, flames } from './ritual.js?v=18';
 
 const H = 2.6, EYE = 1.55, PR = 0.3;
 const WALK = 2.1, RUN = 3.9;
