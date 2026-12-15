@@ -14,6 +14,15 @@ Tarayıcıda çalışan, kurulum gerektirmeyen küçük bir oyun salonu. Konsol 
 | Dehliz | `games/dehliz` | Birinci şahıs 3B korku labirenti; anahtarı bul, çıkışa ulaş. |
 | HORI | `hori-lab` | Gölgeyi Ye: dash ile hücumu kes, özleri sunağa taşı. |
 
+## Deneyler
+
+Aşağıdaki klasörler ana menüde yer almaz. Yayında adresiyle açılabilirler ama arama motorlarına kapalıdırlar (`noindex`). Bir deney hazır olunca ana oyunun klasörüne alınır ve deney klasörü kaldırılır.
+
+| Deney | Klasör | Kısaca |
+| --- | --- | --- |
+| Sıçra (deney) | `games/sicra-deney` | Sıçra için yeni harita parçaları, bölge temaları ve serbest yönlü rotalar. |
+| Yıldız Ocağı · Prizma | `games/yildiz` | Beş girişli kristal haznesinde birleştirme denemesi. |
+
 ## Çalıştırma
 
 Derleme, npm veya API anahtarı gerekmez.
