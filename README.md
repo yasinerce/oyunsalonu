@@ -49,6 +49,18 @@ node tools/surum.mjs pota 1.1.9
 
 Araç o oyunun `index.html` bağlantılarını, `catalog.js` içindeki yolu ve POTA'nın `sw.js` önbellek listesini birlikte günceller. Ortak dosyalar (`game-theme.*`, `hub-bridge.js`) ya da ana menü değişince `node tools/surum.mjs salon <yeni>` kullan. `node tools/surum.mjs --denetle` hiçbir şeyi değiştirmeden uyuşmazlıkları listeler.
 
+## Test
+
+Site için npm gerekmez; `package.json` yalnızca testler içindir. Duman testi ana menüyü ve her oyunu gerçek bir tarayıcıda açar, menüden her oyunu başlatır ve sayfa hatası, konsol hatası ya da eksik dosya varsa başarısız olur. Ayrıca sürüm damgalarının `surumler.json` ile uyuştuğunu denetler.
+
+```
+npm install
+npx playwright install chromium
+npm test
+```
+
+GitHub'da her push ve pull request'te aynı test kendiliğinden çalışır (`.github/workflows/test.yml`).
+
 ## Yapı
 
 - `index.html`, `app.js`, `style.css`, `catalog.js`: ana menü, kütüphane ve favoriler
