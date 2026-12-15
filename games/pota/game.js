@@ -4,7 +4,7 @@ window.__POTA_YUKLENDI=true;
 (function(){
   function isaret(){
     var v=document.querySelector('.ver');
-    if(v)v.textContent='SÜRÜM 1.1.8';
+    if(v)v.textContent='SÜRÜM 1.2.0';
   }
   if(document.readyState==='loading')
     document.addEventListener('DOMContentLoaded',isaret);
@@ -24,7 +24,7 @@ if(typeof Matter==='undefined'){
   throw new Error('Matter.js yuklenemedi');
 }
 const {Engine,World,Bodies,Body,Composite,Events,Vector,Sleeping}=Matter;
-const VERSION='1.1.8';
+const VERSION='1.2.0';
 
 /* Kalıcı web/WebView kaydı. Depolama engellenirse oyun bellekle sürer. */
 const Store=(()=>{
@@ -45,9 +45,26 @@ const wake=b=>{if(b.isSleeping)Sleeping.set(b,false);};
 const wakeAll=()=>{for(const b of Composite.allBodies(engine.world))if(!b.isStatic)wake(b);};
 
 /* ══════════ AYARLAR ══════════ */
-const W=400,H=712,TOP=138,LINE_Y=182,FLOOR_Y=612,WALL_T=40;
+const W=400,H=712,TOP=138,LINE_Y0=182,FLOOR_Y=612,WALL_T=40;
+/* Taşma çizgisi Gök Çağı'nda aşağı iner (gök basıncı), bu yüzden değişken. */
+let LINE_Y=LINE_Y0;
 const BASE_INSET=46,MAX_INSET=82,NARROW_STEP=1800,NARROW_AMT=9;
-const DROP_CD=850,COMBO_WINDOW=2600,OVER_GRACE=1800;
+const DROP_CD=850,OVER_GRACE=1800;
+/* KIZGIN METAL ZİNCİRİ (1.2.0)
+   Eskiden zincir, iki birleşme arası 2,6 sn'den kısaysa sürüyordu. Döküm
+   aralığı 0,85 sn olduğu için hızlı oyuncu hiç kopmadan ×3'te kalıyordu
+   (bot ölçümü: en uzun zincir 80–140). Çarpan hızı ödüllendiriyordu.
+   Şimdi yeni birleşen metal HOT_STEPS boyunca kızgın kalır. Zincir yalnızca
+   kızgın metal yeniden birleşirse sürer: kademeli birleşme ya da kızgın
+   metalin üstüne eşini bırakmak. Soğuk birleşme zinciri 1'e indirir.      */
+const HOT_STEPS=156,CHAIN_STEP=.5;
+/* ERİMİŞ HAVUZ (1.2.0): ısı 100'deyken taşan kısım potanın dibinde havuz
+   olur ve tabanı yükseltir. Isı harcanınca havuz çekilir. Isı artık
+   boşa dolup beklemez; harcamamak da bir bedel. Ergit açılana kadar yok. */
+const POOL_MAX=96,POOL_PER_HEAT=.34,POOL_DRAIN=.05,POOL_SPEND=.7;
+/* GÖK BASINCI (1.2.0): Gök Çağı'nda taşma çizgisi yavaşça aşağı iner.
+   Tenit ve üstü gök metalleri onu geri iter, Meteor Kalbi sıfırlar. */
+const SKY_RATE=1/48,SKY_MAX=150,SKY_PUSH=8;
 const SLAG_FIRST=14,SLAG_EVERY=11,SLAG_WARN=900,SLAG_R=19;
 const SLAG_LIFE=20000,SLAG_MERGE_DMG=.34,SLAG_MERGE_RANGE=145;
 
@@ -72,13 +89,13 @@ const TIERS=[
 ];
 const MAXT=TIERS.length-1,SPAWNABLE=5;
 /* Deneme kısayolları (yalnızca adresle açılır, normal oyunu etkilemez):
-   ?deney=yildiz    oyun iki Yıldız Çeliği ile başlar → Buzul Çağı'na giriş
+   ?deney=yildiz    oyun iki Platin ile başlar → Yıldız Çeliği → Buzul Çağı'na giriş
    ?deney=buzulson  Buzul 2/3'ten, sırada iki Platin → Yıldız Çeliği → Gök Çağı */
 const LAB=new URLSearchParams(location.search).get('deney');
 const STAR_LAB=LAB==='yildiz',BUZ_LAB=LAB==='buzulson';
 const STAR_CORE=MAXT+1, STAR_WARNING=1800;
-// ?deney=yildiz yalnızca deneme kısayolu: oyun iki Yıldız Çeliği ile başlar.
-// Evrim her oyunda, iki Yıldız Çeliği birleşince başlar ve oyun bitene kadar sürer.
+// ?deney=yildiz yalnızca deneme kısayolu: oyun iki Platin ile başlar.
+// Buzul her oyunda ilk Yıldız Çeliği'yle başlar; Gök buzul kırılınca gelir ve oyun bitene kadar sürer.
 let evolved=false;
 /* Gök'te bir süre sonra sıradaki taşlar da gök metali olabilir; yalnızca bu oyunda
    potada oluşmuş (göktaşıyla açılmış) küçük gök metalleri gelir. */
@@ -142,12 +159,12 @@ const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 const theme=window.SalonTheme;
 let engine,wallL,wallR,floorB;
 let burnUses=0;
-let score=0,best=0,combo=0,maxCombo=0,comboAt=-9e9,heat=0,peak=-1,gokPeak=-1,merges=0;
+let score=0,best=0,combo=0,maxCombo=0,chainUntil=-1,heat=0,peak=-1,gokPeak=-1,merges=0;
 let queue=[0,1,2],dropX=W/2,dropReady=true,dropCount=0;
 let nextDropStep=0,activeDrop=null;
 let inset=BASE_INSET,targetInset=BASE_INSET;
 let overSince=0,gameOver=false,paused=true,started=false,armed=null,slagWarn=0,slagX=W/2;
-let narrowLv=0;
+let narrowLv=0,pool=0,poolShown=0,lastHeat=0,skyPress=0;
 
 /* ═══ TEKRAR KAYDI ═══════════════════════════════════════════════════════
    Oyun deterministik (tohumlu RNG + sabit zaman adımı). Bu sayede skoru
@@ -672,7 +689,7 @@ function makeWalls(){
   const o={isStatic:true,friction:.06,restitution:.02,slop:.05};   // duvarlar da yapışmasın
   wallL=Bodies.rectangle(inset-WALL_T/2,H/2,WALL_T,H*1.8,o);
   wallR=Bodies.rectangle(W-inset+WALL_T/2,H/2,WALL_T,H*1.8,o);
-  floorB=Bodies.rectangle(W/2,FLOOR_Y+WALL_T/2,W*2,WALL_T,o);
+  floorB=Bodies.rectangle(W/2,FLOOR_Y-poolShown+WALL_T/2,W*2,WALL_T,o);
   World.add(engine.world,[wallL,wallR,floorB]);
 }
 const moveWalls=()=>{
@@ -694,7 +711,7 @@ function reset(){
   engine.enableSleeping=false;
   acc=0;
   burnUses=0;coolStar();
-  score=0;combo=0;maxCombo=0;heat=0;peak=-1;gokPeak=-1;merges=0;dropCount=0;gokStep=null;gokOpen.clear();gokDropShown=false;
+  score=0;combo=0;maxCombo=0;chainUntil=-1;pool=0;poolShown=0;lastHeat=0;skyPress=0;LINE_Y=LINE_Y0;heat=0;peak=-1;gokPeak=-1;merges=0;dropCount=0;gokStep=null;gokOpen.clear();gokDropShown=false;
   buzTut=null;bBurn.classList.remove('tut-glow');
   buzulOn=false;buzCine=null;snow=[];buzStage=0;buzKor=null;tipi=null;buzulDone=false;buzQ=[];
   inset=targetInset=BASE_INSET;
@@ -706,7 +723,7 @@ function reset(){
   tip('intro','Metali sürükle ve bırak. Aynı iki metal birleşerek büyür.');
   shownScore=0;scorePunch=0;multPunch=0;flash=0;zoom=1;ending=0;lastCombo=0;
   newSeed();last2=[-1,-1];best=loadBest();
-  queue=STAR_LAB?[MAXT,MAXT,0]:[rnd(),rnd(),rnd()];
+  queue=STAR_LAB?[MAXT-1,MAXT-1,0]:[rnd(),rnd(),rnd()];
 
   makeWalls();
   Events.on(engine,'collisionStart',onHit);
@@ -979,6 +996,11 @@ function flush(){
       if(!evolved&&!buzulOn&&!buzulDone)enterBuzul(x,y);else starFusion(x,y);
       continue;
     }
+    // Çağ kapısı (1.2.0): ilk Yıldız Çeliği ocağı söndürür ve Buzul'u açar.
+    // Eskiden iki Yıldız Çeliği gerekiyordu; 20 bot oyununun hiçbiri varamadı.
+    if(out===MAXT&&!evolved&&!buzulOn&&!buzulDone&&!buzCine){
+      peak=MAXT;merges++;enterBuzul(x,y);continue;
+    }
     const nb=orb(x,y,out);
     // yeni metal, eriyen ikisinin hızını devralır — yerinde donup kalmaz
     Body.setVelocity(nb,{x:g.velocity.x*.5,y:g.velocity.y*.5});  // yerdekinin hızı
@@ -997,8 +1019,12 @@ function flush(){
     if(buzLive())buzMerge(x,y,out);
 
     const now=performance.now();
-    combo=(now-comboAt<COMBO_WINDOW)?combo+1:1;
-    comboAt=now;maxCombo=Math.max(maxCombo,combo);merges++;
+    // kızgın zincir: eriyen ikisinden biri kızgınsa onun zinciri bir uzar
+    const hotChain=o=>o.plugin.hotUntil>physStep?(o.plugin.chain||1):0;
+    const chainIn=Math.max(hotChain(a),hotChain(b));
+    combo=chainIn?chainIn+1:1;
+    nb.plugin.hotUntil=physStep+HOT_STEPS;nb.plugin.chain=combo;
+    chainUntil=physStep+HOT_STEPS;maxCombo=Math.max(maxCombo,combo);merges++;
     const m=mult();
     const chainK=(buzulOn&&(a.plugin.thaw>physStep||b.plugin.thaw>physStep))?2:1;
     const gain=chainK*Math.round(out===GOKTASI?30:conv?(out-GOK0+1)*15:isGok(out)?(out-GOK0+1)*20*m:out*10*m);
@@ -1007,17 +1033,23 @@ function flush(){
     if(score>best){best=score;saveBest(best);}
     /* Eskiden 4+kademe*1.5 idi: geç oyunda üç birleştirme Ergit'e yetiyor,
        yetenekler ilerledikçe UCUZLUYORDU. Eğim düşürüldü.                   */
-    heat=Math.min(100,heat+3.5+tier*.65);
+    const hg=3.5+tier*.65;
+    if(heat+hg>100&&poolActive()){
+      const before=pool;pool=Math.min(POOL_MAX,pool+(heat+hg-100)*POOL_PER_HEAT);
+      if(before<1&&pool>=1)tip('pool','Isı taştı: erimiş havuz tabanı yükseltiyor. Isıyı harca, havuz çekilsin.');
+    }
+    heat=Math.min(100,heat+hg);lastHeat=heat;
 
-    if(combo>=2)tip('combo','Hızlı birleştirmeler çarpanı yükseltir');
+    if(combo>=2)tip('combo','Yeni birleşen metal kızgındır. Kızgınken bir daha birleşirse zincir uzar.');
     const previousDropMax=unlockedDropMax(peak);
     if(out<=STAR_CORE)peak=Math.max(peak,out);
-    else if(isGok(out)){gokPeak=Math.max(gokPeak,out-GOK0);if(out-GOK0<SPAWNABLE)gokOpen.add(out-GOK0);}
+    else if(isGok(out)){gokPeak=Math.max(gokPeak,out-GOK0);if(out-GOK0<SPAWNABLE)gokOpen.add(out-GOK0);
+      if(out-GOK0>=7)skyRelief((out-GOK0-6)*SKY_PUSH,x,y);}
     const newDropMax=unlockedDropMax(peak);
     if(newDropMax>previousDropMax)toast('DÖKÜM AÇILDI: '+TIERS[newDropMax].n.toUpperCase());
 
     pops.push({x,y,r:TIERS[out].r,t:0,c:TIERS[out].c});
-    floats.push({x,y,txt:'+'+gain,t:0,c:combo>1?'#FFB86B':'#E8E0D0'});
+    floats.push({x,y,txt:'+'+gain+(combo>1&&m>1?' ×'+m.toLocaleString('tr-TR'):''),t:0,c:combo>1?'#FFB86B':'#E8E0D0'});
     if(!theme.reducedMotion)for(let i=0;i<9+tier*2;i++)
       sparks.push({x,y,vx:(Math.random()-.5)*7.5,vy:-Math.random()*6.5-1,l:1,
         c:Math.random()<.5?'#FFD9A0':TIERS[out].c});
@@ -1025,7 +1057,6 @@ function flush(){
     beep(180+tier*46,.14+tier*.01);
     buzz(tier>=5?26:12);
     if(tier>=5)shakeMag=Math.max(shakeMag,Math.min(4.5,1.5+tier*.35));
-    if(combo>=3)toast('×'+combo+' ZİNCİR');
     if(chainK>1){toast('ÇÖZÜLME ZİNCİRİ ×2');pops.push({x,y,r:TIERS[out].r*1.5,t:0,c:'#BFEFFF'});}
     if(conv){
       const src=a.plugin.tier===GOKTASI?b.plugin.tier:a.plugin.tier;
@@ -1058,7 +1089,8 @@ function flush(){
     if(!starEvolved()&&!buzulOn)targetInset=Math.max(targetInset,Math.min(MAX_INSET,BASE_INSET+lv*NARROW_AMT));
   }
 }
-const mult=()=>(performance.now()-comboAt>COMBO_WINDOW)?1:Math.min(3,1+(combo-1)*.18);
+const mult=()=>physStep>chainUntil?1:Math.min(3,1+(combo-1)*CHAIN_STEP);
+const poolActive=()=>toolUnlocked('melt');
 
 /* ══════════ OYNANIŞ REHBERİ ══════════
    Duraklatma menüsündeki "Oynanış". Döküm her zaman görünür; Buzul ve Gök
@@ -1071,13 +1103,14 @@ const DOKUM_GUIDE={
     <div class="el-chain">${[...Array(MAXT+1).keys()].map(elName).join('<b aria-hidden="true">→</b>')}</div>
     ${elEq(2,2,3)}`,
   lead:'Ocak yanıyor. Metalleri potaya dök, aynı olanları birleştirerek büyüt.',
-  goal:'Hedef: metalleri <b>YILDIZ ÇELİĞİ</b>\'ne kadar büyüt. İki Yıldız Çeliği birleşince sıradaki çağ açılır.',
+  goal:'Hedef: metalleri <b>YILDIZ ÇELİĞİ</b>\'ne kadar büyüt. İlk Yıldız Çeliği ocağı söndürür ve sıradaki çağı açar.',
   rules:[
     ['◉','Birleşme','Aynı iki metal değince bir üst metal olur: Kum → Cevher → Kurşun → Bakır → Bronz → Kobalt → Demir → Gümüş → Altın → Platin → Yıldız Çeliği.'],
     ['▬','Taşma','Yerleşmiş bir metal üstteki çizginin üzerinde yaklaşık 1,8 saniye kalırsa oyun biter.'],
-    ['×','Zincir','Birleşmeler arasında 2,6 saniyeden az geçerse çarpan her birleşmede 0,18 artar, en çok ×3.'],
+    ['×','Kızgın zincir','Yeni birleşen metal 2,6 saniye kızgın kalır. Kızgın metal yeniden birleşirse zincir uzar ve çarpan 0,5 artar, en çok ×3. Soğuk birleşme zinciri sıfırlar; hızlı dökmek tek başına yetmez.'],
     ['◍','Cüruf','14. dökümden sonra her 11 dökümde bir uyarıyla cüruf düşer. Birleşmez; zamanla ve yakındaki birleşmelerle erir.'],
     ['⇥','Daralan pota','Puan 1.800\'ün katlarına ulaştıkça duvarlar içeri gelir.'],
+    ['≈','Erimiş havuz','Ergit açıldıktan sonra ısı 100\'deyken taşan ısı dipte havuz olur ve tabanı yükseltir. Isı harcadıkça havuz çekilir.'],
   ],
   tools:[
     ['ATEŞLE','30 ısı','Seçtiğin metali yakar; puan keser, yerine cüruf bırakır.'],
@@ -1085,7 +1118,7 @@ const DOKUM_GUIDE={
     ['ERGİT','75 ısı','Aynı türden metalleri çiftler hâlinde birleştirir.'],
   ],
   nextTitle:'Isı',
-  next:[['♨','Yetenek ısısı','Birleşmeler ısı üretir; sağdaki tüp 100\'de durur. Yetenekler oyun içinde sırayla açılır.']],
+  next:[['♨','Yetenek ısısı','Birleşmeler ısı üretir; sağdaki tüp 100\'de durur, fazlası havuza taşar. Yetenekler oyun içinde sırayla açılır.']],
 };
 const guideEl=document.getElementById('guide');
 // Element rozetleri: metalin rengi ve simgesi (gök metalleri ve kristal cam görünür)
@@ -1111,7 +1144,7 @@ function openGuide(anchor){
   const buz=Store.get('cag_buzul')==='1',gok=Store.get('cag_gok')==='1';
   document.getElementById('guide-eras').innerHTML=[
     guideSection(DOKUM_GUIDE),
-    buz?guideSection(BUZ_GUIDE):guideLock('2. ÇAĞ','Döküm Çağı\'nda iki Yıldız Çeliği birleştirince açılır.'),
+    buz?guideSection(BUZ_GUIDE):guideLock('2. ÇAĞ','Döküm Çağı\'nda ilk Yıldız Çeliği\'ni yapınca açılır.'),
     gok?guideSection(GOK_GUIDE):guideLock('3. ÇAĞ',buz?'Buzulu üçüncü çatlakla kırınca açılır.':'Önce 2. çağı aç.'),
   ].join('');
   pausedEl.classList.remove('show');               // perdeler üst üste binmesin
@@ -1273,7 +1306,7 @@ bMelt.onclick=()=>{
     // yakınsa kaynasınlar, uzaksa bekletmeden birleştir
     mergeQ.push({a,b,kalan:bd<(TIERS[pick].r*3)?MERGE_DELAY:1,forced:true,sonuc:pick+1});
   }
-  comboAt=performance.now();shakeMag=9;toast('ERGİT');syncTools();
+  shakeMag=9;toast('ERGİT');syncTools();
 };
 function armTool(k,c){if(!toolsPlayable()||heat<c)return;armed=armed===k?null:k;syncTools();}
 function useArmed(p){
@@ -1434,7 +1467,7 @@ function setMode(m){
 setMode(STAR_LAB||BUZ_LAB?'star-lab':'free');
 if(STAR_LAB){
   document.getElementById('star-intro').hidden=false;
-  document.getElementById('star-intro').textContent='Deneme kısayolu: ilk iki parça Yıldız Çeliği. Birleştir: önce Buzul Çağı gelir, buzulu kırınca Gök Çağı.';
+  document.getElementById('star-intro').textContent='Deneme kısayolu: ilk iki parça Platin. Birleştir: Yıldız Çeliği Buzul Çağı\'nı açar, buzulu kırınca Gök Çağı gelir.';
   document.getElementById('star-intro').previousElementSibling.hidden=true;
   document.querySelector('#start .eyebrow').textContent='Çağ Denemesi';
 }else if(BUZ_LAB){
@@ -1450,6 +1483,12 @@ document.getElementById('share').onclick=async function(){
   const txt=`POTA\n`+
     `${score} puan · ${peak<0?'—':TIERS[peak].n} · en uzun zincir ×${maxCombo}`;
   try{
+    const cnv=document.getElementById('ingot');
+    if(navigator.share&&navigator.canShare&&cnv){
+      const blob=await new Promise(r=>cnv.toBlob(r,'image/png'));
+      const file=blob&&new File([blob],'pota-kulce-'+seedCode+'.png',{type:'image/png'});
+      if(file&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:txt});return;}
+    }
     if(navigator.share){await navigator.share({text:txt});return;}
     if(debug){await navigator.clipboard.writeText(replayString());
               this.textContent='Tekrar kopyalandı';
@@ -1519,9 +1558,9 @@ function drawCrucible(now){
   }
   // erimiş havuz
   poolT+=.03;
-  const ph=20+heat*.12;
+  const ph=20+heat*.12+poolShown,pk=Math.min(1,poolShown/POOL_MAX);
   const pg=ctx.createLinearGradient(0,FLOOR_Y-ph,0,FLOOR_Y);
-  pg.addColorStop(0,mix('#705033','#e7bf83',heat/130));
+  pg.addColorStop(0,mix(mix('#705033','#e7bf83',heat/130),'#ffd08a',pk*.6));
   pg.addColorStop(1,mix('#382c25','#c48d57',heat/150));
   ctx.beginPath();ctx.moveTo(inset,FLOOR_Y);
   for(let x=inset;x<=W-inset;x+=8){
@@ -1529,6 +1568,14 @@ function drawCrucible(now){
   }
   ctx.lineTo(W-inset,FLOOR_Y);ctx.closePath();
   ctx.fillStyle=pg;ctx.fill();
+  if(poolShown>1){                                       // taşan havuz: kabarcık ve seviye çentiği
+    for(let i=0;i<7;i++){
+      const bx=inset+12+((i*61+poolT*9*(i%3+1))%(iw-24)),by=FLOOR_Y-ph+6+(i*13%Math.max(6,ph-12));
+      ctx.fillStyle=`rgba(255,226,170,${.18+pk*.3})`;ctx.beginPath();ctx.arc(bx,by,1.2+i%3,0,7);ctx.fill();
+    }
+    ctx.fillStyle='rgba(255,214,150,.55)';
+    for(const sx of [inset+1,W-inset-7])ctx.fillRect(sx,FLOOR_Y-poolShown-1,6,2);
+  }
 
   // havuzun yukarı vuran ışığı
   const glow=ctx.createLinearGradient(0,FLOOR_Y-190,0,FLOOR_Y-ph);
@@ -1540,6 +1587,15 @@ function drawCrucible(now){
   if(floorTex)ctx.drawImage(floorTex,0,FLOOR_Y,W,H-FLOOR_Y);
   else{ctx.fillStyle='#211e1b';ctx.fillRect(0,FLOOR_Y,W,H-FLOOR_Y);}
 
+  // gök basıncı: çizginin üstü gök yarığının gölgesiyle kararır
+  if(evolvedShown()&&skyPress>.5){
+    const sg=ctx.createLinearGradient(0,TOP-20,0,LINE_Y);
+    sg.addColorStop(0,'rgba(40,18,60,0)');sg.addColorStop(1,`rgba(70,30,110,${Math.min(.42,skyPress/SKY_MAX*.6)})`);
+    ctx.fillStyle=sg;ctx.fillRect(inset,TOP-20,iw,LINE_Y-TOP+20);
+    ctx.strokeStyle='rgba(207,184,255,.35)';ctx.lineWidth=1;ctx.beginPath();
+    for(let x=inset;x<=W-inset;x+=10)ctx.lineTo(x,LINE_Y-3-((x*7)%5));
+    ctx.stroke();
+  }
   // taşma hattı — zincir çizgi + iki mandal
   const dg=overSince?(now-overSince)/OVER_GRACE:0;
   const col=dg?`rgba(241,126,141,${.45+dg*.55})`:'rgba(228,178,123,.38)';
@@ -1739,7 +1795,7 @@ function drawHeader(now){
 
   // pirinç basınç saati: ibre çarpanı gösterir, iç yay zincir süresini
   const m=mult(),cx=228,cy=60,R=27;
-  const left=Math.max(0,1-(now-comboAt)/COMBO_WINDOW);
+  const left=Math.max(0,(chainUntil-physStep)/HOT_STEPS);
   const A0=Math.PI*.75,SW=Math.PI*1.5,ang=v=>A0+SW*Math.max(0,Math.min(1,(v-1)/2));
   ctx.fillStyle='rgba(0,0,0,.6)';ctx.beginPath();ctx.arc(cx+1.5,cy+3,R+1,0,7);ctx.fill();
   const bz=ctx.createLinearGradient(cx-R,cy-R,cx+R,cy+R);
@@ -1866,6 +1922,15 @@ function drawOrb(b,now){
     ctx.drawImage(tex,-r,-r,r*2,r*2);ctx.restore();
   }else ctx.drawImage(tex,x-r,y-r,r*2,r*2);
   if(sprGloss[tier])ctx.drawImage(sprGloss[tier],x-r,y-r,r*2,r*2);
+
+  // kızgın metal: zinciri sürdürebilen metal kor gibi kızarır, soğudukça söner
+  const hot=b.plugin.hotUntil>physStep?(b.plugin.hotUntil-physStep)/HOT_STEPS:0;
+  if(hot>0){
+    ctx.globalAlpha=hot*.34;ctx.fillStyle='#ff4a0c';
+    ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.globalAlpha=1;
+    ctx.strokeStyle=`rgba(255,${150+hot*90|0},70,${.3+hot*.55})`;ctx.lineWidth=1.4+hot*1.6;
+    ctx.beginPath();ctx.arc(x,y,r+.4,0,7);ctx.stroke();
+  }
 
   // havuzun anlık ışığı — ısı değiştiği için bu pişirilemez
   const prox=Math.max(0,Math.min(1,(y-LINE_Y)/(FLOOR_Y-LINE_Y)));
@@ -2064,23 +2129,20 @@ function draw(now){
   if(tage<6000&&!cine&&!gokTut&&!buzTut&&!buzulOn){
     const a=tage<300?tage/300:Math.max(0,1-(tage-5000)/1000);
     ctx.globalAlpha=a;ctx.font=`500 11px ${F_M}`;ctx.textAlign='center';
-    const width=W-2*BASE_INSET-12,lines=[];let line='';
+    const width=W-2*inset-12,lines=[];let line='';
     for(const word of tipMsg.split(' ')){
       const next=line?line+' '+word:word;
       if(line&&ctx.measureText(next).width>width-20){lines.push(line);line=word;}else line=next;
     }
     if(line)lines.push(line);
-    const h=lines.length*18+16,y=FLOOR_Y-h-18;
-    // perçinli demir etiket
-    const x0=(W-width)/2;
-    roundRect(ctx,x0+2,y+5,width,h,3);ctx.fillStyle='rgba(0,0,0,.45)';ctx.fill();
-    roundRect(ctx,x0,y,width,h,3);
-    const tpg=ctx.createLinearGradient(0,y,0,y+h);
-    tpg.addColorStop(0,'#3b3631');tpg.addColorStop(1,'#221f1b');
-    ctx.fillStyle=tpg;ctx.fill();
-    ctx.fillStyle='rgba(255,235,210,.08)';ctx.fillRect(x0+3,y+1,width-6,1);
-    rivet(ctx,x0+7,y+7,1.8);rivet(ctx,x0+width-7,y+7,1.8);rivet(ctx,x0+7,y+h-7,1.8);rivet(ctx,x0+width-7,y+h-7,1.8);
-    ctx.fillStyle='#e9dcc6';lines.forEach((l,i)=>ctx.fillText(l,W/2,y+20+i*18));
+    // tebeşir: potanın arka duvarına, çizginin hemen altına yazılır; metali örtmez
+    const y=LINE_Y+30;
+    ctx.fillStyle='rgba(0,0,0,.55)';lines.forEach((l,i)=>ctx.fillText(l,W/2+1,y+i*17+1));
+    ctx.fillStyle='rgba(238,230,214,.86)';lines.forEach((l,i)=>ctx.fillText(l,W/2,y+i*17));
+    ctx.strokeStyle='rgba(238,230,214,.35)';ctx.lineWidth=1;ctx.beginPath();
+    const uy=y+(lines.length-1)*17+7,uw=Math.min(width-40,ctx.measureText(lines[lines.length-1]).width);
+    for(let x=-uw/2;x<=uw/2;x+=6)ctx.lineTo(W/2+x,uy+Math.sin(x*.7)*1.1);
+    ctx.stroke();
     ctx.textAlign='left';ctx.globalAlpha=1;
   }
 
@@ -2152,6 +2214,31 @@ function physSanity(){
     if(debug)console.warn('physSanity: cisim onarıldı',b.id,t);
   }
 }
+/* Havuz: harcanan ısı havuzu hemen çeker; ısı 100'ün altındayken yavaşça süzülür.
+   Zemin gövdesi gösterilen seviyeyi yumuşakça izler, metaller birlikte yükselir. */
+function stepPool(){
+  if(heat<lastHeat-.5)pool=Math.max(0,pool-(lastHeat-heat)*POOL_SPEND);
+  lastHeat=heat;
+  if(heat<100)pool=Math.max(0,pool-POOL_DRAIN);
+  if(!poolActive())pool=0;
+  const d=pool-poolShown;
+  if(Math.abs(d)>.01){
+    poolShown+=Math.sign(d)*Math.min(Math.abs(d),.12);
+    Body.setPosition(floorB,{x:W/2,y:FLOOR_Y-poolShown+WALL_T/2});
+  }
+}
+function stepSky(){
+  if(!evolved||ending||gokTut||(cine&&!cine.hit))return;
+  const before=skyPress;
+  skyPress=Math.min(SKY_MAX,skyPress+SKY_RATE);
+  if(before<16&&skyPress>=16)toast('GÖK BASIYOR');
+  LINE_Y=LINE_Y0+skyPress;
+}
+function skyRelief(px,x,y){
+  if(px<=0||skyPress<=0)return;
+  skyPress=Math.max(0,skyPress-px);LINE_Y=LINE_Y0+skyPress;
+  floats.push({x:W/2,y:LINE_Y-10,txt:'GÖK GERİLEDİ',t:0,c:'#CFB8FF'});
+}
 let last=performance.now();
 function loop(now){
   const dt=Math.min(33,now-last);last=now;
@@ -2189,7 +2276,7 @@ function loop(now){
     let steps=0;
     while(acc>=FIXED&&steps<5){
       Engine.update(engine,FIXED);physStep++;physSanity();
-      stepForge();
+      stepForge();stepPool();stepSky();
       if(buzLive())stepBuzul();
 
       // Eğimli temastaki küçük hızlar da fiziksel hareketin parçasıdır.
@@ -2260,8 +2347,82 @@ function finishEnd(){
      d.appendChild(b);d.appendChild(document.createTextNode(' '+l));
      st.appendChild(d);
    });
+  try{drawIngot(document.getElementById('ingot'));}catch(e){}
   over.classList.add('show');
   beep(90,.7,'sawtooth',.12);buzz([40,60,140]);
+}
+
+/* ══════════ KÜLÇE KESİTİ ══════════
+   Oyun bitince potadaki her şey tek bir külçeye dökülür. Yoğun metal dibe
+   çöker, cüruf kabuk olur. Katman kalınlığı o metalin potadaki hacmiyle
+   orantılı. Skor ve tohum külçenin yüzüne damga olarak vurulur. Her oyunun
+   külçesi farklıdır; paylaşılan da bu görseldir.                          */
+function ingotLayers(){
+  const vol=new Map();let slagV=0;
+  for(const b of Composite.allBodies(engine.world)){
+    if(!b.plugin||b.plugin.tier===undefined)continue;
+    const t=b.plugin.tier;
+    if(t<0){if(!b.plugin.icicle&&!b.plugin.kor)slagV+=(b.plugin.radius||SLAG_R)**2;continue;}
+    if(!TIERS[t])continue;
+    vol.set(t,(vol.get(t)||0)+TIERS[t].r**2);
+  }
+  const L=[...vol.entries()].map(([t,v])=>({t,v,c:TIERS[t].c,glass:isGok(t)||t===KRISTAL}))
+    .sort((a,b)=>(TIER_W[b.t]??1)-(TIER_W[a.t]??1)||b.t-a.t);    // ağır olan dipte
+  return{L,slagV};
+}
+function drawIngot(cnv){
+  if(!cnv)return;
+  const CW=320,CH=176,k=2;cnv.width=CW*k;cnv.height=CH*k;
+  const g=cnv.getContext('2d');g.setTransform(k,0,0,k,0,0);g.clearRect(0,0,CW,CH);
+  const {L,slagV}=ingotLayers();
+  const top=26,bot=150,tw=272,bw=222,cx=CW/2,hh=bot-top;
+  const xAt=(y,side)=>cx+side*(bw/2+(tw-bw)/2*(bot-y)/hh);
+  const shape=()=>{g.beginPath();g.moveTo(xAt(top,-1),top);g.lineTo(xAt(top,1),top);g.lineTo(xAt(bot,1),bot);g.lineTo(xAt(bot,-1),bot);g.closePath();};
+  // kalıp gölgesi
+  g.fillStyle='rgba(0,0,0,.55)';g.beginPath();g.ellipse(cx,bot+6,bw/2+16,9,0,0,7);g.fill();
+  shape();g.save();g.clip();
+  g.fillStyle='#1d1916';g.fillRect(0,0,CW,CH);
+  const total=L.reduce((a,l)=>a+l.v,0)+slagV*.8;
+  let rng=hashStr('KULCE-'+seedCode);const R=()=>((rng=Math.imul(rng^rng>>>13,1103515245)+12345>>>0)/4294967296);
+  let y=bot;
+  const layers=[...L];if(slagV)layers.push({t:-1,v:slagV*.8,c:'#3a342f',slag:true});
+  const minH=4,fillH=total?hh:0,extra=Math.max(0,layers.length*minH);
+  for(let i=0;i<layers.length;i++){
+    const l=layers[i],h=i===layers.length-1?y-top:Math.max(minH,(l.v/total)*(fillH-extra*.5));
+    const y1=Math.max(top,y-h),amp=1.2+R()*2.2,ph=R()*6,fr=.04+R()*.05;
+    g.beginPath();g.moveTo(0,y+3);
+    for(let x=0;x<=CW;x+=6)g.lineTo(x,(i===layers.length-1?top-4:y1+Math.sin(x*fr+ph)*amp));
+    g.lineTo(CW,y+3);g.closePath();
+    const lg=g.createLinearGradient(0,y1,0,y);
+    lg.addColorStop(0,shade(l.c,l.glass?50:34));lg.addColorStop(.55,l.c);lg.addColorStop(1,shade(l.c,-46));
+    g.fillStyle=lg;g.fill();
+    // döküm dokusu: yatay akış çizgileri ya da cüruf gözenekleri
+    g.save();g.clip();
+    if(l.slag){for(let j=0;j<40;j++){g.fillStyle=`rgba(0,0,0,${.25+R()*.3})`;g.beginPath();g.arc(R()*CW,y1+R()*(y-y1),.6+R()*1.8,0,7);g.fill();}}
+    else for(let j=0;j<5;j++){g.strokeStyle=`rgba(255,255,255,${.05+R()*.08})`;g.lineWidth=.6;g.beginPath();
+      const yy=y1+R()*(y-y1);g.moveTo(0,yy);for(let x=0;x<=CW;x+=14)g.lineTo(x,yy+Math.sin(x*.05+j)*1.2);g.stroke();}
+    g.restore();
+    y=y1;
+  }
+  // yüzey: sağdan vuran ocak ışığı, sol kenar gölge
+  const sh=g.createLinearGradient(xAt(top,-1),0,xAt(top,1),0);
+  sh.addColorStop(0,'rgba(0,0,0,.42)');sh.addColorStop(.3,'rgba(0,0,0,0)');sh.addColorStop(.85,'rgba(255,220,170,.10)');sh.addColorStop(1,'rgba(255,240,210,.22)');
+  g.fillStyle=sh;g.fillRect(0,0,CW,CH);
+  g.restore();
+  // üst yüz: dökümün soğuk kabuğu
+  g.fillStyle='rgba(255,236,205,.16)';g.beginPath();g.moveTo(xAt(top,-1),top);g.lineTo(xAt(top,1),top);g.lineTo(xAt(top,1)-8,top-7);g.lineTo(xAt(top,-1)+8,top-7);g.closePath();g.fill();
+  shape();g.strokeStyle='rgba(0,0,0,.7)';g.lineWidth=1.4;g.stroke();
+  // damgalar: oyuk harf, altında ince ışık
+  const stamp=(txt,x,y0,font,al='left')=>{g.font=font;g.textAlign=al;
+    g.fillStyle='rgba(255,236,205,.35)';g.fillText(txt,x,y0+1);g.fillStyle='rgba(12,8,6,.78)';g.fillText(txt,x,y0);};
+  stamp('POTA',xAt(top+16,-1)+10,top+18,`400 13px ${F_S}`);
+  stamp('№ '+seedCode,xAt(bot-8,1)-10,bot-9,`500 9px ${F_M}`,'right');
+  stamp(String(score),cx,top+hh*.55,`800 34px ${F_D}`,'center');
+  if(peak>=0){const sx=xAt(bot-22,-1)+24,sy=bot-20;
+    g.strokeStyle='rgba(12,8,6,.7)';g.lineWidth=1.5;g.beginPath();g.arc(sx,sy,10,0,7);g.stroke();
+    stamp(TIERS[peak].s,sx,sy+4,`700 10px ${F_D}`,'center');}
+  if(!L.length&&!slagV){g.fillStyle='rgba(233,220,198,.5)';g.font=`500 10px ${F_M}`;g.textAlign='center';g.fillText('kalıp boş kaldı',cx,top+hh*.8);}
+  g.textAlign='left';
 }
 
 fit();                                  // ölçeği belirler ve ilk pişirmeyi tetikler

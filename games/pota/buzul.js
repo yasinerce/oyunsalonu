@@ -1,6 +1,6 @@
 /* POTA · Buzul Çağı
    ──────────────────────────────────────────────────────────────────────
-   İkinci çağ. Döküm'de iki Yıldız Çeliği birleşince ocak söner, pota buz
+   İkinci çağ. Döküm'de ilk Yıldız Çeliği oluşunca ocak söner, pota buz
    mağarasına döner (enterBuzul). Tepedeki buzul üç hedefle çatlar:
    Gümüş → Altın → Yıldız Çeliği. Üçüncü çatlakta buzul çöker ve Gök Çağı
    başlar (buzToGok → starFusion).
@@ -29,7 +29,7 @@ const BUZ_GUIDE={
     <p class="el-note">Buz Kristali hiçbir şeyle birleşmez. Değdiği metali bir üst metale çevirir ama dondurur:</p>
     ${elEq(KRISTAL,3,4)}
     <p class="el-note">Donmuş metal çözülene kadar birleşmez. Platin'e etki etmez: Yıldız Çeliği kristalle yapılamaz.</p>`,
-  lead:'İki Yıldız Çeliği ocağın son ateşini yutar; ocak söner, pota bir buz mağarasına döner. Bu çağda acele etmek gerekir: bekleyen metal donar.',
+  lead:'İlk Yıldız Çeliği ocağın son ateşini yutar; ocak söner, pota bir buz mağarasına döner. Bu çağda acele etmek gerekir: bekleyen metal donar.',
   goal:'Hedef: tepedeki buzulu üç çatlakla kır. <b>GÜMÜŞ → ALTIN → YILDIZ ÇELİĞİ</b>. Üçüncü çatlakta buzul çöker ve gök yarılır.',
   rules:[
     ['❄','Donma','Yerleşip kıpırdamayan metal 16 saniyede donar. Üstündeki buz halkası dolarak uyarır. Donmuş metal birleşmez ama taşma çizgisinde sayılır.'],
@@ -200,7 +200,11 @@ function buzHit(a,b){
     if(!m.plugin?.icicle||m.plugin.hit)continue;
     m.plugin.hit=true;
     noise(.2,.1,2600);
-    if(buzLive()&&o.plugin&&o.plugin.tier>=0&&o.plugin.tier!==KRISTAL&&!o.isStatic&&!o.plugin.dead)buzQ.push(['buz',o]);
+    // Yalnızca yerleşmiş ve çizginin altındaki metal donar. Önceden sarkıt, yeni
+    // bırakılmış ve hâlâ düşen metale çarpınca onu çizginin üstünde donduruyordu:
+    // kaçışı olmayan bir oyun sonu (bot ölçümünde Buzul ölümlerinin 3/4'ü).
+    if(buzLive()&&o.plugin&&o.plugin.tier>=0&&o.plugin.tier!==KRISTAL&&!o.isStatic&&!o.plugin.dead
+       &&o!==activeDrop&&o.plugin.settled&&o.position.y-bodyRadius(o)>LINE_Y+8)buzQ.push(['buz',o]);
   }
 }
 function buzMerge(x,y,out){                              // flush'tan: birleşme ısısı
