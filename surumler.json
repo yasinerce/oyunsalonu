@@ -30,6 +30,10 @@
       "klasor": "games/dehliz",
       "surum": "18"
     },
+    "acik-deniz": {
+      "klasor": "games/acik-deniz",
+      "surum": "1"
+    },
     "sicra-deney": {
       "klasor": "games/sicra-deney",
       "surum": "d14",

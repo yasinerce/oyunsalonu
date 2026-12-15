@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Açık Deniz</title>
+<meta name="claude:search" content="Açık Deniz, Three.js ile yapılmış gerçekçi, birinci şahıs bir deniz hayatta kalma ve avcılık oyunu. Gerstner dalgalı okyanus, fiziksel gökyüzü, gün-gece döngüsü ve fırtına var. Salda kürek çekip zıpkın, tüfek, sapan, ağ ve oltayla avlanıyor, suya atlayıp dalıyor, nadirlik seviyeli deniz canlılarını avlıyor, malzeme toplayıp silah craft ediyor, köpekbalıklarından korunuyorsun.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+  <script type="module" crossorigin src="./assets/index-Bw5e7Mt2.js?v=1"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-D44piEvu.css?v=1">
+</head>
+<body>
+<div id="stage"></div>
+<div id="vignette"></div>
+
+<div id="hud" hidden>
+  <!-- üst orta: pusula, gün ve saat -->
+  <div id="top">
+    <div id="compass"><div class="strip"></div><i class="mark"></i></div>
+    <div id="clock"><span id="weatherIc"></span><b id="dayTxt">Gün 1</b><span class="sep"></span><span id="timeTxt">06:00</span></div>
+    <div id="depthTxt"></div>
+  </div>
+  <div id="scoreTxt">0</div>
+  <button id="pauseBtn" data-a="pause" aria-label="Duraklat"></button>
+
+  <!-- sol alt: göstergeler -->
+  <div id="stats">
+    <div class="bar hp" data-k="hp"><i class="ic"></i><span class="track"><b></b></span><em>100</em></div>
+    <div class="bar food" data-k="food"><i class="ic"></i><span class="track"><b></b></span><em>100</em></div>
+    <div class="bar water" data-k="water"><i class="ic"></i><span class="track"><b></b></span><em>100</em></div>
+    <div class="bar raft" data-k="raft"><i class="ic"></i><span class="track"><b></b></span><em>100</em></div>
+    <div class="bar o2" data-k="o2" hidden><i class="ic"></i><span class="track"><b></b></span><em>100</em></div>
+    <div class="bar scent" data-k="scent" title="Kan kokusu: 30 yüzgeç, 60 yaklaşır, 90 saldırır"><i class="ic"></i><span class="track"><b></b><u style="left:30%"></u><u style="left:60%"></u><u style="left:90%"></u></span><em>0</em><small id="scentTxt"></small></div>
+  </div>
+
+  <!-- alt orta: silah çubuğu -->
+  <div id="weaponName"></div>
+  <div id="hotbar"></div>
+
+  <!-- sağ alt: kaynaklar ve kısayollar -->
+  <div id="res"></div>
+  <div id="actions">
+    <button data-a="eat" title="Ye"><span>Ye</span><kbd>F</kbd></button>
+    <button data-a="drink" title="İç"><span>İç</span><kbd>Q</kbd></button>
+    <button data-a="repair" title="Salı onar"><span>Onar</span><kbd>R</kbd></button>
+    <button data-a="craftMenu" title="Craft"><span>Craft</span><kbd>C</kbd></button>
+    <button data-a="journal" title="Deniz Günlüğü"><span>Günlük</span><kbd>G</kbd></button>
+    <button data-a="jump" class="jump" title="Atla / Çık"><span>Atla</span><kbd>E</kbd></button>
+  </div>
+
+  <div id="toasts"></div>
+  <div id="cross"><i></i></div>
+  <div id="prompt" hidden></div>
+  <div id="tension" hidden>
+    <div class="tl"><b id="tName"></b><span id="tHint"></span><span id="tDist"></span></div>
+    <div class="tt"><b></b><i class="zone"></i></div>
+    <div class="tx"><kbd>X</kbd> İpi bırak</div>
+  </div>
+  <div id="hurt"></div>
+  <div id="tut" hidden>
+    <div class="th"><span class="n"></span><button id="tutSkip">Eğitimi geç</button></div>
+    <h3></h3>
+    <p></p>
+    <div class="dots"></div>
+  </div>
+  <div id="tutMark" hidden><i></i><span></span></div>
+
+  <!-- dokunmatik -->
+  <div id="joy"><div></div></div>
+  <button id="fireBtn" aria-label="Ateş"></button>
+  <button id="jumpBtn">Atla</button>
+  <button id="upBtn" aria-label="Yukarı yüz">▲</button>
+  <button id="downBtn" aria-label="Aşağı dal">▼</button>
+  <button id="releaseBtn" hidden>İpi bırak</button>
+</div>
+
+<!-- craft / envanter -->
+<section id="craft" class="panel" hidden>
+  <div class="sheet">
+    <header>
+      <h2>Atölye</h2>
+      <nav class="tabs"></nav>
+      <span id="stationTxt"></span>
+      <button class="close" aria-label="Kapat"></button>
+    </header>
+    <div class="cols">
+      <div class="list body"></div>
+      <aside class="detail"></aside>
+    </div>
+  </div>
+</section>
+<section id="journal" class="panel" hidden>
+  <div class="sheet">
+    <header><h2>Deniz Günlüğü</h2><span id="journalCount"></span><button class="close" aria-label="Kapat"></button></header>
+    <div class="body"></div>
+  </div>
+</section>
+
+<section id="start" class="screen">
+  <div class="hero">
+    <p class="kicker">Hayatta kalma · Avcılık</p>
+    <h1>Açık Deniz</h1>
+    <p class="lead">Okyanusun ortasında küçük bir salın var. Avlan, dal, topla, silahını geliştir ve köpekbalıklarına yem olma.</p>
+    <div class="cta"><button id="startBtn" class="big" disabled>Yükleniyor…</button><button id="altBtn" class="ghost" hidden></button><span id="bestTxt"></span></div>
+  </div>
+  <dl class="keys">
+    <div><dt>W A S D</dt><dd>Kürek çek / yüz</dd></div>
+    <div><dt>Fare</dt><dd>Bak, tıkla ve at</dd></div>
+    <div><dt>Basılı tut</dt><dd>İpi sar</dd></div>
+    <div><dt>E</dt><dd>Suya atla / sala çık</dd></div>
+    <div><dt>Space · Shift</dt><dd>Yukarı · dal</dd></div>
+    <div><dt>1–6</dt><dd>Silah değiştir</dd></div>
+    <div><dt>C · G</dt><dd>Atölye · Günlük</dd></div>
+    <div><dt>F · Q · R</dt><dd>Ye · İç · Onar</dd></div>
+    <div><dt>X</dt><dd>İpi bırak</dd></div>
+  </dl>
+  <p class="tip">Vurduğun her av suya kan karıştırır ve köpekbalığını çeker. Zırhlı canlıya delmesi yeten silahla vur, yoksa zıpkın seker.</p>
+</section>
+
+<section id="pause" class="screen dim" hidden>
+  <div class="hero small">
+    <p class="kicker">Oyun durdu</p>
+    <h2>Duraklatıldı</h2>
+    <div class="stack"><button id="resumeBtn" class="big">Devam et</button><button id="muteBtn" class="ghost">Sesi kapat</button></div>
+    <div class="settings">
+      <div class="setrow"><span>Grafik</span><div class="seg" id="qualSeg"><button data-q="auto">Otomatik</button><button data-q="low">Düşük</button><button data-q="mid">Orta</button><button data-q="high">Yüksek</button></div></div>
+      <p class="qnote" id="qualNote"></p>
+      <div class="setrow"><span>Kare hızı</span><div class="seg" id="fpsSeg"><button data-f="0">Gizle</button><button data-f="1">Göster</button></div></div>
+    </div>
+  </div>
+</section>
+<div id="fpsTxt" hidden></div>
+
+<section id="over" class="screen dim" hidden>
+  <div class="hero small">
+    <p class="kicker" id="overKicker">Bayıldın</p>
+    <h2 id="overCause"></h2>
+    <p id="overLost" class="lost"></p>
+    <div id="overStats" class="ostats"></div>
+    <p id="overBest"></p>
+    <div class="stack"><button id="wakeBtn" class="big">Salda uyan</button><button id="againBtn" class="ghost">Yeni oyun</button></div>
+  </div>
+</section>
+
+<div id="err" hidden></div>
+<script>
+  setTimeout(() => { if (!window.__game) { const e = document.getElementById('err'); e.hidden = false; e.textContent = 'Oyun yüklenemedi. Sayfayı yenile.'; } }, 15000);
+</script>
+</body>
+</html>
