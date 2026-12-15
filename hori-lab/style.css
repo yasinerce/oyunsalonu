@@ -95,3 +95,6 @@ body.compact-landscape{--hud-tools:128px}body.compact-landscape.hub-mode{--hud-t
 #dash.glow-full{box-shadow:0 0 0 3px #e7bf8355,0 0 28px #e7bf8366;animation:glowpulse 1.2s ease-in-out infinite}
 @keyframes glowpulse{50%{box-shadow:0 0 0 5px #e7bf8333,0 0 36px #e7bf8388}}
 @media (prefers-reduced-motion:reduce){#dash.glow-full{animation:none}}
+
+/* v20 · Okunmaz ol: okunma göstergesi ve şaşkınlık */
+.shell{flex-wrap:wrap}#read-label{flex-basis:100%;margin-left:16px;color:#c7b5ed;opacity:.85;white-space:nowrap}#read-label.hot{color:#ff8a8a;opacity:1}
