@@ -59,7 +59,7 @@ const DROP_CD=850,OVER_GRACE=1800;
    metalin üstüne eşini bırakmak. Soğuk birleşme zinciri 1'e indirir.      */
 const HOT_STEPS=156,CHAIN_STEP=.5;
 /* ERİMİŞ HAVUZ (1.2.0): ısı 100'deyken taşan kısım potanın dibinde havuz
-   olur ve tabanı yükseltir. Isı harcanınca havuz çekilir. Isı artık
+   olur (1.2.1'den beri gerçek sıvı: stepLava). Isı harcanınca havuz çekilir. Isı artık
    boşa dolup beklemez; harcamamak da bir bedel. Ergit açılana kadar yok. */
 const POOL_MAX=96,POOL_PER_HEAT=.34,POOL_DRAIN=.05,POOL_SPEND=.7;
 /* GÖK BASINCI (1.2.0): Gök Çağı'nda taşma çizgisi yavaşça aşağı iner.
@@ -689,7 +689,7 @@ function makeWalls(){
   const o={isStatic:true,friction:.06,restitution:.02,slop:.05};   // duvarlar da yapışmasın
   wallL=Bodies.rectangle(inset-WALL_T/2,H/2,WALL_T,H*1.8,o);
   wallR=Bodies.rectangle(W-inset+WALL_T/2,H/2,WALL_T,H*1.8,o);
-  floorB=Bodies.rectangle(W/2,FLOOR_Y-poolShown+WALL_T/2,W*2,WALL_T,o);
+  floorB=Bodies.rectangle(W/2,FLOOR_Y+WALL_T/2,W*2,WALL_T,o);
   World.add(engine.world,[wallL,wallR,floorB]);
 }
 const moveWalls=()=>{
@@ -1036,7 +1036,7 @@ function flush(){
     const hg=3.5+tier*.65;
     if(heat+hg>100&&poolActive()){
       const before=pool;pool=Math.min(POOL_MAX,pool+(heat+hg-100)*POOL_PER_HEAT);
-      if(before<1&&pool>=1)tip('pool','Isı taştı: erimiş havuz tabanı yükseltiyor. Isıyı harca, havuz çekilsin.');
+      if(before<1&&pool>=1)tip('lava','Isı taştı, dipte lav birikiyor. Hafif metaller lavda yüzer. Isıyı harca, lav çekilsin.');
     }
     heat=Math.min(100,heat+hg);lastHeat=heat;
 
@@ -1110,7 +1110,7 @@ const DOKUM_GUIDE={
     ['×','Kızgın zincir','Yeni birleşen metal 2,6 saniye kızgın kalır. Kızgın metal yeniden birleşirse zincir uzar ve çarpan 0,5 artar, en çok ×3. Soğuk birleşme zinciri sıfırlar; hızlı dökmek tek başına yetmez.'],
     ['◍','Cüruf','14. dökümden sonra her 11 dökümde bir uyarıyla cüruf düşer. Birleşmez; zamanla ve yakındaki birleşmelerle erir.'],
     ['⇥','Daralan pota','Puan 1.800\'ün katlarına ulaştıkça duvarlar içeri gelir.'],
-    ['≈','Erimiş havuz','Ergit açıldıktan sonra ısı 100\'deyken taşan ısı dipte havuz olur ve tabanı yükseltir. Isı harcadıkça havuz çekilir.'],
+    ['≈','Lav havuzu','Ergit açıldıktan sonra ısı 100\'deyken taşan ısı dipte lav olur. Kum\'dan Bronz\'a hafif metaller lavda yüzer ve yığını yukarı taşır, Kobalt ve üstü dibe çöker, cüruf yüzer. Isı harcadıkça lav çekilir.'],
   ],
   tools:[
     ['ATEŞLE','30 ısı','Seçtiğin metali yakar; puan keser, yerine cüruf bırakır.'],
@@ -1510,6 +1510,51 @@ function mix(c1,c2,t){
   return`rgb(${r((a>>16)+((b>>16)-(a>>16))*t)},${r(((a>>8)&255)+(((b>>8)&255)-((a>>8)&255))*t)},${r((a&255)+((b&255)-(a&255))*t)})`;
 }
 
+/* Lavın ön yüzü: metallerin ÖNÜNDE çizilir, böylece batan kısım lavın
+   içinde görünür. Yüzey dalgalanır, kenarda menisküs, içte kabarcıklar
+   yükselir; batık metal lavın kızıllığıyla örtülür.                     */
+let lavaBubbles=[];
+function drawLavaFront(now){
+  if(poolShown<.3){lavaBubbles=[];return;}
+  const S=lavaTop(),k=Math.min(1,poolShown/12),iw=W-2*inset,t=poolT;
+  const surf=x=>S+Math.sin(x*.045+t*1.3)*2.4*k+Math.sin(x*.11-t*2.1)*1.2*k;
+  ctx.save();
+  ctx.beginPath();ctx.moveTo(inset,FLOOR_Y);
+  for(let x=inset;x<=W-inset;x+=6)ctx.lineTo(x,surf(x));
+  ctx.lineTo(W-inset,FLOOR_Y);ctx.closePath();
+  const lg=ctx.createLinearGradient(0,S,0,FLOOR_Y);
+  lg.addColorStop(0,`rgba(255,150,46,${.36*k})`);
+  lg.addColorStop(.2,`rgba(222,84,18,${.5*k})`);
+  lg.addColorStop(1,`rgba(120,26,6,${.72*k})`);
+  ctx.fillStyle=lg;ctx.fill();
+  ctx.save();ctx.clip();
+  // akış damarları: koyu kabuk lekeleri yavaşça kayar
+  for(let i=0;i<9;i++){
+    const cx=inset+((i*83+t*6*(i%2?1:-1))%iw+iw)%iw,cy=S+10+(i*29)%Math.max(10,FLOOR_Y-S-10);
+    ctx.fillStyle=`rgba(60,14,4,${.12*k})`;ctx.beginPath();ctx.ellipse(cx,cy,14+i%4*6,2.2+i%3,0,0,7);ctx.fill();
+  }
+  // kabarcıklar dipten yükselir, yüzeyde patlar
+  if(!theme.reducedMotion){
+    if(Math.random()<.06+poolShown/POOL_MAX*.18)lavaBubbles.push({x:inset+8+Math.random()*(iw-16),y:FLOOR_Y-4,r:1+Math.random()*2.6,v:.25+Math.random()*.4});
+    lavaBubbles=lavaBubbles.filter(b=>b.y>surf(b.x)+b.r);
+    for(const b of lavaBubbles){b.y-=b.v;b.x+=Math.sin(b.y*.08)*.15;
+      ctx.strokeStyle=`rgba(255,214,140,${.55*k})`;ctx.lineWidth=.8;ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,7);ctx.stroke();}
+  }
+  ctx.restore();
+  // yüzey: parlak ince kabuk ve üstüne vuran ışık
+  ctx.globalCompositeOperation='lighter';
+  const gl=ctx.createLinearGradient(0,S-26,0,S+2);
+  gl.addColorStop(0,'rgba(255,120,30,0)');gl.addColorStop(1,`rgba(255,120,30,${.22*k})`);
+  ctx.fillStyle=gl;ctx.fillRect(inset,S-26,iw,28);
+  ctx.globalCompositeOperation='source-over';
+  ctx.strokeStyle=`rgba(255,226,160,${.85*k})`;ctx.lineWidth=1.6;ctx.beginPath();
+  for(let x=inset;x<=W-inset;x+=6)ctx.lineTo(x,surf(x));
+  ctx.stroke();
+  // duvarda menisküs: lav duvara tırmanır
+  ctx.fillStyle=`rgba(255,190,110,${.6*k})`;
+  for(const [x0,dir] of [[inset,1],[W-inset,-1]]){ctx.beginPath();ctx.moveTo(x0,S-4*k);ctx.quadraticCurveTo(x0+dir*3,S,x0+dir*10,surf(x0+dir*10));ctx.lineTo(x0,S+3);ctx.closePath();ctx.fill();}
+  ctx.restore();
+}
 function drawCrucible(now){
   const iw=W-2*inset;                                     // iç genişlik
   // iç boşluk: sıcak karanlık
@@ -1558,7 +1603,7 @@ function drawCrucible(now){
   }
   // erimiş havuz
   poolT+=.03;
-  const ph=20+heat*.12+poolShown,pk=Math.min(1,poolShown/POOL_MAX);
+  const ph=Math.max(20+heat*.12,FLOOR_Y-lavaTop()),pk=Math.min(1,poolShown/POOL_MAX);
   const pg=ctx.createLinearGradient(0,FLOOR_Y-ph,0,FLOOR_Y);
   pg.addColorStop(0,mix(mix('#705033','#e7bf83',heat/130),'#ffd08a',pk*.6));
   pg.addColorStop(1,mix('#382c25','#c48d57',heat/150));
@@ -1568,14 +1613,6 @@ function drawCrucible(now){
   }
   ctx.lineTo(W-inset,FLOOR_Y);ctx.closePath();
   ctx.fillStyle=pg;ctx.fill();
-  if(poolShown>1){                                       // taşan havuz: kabarcık ve seviye çentiği
-    for(let i=0;i<7;i++){
-      const bx=inset+12+((i*61+poolT*9*(i%3+1))%(iw-24)),by=FLOOR_Y-ph+6+(i*13%Math.max(6,ph-12));
-      ctx.fillStyle=`rgba(255,226,170,${.18+pk*.3})`;ctx.beginPath();ctx.arc(bx,by,1.2+i%3,0,7);ctx.fill();
-    }
-    ctx.fillStyle='rgba(255,214,150,.55)';
-    for(const sx of [inset+1,W-inset-7])ctx.fillRect(sx,FLOOR_Y-poolShown-1,6,2);
-  }
 
   // havuzun yukarı vuran ışığı
   const glow=ctx.createLinearGradient(0,FLOOR_Y-190,0,FLOOR_Y-ph);
@@ -2061,6 +2098,7 @@ function draw(now){
     if(b.isStatic&&!b.plugin?.frozen)continue;
     if(b.plugin.tier<0)drawSlag(b);else drawOrb(b,now);
   }
+  drawLavaFront(now);
   drawBuzulOverlay(now);
   drawMergeHints(now);
   drawGokDiscover(now);
@@ -2224,7 +2262,38 @@ function physSanity(){
   }
 }
 /* Havuz: harcanan ısı havuzu hemen çeker; ısı 100'ün altındayken yavaşça süzülür.
-   Zemin gövdesi gösterilen seviyeyi yumuşakça izler, metaller birlikte yükselir. */
+   1.2.1: Havuz artık asansör gibi yükselen bir zemin değil, gerçek bir sıvı.
+   Taban yerinde durur; lavın içine giren cisme batan alanı kadar kaldırma
+   kuvveti uygulanır ve lav hareketi yavaşlatır (bal kıvamı). Lav, hafif
+   metallerden yoğun: Kum'dan Bronz'a kadar yüzer, Kobalt ve üstü dibe
+   çöker. Cüruf her zaman yüzer. Gök Çağı'nda kendi ağırlığı (TIER_W) geçerli. */
+const LAVA_BASE=22;                                     // görünen ince havuz; lav kabarınca fiziğe katılır
+const lavaTop=()=>poolShown<.3?FLOOR_Y+1:FLOOR_Y-poolShown-LAVA_BASE*Math.min(1,poolShown/12);
+// Daire kesitinin lav altında kalan oranı
+function submerged(y,r,S){
+  const h=Math.max(0,Math.min(2*r,y+r-S));
+  if(h<=0)return 0;if(h>=2*r)return 1;
+  const a=r-h;return (r*r*Math.acos(a/r)-a*Math.sqrt(Math.max(0,2*r*h-h*h)))/(Math.PI*r*r);
+}
+function lavaRho(b){
+  const t=b.plugin.tier;
+  if(t<0)return .0024;                                  // cüruf yüzer
+  if(starEvolved())return .00112;                       // ağırlığı 1,12'den az olan gök metali yüzer
+  return .001*Math.max(.7,1.26-.06*t);                  // Kum 1,26 … Bronz 1,02 yüzer; Kobalt 0,96 batar
+}
+function stepLava(){
+  if(poolShown<.3)return;
+  const S=lavaTop(),g=engine.gravity.y*engine.gravity.scale;
+  for(const b of Composite.allBodies(engine.world)){
+    if(b.isStatic||!b.plugin||b.plugin.icicle||b.plugin.meteor&&!b.plugin.impact)continue;
+    const r=bodyRadius(b),f=submerged(b.position.y,r,S);
+    if(f<=0)continue;
+    Body.applyForce(b,b.position,{x:0,y:-f*b.area*lavaRho(b)*g});
+    const k=1-.075*f;                                   // lavın yapışkanlığı
+    Body.setVelocity(b,{x:b.velocity.x*k,y:b.velocity.y*k});
+    Body.setAngularVelocity(b,b.angularVelocity*(1-.1*f));
+  }
+}
 function stepPool(){
   if(heat<lastHeat-.5)pool=Math.max(0,pool-(lastHeat-heat)*POOL_SPEND);
   lastHeat=heat;
@@ -2233,8 +2302,8 @@ function stepPool(){
   const d=pool-poolShown;
   if(Math.abs(d)>.01){
     poolShown+=Math.sign(d)*Math.min(Math.abs(d),.12);
-    Body.setPosition(floorB,{x:W/2,y:FLOOR_Y-poolShown+WALL_T/2});
   }
+  stepLava();
 }
 function stepSky(){
   if(!evolved||ending||gokTut||(cine&&!cine.hit))return;
