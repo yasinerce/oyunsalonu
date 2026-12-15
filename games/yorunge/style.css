@@ -2,3 +2,5 @@
 
 .legend[hidden]{display:none}#app:fullscreen{width:100%;max-width:none;padding:20px;background:#0a1420;overflow:auto}#app:fullscreen>*{max-width:480px;margin-left:auto;margin-right:auto}#app:fullscreen .arena{width:min(100%,calc(100dvh - 200px),480px)}
 @media(orientation:landscape) and (max-height:600px){body{padding:12px;align-items:center}#app{width:min(100%,850px);display:grid;grid-template-columns:minmax(220px,1fr) minmax(220px,1fr);gap:0 25px;align-items:center}header{grid-column:1;grid-row:1}.tag{display:none}.hud{grid-column:1;grid-row:2}.arena{grid-column:2;grid-row:1 / span 4;max-width:calc(100dvh - 24px);justify-self:center}footer{grid-column:1;grid-row:3}.footnote{grid-column:1;grid-row:4}.panel{padding:8px}h1{font-size:36px}.legend{gap:9px;margin-bottom:15px}#description{font-size:12px;margin-bottom:14px}.primary{padding:13px 20px}.control{font-size:9px}}
+
+#sky{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;border-radius:28px}.overlay .panel{position:relative}.sky-name{margin:-10px 0 18px;font-size:11px;letter-spacing:.14em;color:var(--amber)}.sky-name[hidden]{display:none}
