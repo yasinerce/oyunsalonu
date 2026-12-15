@@ -12,6 +12,7 @@ Tarayıcıda çalışan, kurulum gerektirmeyen küçük bir oyun salonu. Konsol 
 | Tek Atış | `games/tek-atis` | Hareketli hedefe merminin varacağı anı hesaplayarak ateş et. |
 | Sıçra | `games/sicra` | Basılı tutup güç biriktir, bırakıp enerji adaları arasında atla. |
 | Dehliz | `games/dehliz` | Birinci şahıs 3B korku labirenti; anahtarı bul, çıkışa ulaş. |
+| Açık Deniz | `games/acik-deniz` | Gerçekçi okyanusta 3B avcılık ve hayatta kalma; avla, silahını yükselt, köpekbalığından sakın. |
 | HORI | `hori-lab` | Gölgeyi Ye: dash ile hücumu kes, özleri sunağa taşı. |
 
 ## Deneyler
@@ -73,8 +74,11 @@ Ayrıntılı Türkçe notlar `README.txt` içinde.
 
 ## Telif
 
-Oyun Salonu ve içindeki oyunların (POTA, HORI, Yörünge, Kule Dengesi, Tek Atış, Sıçra, Dehliz) kodu, tasarımı ve görselleri © 2026 Yasin Erce. Tüm hakları saklıdır. Ayrıntı: `LICENSE`.
+Oyun Salonu ve içindeki oyunların (POTA, HORI, Yörünge, Kule Dengesi, Tek Atış, Sıçra, Dehliz, Açık Deniz) kodu, tasarımı ve görselleri © 2026 Yasin Erce. Tüm hakları saklıdır. Ayrıntı: `LICENSE`.
 
 ## Üçüncü taraf lisansları
+
+Açık Deniz derlenmiş haliyle (`games/acik-deniz/assets`) three.js içerir; lisansı `games/acik-deniz/vendor/three-LICENSE.txt` içindedir (MIT). Oyunun kaynak kodu ayrı tutulur (Vite + TypeScript); bu klasör `npm run build` çıktısıdır.
+
 
 POTA'nın kullandığı üçüncü taraf kütüphane ve fontların lisansları `games/pota/vendor` ve `games/pota/fonts` içindedir (Matter.js — MIT; Big Shoulders Display, IBM Plex Mono, Saira Stencil One — SIL OFL 1.1).
