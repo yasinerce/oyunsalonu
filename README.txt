@@ -16,7 +16,7 @@ yalnızca HTTPS veya localhost üzerinde kullanılabilir.
 catalog.js: Oyun isimleri, açıklamalar, renkler, görseller ve rekor anahtarları.
 app.js: Menü, kütüphane, favoriler ve oyun ekranı.
 style.css: Duyarlı arayüz. assets/: SVG çizimler.
-games/: Beş oyunun bağımsız kaynakları. hub-bridge.js: Menü bağlantısı.
+games/: Oyunların bağımsız kaynakları. hub-bridge.js: Menü bağlantısı.
 Oyunlar ayrıca games/oyun-adı/index.html üzerinden tek başına açılabilir.
 
 Konsol menülerinden ilham alan bağımsız tasarım. Sony/PlayStation
@@ -24,7 +24,7 @@ logoları veya resmi görsel varlıkları kullanılmaz.
 POTA üçüncü taraf lisansları games/pota/vendor ve fonts içindedir.
 
 ORTAK OYUN TEMASI
-game-theme.css: Beş oyunun ortak arayüz katmanı ve renk değişkenleri.
+game-theme.css: Oyunların ortak arayüz katmanı ve renk değişkenleri.
 game-theme.js: Canvas renkleri ve ortak görünüm tercihleri.
 Oyunlar tek başına açıldığında da aynı görünümü kullanır.
 

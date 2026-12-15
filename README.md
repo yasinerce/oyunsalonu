@@ -14,6 +14,15 @@ Tarayıcıda çalışan, kurulum gerektirmeyen küçük bir oyun salonu. Konsol 
 | Dehliz | `games/dehliz` | Birinci şahıs 3B korku labirenti; anahtarı bul, çıkışa ulaş. |
 | HORI | `hori-lab` | Gölgeyi Ye: dash ile hücumu kes, özleri sunağa taşı. |
 
+## Deneyler
+
+Aşağıdaki klasörler ana menüde yer almaz. Yayında adresiyle açılabilirler ama arama motorlarına kapalıdırlar (`noindex`). Bir deney hazır olunca ana oyunun klasörüne alınır ve deney klasörü kaldırılır.
+
+| Deney | Klasör | Kısaca |
+| --- | --- | --- |
+| Sıçra (deney) | `games/sicra-deney` | Sıçra için yeni harita parçaları, bölge temaları ve serbest yönlü rotalar. |
+| Yıldız Ocağı · Prizma | `games/yildiz` | Beş girişli kristal haznesinde birleştirme denemesi. |
+
 ## Çalıştırma
 
 Derleme, npm veya API anahtarı gerekmez.
@@ -27,6 +36,30 @@ Ardından tarayıcıda `http://localhost:8000` adresini aç. `index.html` dosyas
 ## GitHub Pages ile yayınlama
 
 Depo ayarlarında **Settings → Pages → Build and deployment** bölümünde kaynak olarak `main` dalını ve `/ (root)` klasörünü seç. Birkaç dakika içinde site `https://yasinerce.github.io/oyunsalonu/` adresinde yayına girer. Adım adım anlatım: `README_GITHUB_PAGES.md`. Kökteki `.nojekyll` dosyası GitHub'ın dosyaları olduğu gibi sunmasını sağlar.
+
+## Sürüm güncelleme
+
+Tarayıcıların eski dosyayı önbellekten göstermemesi için her dosya bağlantısında `?v=` sürümü bulunur. Bu sürümler tek yerde, `surumler.json` içinde tutulur; elle yazılmaz.
+
+Bir oyunu değiştirdikten sonra sürümünü artır:
+
+```
+node tools/surum.mjs pota 1.1.9
+```
+
+Araç o oyunun `index.html` bağlantılarını, `catalog.js` içindeki yolu ve POTA'nın `sw.js` önbellek listesini birlikte günceller. Ortak dosyalar (`game-theme.*`, `hub-bridge.js`) ya da ana menü değişince `node tools/surum.mjs salon <yeni>` kullan. `node tools/surum.mjs --denetle` hiçbir şeyi değiştirmeden uyuşmazlıkları listeler.
+
+## Test
+
+Site için npm gerekmez; `package.json` yalnızca testler içindir. Duman testi ana menüyü ve her oyunu gerçek bir tarayıcıda açar, menüden her oyunu başlatır ve sayfa hatası, konsol hatası ya da eksik dosya varsa başarısız olur. Ayrıca sürüm damgalarının `surumler.json` ile uyuştuğunu denetler.
+
+```
+npm install
+npx playwright install chromium
+npm test
+```
+
+GitHub'da her push ve pull request'te aynı test kendiliğinden çalışır (`.github/workflows/test.yml`).
 
 ## Yapı
 

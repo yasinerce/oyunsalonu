@@ -1,7 +1,7 @@
 // Dehliz — ortam: renk + kabartma (normal) + parlaklık dokuları, tavan lambaları, izler, döküntü, toz.
 // Hepsi kodla üretilir. Her doku üçlüsü aynı yükseklik haritasından türetilir: oyuklar gölgelenir, ıslak yerler parlar.
 import * as THREE from './vendor/three.module.js';
-import { TILE, solid, floors } from './maze.js';
+import { TILE, solid, floors } from './maze.js?v=18';
 
 const R = (a, b) => a + Math.random() * (b - a);
 

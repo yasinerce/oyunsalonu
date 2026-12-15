@@ -1,0 +1,13 @@
+{
+  "name": "oyunsalonu",
+  "private": true,
+  "description": "Site için derleme gerekmez. Bu dosya yalnızca testler ve sürüm aracı için.",
+  "type": "module",
+  "scripts": {
+    "test": "node tools/surum.mjs --denetle && node tests/duman.mjs",
+    "surum": "node tools/surum.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}
