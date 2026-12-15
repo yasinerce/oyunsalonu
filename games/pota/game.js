@@ -4,7 +4,7 @@ window.__POTA_YUKLENDI=true;
 (function(){
   function isaret(){
     var v=document.querySelector('.ver');
-    if(v)v.textContent='SÜRÜM 1.2.0';
+    if(v)v.textContent='SÜRÜM 1.2.1';
   }
   if(document.readyState==='loading')
     document.addEventListener('DOMContentLoaded',isaret);
@@ -24,7 +24,7 @@ if(typeof Matter==='undefined'){
   throw new Error('Matter.js yuklenemedi');
 }
 const {Engine,World,Bodies,Body,Composite,Events,Vector,Sleeping}=Matter;
-const VERSION='1.2.0';
+const VERSION='1.2.1';
 
 /* Kalıcı web/WebView kaydı. Depolama engellenirse oyun bellekle sürer. */
 const Store=(()=>{
@@ -1906,7 +1906,9 @@ function drawOrb(b,now){
     ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(tx,ty);ctx.stroke();ctx.lineCap='butt';
   }
   const fus=b.plugin.fusing||0;
+  const hot=b.plugin.hotUntil>physStep?(b.plugin.hotUntil-physStep)/HOT_STEPS:0;
   if(fus){ctx.shadowColor='#FFB868';ctx.shadowBlur=8+fus*22;}
+  else if(hot>0){ctx.shadowColor=`rgba(255,${70+hot*80|0},20,${.35+hot*.4})`;ctx.shadowBlur=4+hot*12;}
   else if(tier>=9||isGok(tier))drawHalo(t.c,x,y,r);
   ctx.drawImage(lit,x-r,y-r,r*2,r*2);          // ışık katmanı: dönmez
   ctx.shadowBlur=0;
@@ -1923,13 +1925,20 @@ function drawOrb(b,now){
   }else ctx.drawImage(tex,x-r,y-r,r*2,r*2);
   if(sprGloss[tier])ctx.drawImage(sprGloss[tier],x-r,y-r,r*2,r*2);
 
-  // kızgın metal: zinciri sürdürebilen metal kor gibi kızarır, soğudukça söner
-  const hot=b.plugin.hotUntil>physStep?(b.plugin.hotUntil-physStep)/HOT_STEPS:0;
+  // kızgın metal: tav rengi içeriden yanar ve soğudukça gerçek sıcaklık sırasını
+  // izler: sarı-turuncu → turuncu → vişne → koyu kızıl. Yüzey dokusu kalır,
+  // kenar çizgisi ya da düz boya yok; ışık 'lighter' ile metale eklenir.
   if(hot>0){
-    ctx.globalAlpha=hot*.34;ctx.fillStyle='#ff4a0c';
-    ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.globalAlpha=1;
-    ctx.strokeStyle=`rgba(255,${150+hot*90|0},70,${.3+hot*.55})`;ctx.lineWidth=1.4+hot*1.6;
-    ctx.beginPath();ctx.arc(x,y,r+.4,0,7);ctx.stroke();
+    const L=(a,b2)=>a+(b2-a)*hot;
+    const cr=hot>.5?255:L(150,255)|0,cg=hot>.5?L(10,190)|0:L(25,95)|0,cb=hot>.5?L(-40,90)|0:L(10,25)|0;
+    ctx.save();ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.clip();
+    ctx.globalCompositeOperation='lighter';
+    const hg=ctx.createRadialGradient(x+r*.05,y+r*.45,r*.05,x,y+r*.15,r*1.1);
+    hg.addColorStop(0,`rgba(${cr},${cg},${Math.max(0,cb)},${.22+hot*.5})`);
+    hg.addColorStop(.55,`rgba(${cr},${cg*.6|0},${Math.max(0,cb)*.4|0},${.10+hot*.28})`);
+    hg.addColorStop(1,`rgba(${cr*.6|0},${cg*.3|0},0,${hot*.12})`);
+    ctx.fillStyle=hg;ctx.fillRect(x-r,y-r,r*2,r*2);
+    ctx.restore();
   }
 
   // havuzun anlık ışığı — ısı değiştiği için bu pişirilemez
