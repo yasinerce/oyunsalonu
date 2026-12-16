@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Açık Deniz</title>
-<meta name="claude:search" content="Açık Deniz, Three.js ile yapılmış gerçekçi, birinci şahıs bir deniz hayatta kalma ve avcılık oyunu. Gerstner dalgalı okyanus, fiziksel gökyüzü, gün-gece döngüsü ve fırtına var. Salda kürek çekip zıpkın, tüfek, sapan, ağ ve oltayla avlanıyor, suya atlayıp dalıyor, nadirlik seviyeli deniz canlılarını avlıyor, malzeme toplayıp silah craft ediyor, köpekbalıklarından korunuyorsun.">
+<meta name="claude:search" content="Açık Deniz, Three.js ile yapılmış gerçekçi, birinci şahıs bir deniz hayatta kalma ve avcılık oyunu. Gerstner dalgalı okyanus, fiziksel gökyüzü, gün-gece döngüsü ve fırtına var. Salda kürek çekip zıpkın, tüfek, sapan, ağ ve oltayla avlanıyor, suya atlayıp dalıyor, nadirlik seviyeli deniz canlılarını avlıyor, malzeme toplayıp silah craft ediyor, köpekbalıklarından korunuyorsun. Kaybolan dedenin seyir defterini izleyen bölümlü bir hikaye, ara görevler ve toplanacak mektuplar var.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
-  <script type="module" crossorigin src="./assets/index-IEFRsirH.js?v=2"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-V_g1L_EA.css?v=2">
+  <script type="module" crossorigin src="./assets/index-_Oxyl2ol.js?v=3"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-Bpuzn6LA.css?v=3">
 </head>
 <body>
 <div id="stage"></div>
@@ -23,6 +23,8 @@
     <div id="depthTxt"></div>
   </div>
   <div id="scoreTxt">0</div>
+  <!-- sol üst: ana görev -->
+  <div id="quest" hidden></div>
   <button id="pauseBtn" data-a="pause" aria-label="Duraklat"></button>
 
   <!-- sol alt: göstergeler -->
@@ -98,8 +100,18 @@
 </section>
 <section id="journal" class="panel" hidden>
   <div class="sheet">
-    <header><h2>Deniz Günlüğü</h2><span id="journalCount"></span><button class="close" aria-label="Kapat"></button></header>
+    <header><h2>Günlük</h2><nav class="tabs"></nav><span id="journalCount"></span><button class="close" aria-label="Kapat"></button></header>
     <div class="body"></div>
+  </div>
+</section>
+
+<!-- defter sayfası ve mektuplar -->
+<section id="page" class="panel" hidden>
+  <div class="paper">
+    <p class="kick"></p>
+    <h2></h2>
+    <div class="txt"></div>
+    <button id="pageOk">Devam</button>
   </div>
 </section>
 
@@ -116,7 +128,7 @@
   <div class="hero">
     <p class="kicker">Hayatta kalma · Avcılık</p>
     <h1>Açık Deniz</h1>
-    <p class="lead">Okyanusun ortasında küçük bir salın var. Avlan, dal, topla, silahını geliştir ve köpekbalıklarına yem olma.</p>
+    <p class="lead">Deden Halil Reis otuz yıl önce bu denizde kayboldu. Onun izini sürerken senin teknen de battı. Avlan, dal, silahını geliştir ve dedenin defterini takip et.</p>
     <div class="cta"><button id="startBtn" class="big" disabled>Yükleniyor…</button><button id="altBtn" class="ghost" hidden></button><span id="bestTxt"></span></div>
   </div>
   <dl class="keys">
