@@ -15,3 +15,6 @@ body{isolation:isolate}.library-title strong{display:block;font-size:13px;font-w
 .home-footer .key-hints{display:none}
 @media(hover:hover) and (pointer:fine){.home-footer .key-hints{display:flex}}
 @media(max-width:560px){.news{font-size:11px;margin-top:14px}}
+/* Tam ekranda salon çubuğu gizlenir, oyun bütün ekranı alır. Çıkış: Esc ya da telefonun geri hareketi. Seçiciler ayrı: biri tanınmazsa öbürü bozulmasın. */
+.player:fullscreen .player-bar{display:none}.player:-webkit-full-screen .player-bar{display:none}.player:fullscreen .loading{inset:0}.player:-webkit-full-screen .loading{inset:0}
+@media(orientation:landscape) and (max-height:600px){body[data-game=acik-deniz] .player-bar{height:38px;padding:0 max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));gap:8px}body[data-game=acik-deniz] .player-icon{width:27px;height:27px;font-size:15px}body[data-game=acik-deniz] .back-button{font-size:10px;padding:5px 0}body[data-game=acik-deniz] #player-title{font-size:9px}body[data-game=acik-deniz] .loading{inset:38px 0 0}}
