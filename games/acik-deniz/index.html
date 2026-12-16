@@ -8,8 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
-  <script type="module" crossorigin src="./assets/index-Bw5e7Mt2.js?v=1"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-D44piEvu.css?v=1">
+  <script type="module" crossorigin src="./assets/index-IEFRsirH.js?v=2"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-V_g1L_EA.css?v=2">
 </head>
 <body>
 <div id="stage"></div>
@@ -18,7 +18,7 @@
 <div id="hud" hidden>
   <!-- üst orta: pusula, gün ve saat -->
   <div id="top">
-    <div id="compass"><div class="strip"></div><i class="mark"></i></div>
+    <div id="compass"><div class="strip"></div><div class="pins"></div><i class="mark"></i></div>
     <div id="clock"><span id="weatherIc"></span><b id="dayTxt">Gün 1</b><span class="sep"></span><span id="timeTxt">06:00</span></div>
     <div id="depthTxt"></div>
   </div>
@@ -47,10 +47,14 @@
     <button data-a="repair" title="Salı onar"><span>Onar</span><kbd>R</kbd></button>
     <button data-a="craftMenu" title="Craft"><span>Craft</span><kbd>C</kbd></button>
     <button data-a="journal" title="Deniz Günlüğü"><span>Günlük</span><kbd>G</kbd></button>
+    <button data-a="mapMenu" title="Harita"><span>Harita</span><kbd>M</kbd></button>
+    <button data-a="sail" id="sailBtn" title="Yelkeni aç / topla" hidden><span>Yelken</span><kbd>V</kbd></button>
     <button data-a="jump" class="jump" title="Atla / Çık"><span>Atla</span><kbd>E</kbd></button>
   </div>
 
   <div id="toasts"></div>
+  <div id="regionBanner" hidden><small></small><b></b><span></span></div>
+  <div id="sailInfo" hidden></div>
   <div id="cross"><i></i></div>
   <div id="prompt" hidden></div>
   <div id="tension" hidden>
@@ -59,6 +63,7 @@
     <div class="tx"><kbd>X</kbd> İpi bırak</div>
   </div>
   <div id="hurt"></div>
+  <div id="ink"></div>
   <div id="tut" hidden>
     <div class="th"><span class="n"></span><button id="tutSkip">Eğitimi geç</button></div>
     <h3></h3>
@@ -98,6 +103,15 @@
   </div>
 </section>
 
+<!-- harita -->
+<section id="map" class="panel" hidden>
+  <div class="sheet mapsheet">
+    <header><h2>Harita</h2><span id="mapInfo"></span><button class="close" aria-label="Kapat"></button></header>
+    <div class="body"><canvas id="mapCv" width="760" height="760"></canvas>
+      <p class="hint">Haritaya tıkla: işaret koy ya da kaldır. İşaretler pusulada görünür. Gitmediğin yerler kapalı kalır.</p></div>
+  </div>
+</section>
+
 <section id="start" class="screen">
   <div class="hero">
     <p class="kicker">Hayatta kalma · Avcılık</p>
@@ -113,6 +127,7 @@
     <div><dt>Space · Shift</dt><dd>Yukarı · dal</dd></div>
     <div><dt>1–6</dt><dd>Silah değiştir</dd></div>
     <div><dt>C · G</dt><dd>Atölye · Günlük</dd></div>
+    <div><dt>M · V</dt><dd>Harita · Yelken</dd></div>
     <div><dt>F · Q · R</dt><dd>Ye · İç · Onar</dd></div>
     <div><dt>X</dt><dd>İpi bırak</dd></div>
   </dl>
