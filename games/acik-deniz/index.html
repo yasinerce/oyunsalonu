@@ -8,8 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
-  <script type="module" crossorigin src="./assets/index-7IPFZYVY.js?v=6"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-ByGQs8l4.css?v=6">
+  <script type="module" crossorigin src="./assets/index-BhcjUl2S.js?v=7"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DVNxwB-_.css?v=7">
 </head>
 <body>
 <div id="stage"></div>
@@ -120,9 +120,30 @@
 <!-- harita -->
 <section id="map" class="panel" hidden>
   <div class="sheet mapsheet">
-    <header><h2>Harita</h2><span id="mapInfo"></span><button class="close" aria-label="Kapat"></button></header>
-    <div class="body"><canvas id="mapCv" width="760" height="760"></canvas>
-      <p class="hint">Haritaya tıkla: işaret koy ya da kaldır. İşaretler pusulada görünür. Gitmediğin yerler kapalı kalır.</p></div>
+    <header><h2>Seyir haritası</h2><span id="mapInfo"></span><button class="close" aria-label="Kapat"></button></header>
+    <div class="body mapwrap">
+      <div class="mapstage">
+        <canvas id="mapCv"></canvas>
+        <div id="mapTip" class="maptip" hidden></div>
+        <div class="mapctl">
+          <button data-mz="+" aria-label="Yakınlaştır">+</button>
+          <button data-mz="-" aria-label="Uzaklaştır">−</button>
+          <button data-mz="raft" aria-label="Salı ortala">◎</button>
+          <button data-mz="all" aria-label="Tüm harita">⤢</button>
+        </div>
+      </div>
+      <aside class="mapside">
+        <div class="maplayers">
+          <label><input type="checkbox" data-layer="quests" checked>Görevler</label>
+          <label><input type="checkbox" data-layer="spots" checked>Ada içi</label>
+          <label><input type="checkbox" data-layer="current" checked>Akıntı</label>
+          <label><input type="checkbox" data-layer="seen" checked>Nadir avlar</label>
+          <label><input type="checkbox" data-layer="marks" checked>İşaretler</label>
+        </div>
+        <div id="mapSel"></div>
+        <div id="mapList" class="maplist"></div>
+      </aside>
+    </div>
   </div>
 </section>
 
