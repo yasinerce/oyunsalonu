@@ -718,7 +718,7 @@ const moveWalls=()=>{
 function reset(){
   if(engine)Engine.clear(engine);
   engine=Engine.create();
-  evolved=false;cine=null;rubble=[];gokTut=null;gokDisc=null;bMelt.classList.remove('tut-glow');wrapEl.classList.remove('star-evolved');
+  evolved=false;cine=null;rubble=[];gokTut=null;bMelt.classList.remove('tut-glow');wrapEl.classList.remove('star-evolved');
   engine.gravity.y=1.18;                   // ağırlık hissi (varsayılan 1)
   engine.positionIterations=6;engine.velocityIterations=4;engine.constraintIterations=2;  // Matter varsayılanları
   // UYKU KİPİ AÇILMAMALI. Matter'da uyuyan cisme yerçekimi uygulanmaz ve ancak
@@ -1134,6 +1134,8 @@ const DOKUM_GUIDE={
     ['ÇEKİÇLE','50 ısı','Bekleyen birleşmeleri iptal eder, potayı sarsar.'],
     ['ERGİT','75 ısı','Aynı türden metalleri çiftler hâlinde birleştirir.'],
   ],
+  card:()=>({html:`<div class="el-chain">${[...Array(MAXT+1).keys()].map(elName).join('<b aria-hidden="true">→</b>')}</div>`,
+    rules:['Aynı iki metal birleşince bir üst metal olur.','Yeni birleşen metal kızgındır: hemen bir daha birleşirse çarpan artar.']}),
   nextTitle:'Isı',
   next:[['♨','Yetenek ısısı','Birleşmeler ısı üretir; sağdaki tüp 100\'de durur, fazlası havuza taşar. Yetenekler oyun içinde sırayla açılır.']],
 };
@@ -1171,17 +1173,41 @@ function openGuide(anchor){
   document.getElementById('guide-back').focus({preventScroll:true});
 }
 document.getElementById('p-guide').onclick=()=>openGuide();
-// Oyun içinden: soldaki element merdivenine dokunmak oyunu duraklatıp o çağın tablosunu açar
+/* Oyun içinden: soldaki element merdivenine dokunmak oyunu duraklatır ve yalnızca
+   o çağın kısa element kartını açar (uzun rehber değil). Kart: çağın card() verisi
+   { html, rules } — rehberdeki elements()'in kaydırma gerektirmeyen özeti.        */
+const elcardEl=document.getElementById('elcard');
 function openGuideFromGame(){
   paused=true;dragging=false;dragPointer=null;
   document.getElementById('p-confirm').style.display='none';
-  openGuide(evolvedShown()?'gok':buzulOn?'buzul':'dokum');
+  const d=evolvedShown()?GOK_GUIDE:buzulOn?BUZ_GUIDE:DOKUM_GUIDE,c=d.card();
+  elcardEl.style.setProperty('--accent',d.accent);
+  document.getElementById('elcard-era').textContent=d.eyebrow+' · '+d.title.toLocaleLowerCase('tr-TR');
+  document.getElementById('elcard-body').innerHTML=c.html+`<ul class="elcard-rules">${c.rules.map(r=>`<li>${r}</li>`).join('')}</ul>`;
+  elcardEl.dataset.era=d.key;
+  elcardEl.classList.add('show');
+  document.getElementById('elcard-go').focus({preventScroll:true});
 }
+document.getElementById('elcard-go').onclick=()=>{elcardEl.classList.remove('show');paused=false;};
+document.getElementById('elcard-all').onclick=()=>{elcardEl.classList.remove('show');openGuide(elcardEl.dataset.era);};
 document.getElementById('guide-back').onclick=()=>{guideEl.classList.remove('show');pausedEl.classList.add('show');document.getElementById('resume').focus({preventScroll:true});};
 
 /* ══════════ ÖĞRETİCİ PANELİ (Gök ve Buzul öğreticileri ortak) ══════════
-   Potanın içinde perçinli demir etiket. TUT_PANEL dokunuş alanını tutar. */
+   Potanın içinde perçinli demir etiket. TUT_PANEL dokunuş alanını tutar.
+   Altında metal varken ya da oyuncu nişan alırken saydamlaşır: yazı oyunu
+   örtmesin (tutFade, yumuşak geçiş).                                     */
 const TUT_PANEL={x:0,y:0,w:0,h:0};
+let tutFade=1;
+function tutCovers(r){
+  if(dragging||armed)return true;
+  for(const b of Composite.allBodies(engine.world)){
+    if(b.isStatic||!b.plugin)continue;
+    const R=bodyRadius(b),{x,y}=b.position;
+    const cx=Math.max(r.x,Math.min(r.x+r.w,x)),cy=Math.max(r.y,Math.min(r.y+r.h,y));
+    if((x-cx)**2+(y-cy)**2<R*R)return true;
+  }
+  return false;
+}
 function drawTutPanel(title,body,stepLabel,tapHint,py){
   ctx.save();
   ctx.font=`500 11px ${F_M}`;
@@ -1192,6 +1218,7 @@ function drawTutPanel(title,body,stepLabel,tapHint,py){
   if(py==null)py=LINE_Y+34;
   if(py==='bottom')py=FLOOR_Y-ph-12;
   Object.assign(TUT_PANEL,{x:px,y:py,w:pw,h:ph});
+  tutFade+=((tutCovers(TUT_PANEL)?.18:1)-tutFade)*.12;ctx.globalAlpha=tutFade;
   roundRect(ctx,px+2,py+5,pw,ph,3);ctx.fillStyle='rgba(0,0,0,.45)';ctx.fill();
   const g=ctx.createLinearGradient(0,py,0,py+ph);g.addColorStop(0,'#3b3631');g.addColorStop(1,'#221f1b');
   roundRect(ctx,px,py,pw,ph,3);ctx.fillStyle=g;ctx.fill();
@@ -1435,8 +1462,9 @@ addEventListener('keydown',e=>{
   if(e.key==='d'||e.key==='D'){debug=!debug;document.getElementById('i-dbg').classList.toggle('on',debug);}
   if(e.key==='t'||e.key==='T'){debug=true;driftTest();}
 });
+const sheetOpen=()=>elcardEl.classList.contains('show')||guideEl.classList.contains('show');
 document.getElementById('i-pause').onclick=()=>{
-  if(started&&!gameOver){
+  if(started&&!gameOver&&!sheetOpen()){
     paused=true;
     document.getElementById('p-confirm').style.display='none';
     pausedEl.classList.add('show');
@@ -1468,7 +1496,7 @@ function rebakeAll(){
   }catch(e){}
 }
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){hiddenAt=performance.now();if(started&&!gameOver){paused=true;pausedEl.classList.add('show');}}
+  if(document.hidden){hiddenAt=performance.now();if(started&&!gameOver&&!sheetOpen()){paused=true;pausedEl.classList.add('show');}}
   else if(hiddenAt)rebakeAll();
 });
 addEventListener('pageshow',e=>{if(e.persisted)rebakeAll();});
@@ -2122,7 +2150,6 @@ function draw(now){
   drawLavaFront(now);
   drawBuzulOverlay(now);
   drawMergeHints(now);
-  drawGokDiscover(now);
 
   // efektler
   if(!theme.reducedMotion){
