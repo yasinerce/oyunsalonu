@@ -10,8 +10,8 @@
    görünmesi normaldir. service_role / secret anahtarı ASLA buraya konmaz.
    Bağlanılan alan adı index.html CSP'sindeki connect-src'ye de eklenmeli.  */
 const TABLO = (() => {
-  const ADRES = '';      // ör. https://abcd1234.supabase.co
-  const ANAHTAR = '';    // sb_publishable_... ya da eski anon anahtarı (eyJ...)
+  const ADRES = 'https://xuumdrxqqhfxobduhbdk.supabase.co';
+  const ANAHTAR = 'sb_publishable_q2jW2XfqpjSjd7947FF4ug_kNphl9oL';   // publishable: tarayıcıda görünmesi normal
   const acik = !!(ADRES && ANAHTAR);
 
   const oku = k => { try { return localStorage.getItem('pota.' + k); } catch (e) { return null; } };
