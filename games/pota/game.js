@@ -1531,8 +1531,11 @@ function anaMenu(){
   document.getElementById('begin').focus({preventScroll:true});
 }
 document.getElementById('p-restart').onclick=()=>onaySor('restart');
-document.getElementById('p-menu').onclick=()=>onaySor('menu');
-document.getElementById('o-menu').onclick=anaMenu;
+// Yeni düğmeler null-güvenli: önbellekten eski index.html ile yeni game.js
+// gelirse (CDN ~10 dk tutar) oyun çökmesin, düğme yalnızca görünmesin.
+const tikla=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f;};
+tikla('p-menu',()=>onaySor('menu'));
+tikla('o-menu',anaMenu);
 document.getElementById('p-yes').onclick=()=>{
   document.getElementById('p-confirm').style.display='none';
   pausedEl.classList.remove('show');
@@ -1618,7 +1621,7 @@ const tarihYaz=g=>{try{return new Date(g+'T00:00:00Z').toLocaleDateString(LOC,{d
 const dailyEl=document.getElementById('daily'),rankEl=document.getElementById('daily-rank'),
       nameForm=document.getElementById('name-form'),nameIn=document.getElementById('name-in'),
       oBoard=document.getElementById('o-board'),boardEl=document.getElementById('board'),
-      nameEdit=document.getElementById('name-edit');
+      nameEdit=document.getElementById('name-edit')||document.createElement('button');   // eski index.html'de yok
 let gunlukJeton=0,tabloJeton=0,gunlukKayit=null;
 function rankYaz(r){
   rankEl.textContent='';
