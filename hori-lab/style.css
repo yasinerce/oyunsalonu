@@ -101,3 +101,61 @@ body.compact-landscape{--hud-tools:128px}body.compact-landscape.hub-mode{--hud-t
 
 /* Dil düğmesi yalnızca menüde; portal modunda salon izleri gizli. */
 #lang{padding:6px 4px;font-size:10px;letter-spacing:.14em}body.playing #lang,body.hub-mode #lang{display:none}body.portal .wordmark span{display:none}
+
+/* ===== HORI kimliği: "ışık ve kül" =====
+   Genel kart/hap/cam görünümü yerine: tek bir kıvılcım, ince altın iz çizgileri,
+   eski taş yazıtı gibi serif başlıklar. Her şey sola, ışığın izine hizalanır. */
+:root{--serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;--ember:#e7bf83;--ash:#8d8576;--ink:#0b0e15}
+body .menu{background:radial-gradient(ellipse at 18% 50%,#0b0e15f2 0,#0b0e15d0 38%,#0b0e1540 75%)}
+body .menu-copy{border-left:1px solid #e7bf8333;padding-left:clamp(18px,2.4vw,34px)}
+body .eyebrow{font-family:var(--serif);font-style:italic;font-size:13px;letter-spacing:.02em;color:var(--ash);text-transform:lowercase}
+body .eyebrow::first-letter{text-transform:uppercase}
+body .menu h1{font-family:var(--serif);font-weight:400;letter-spacing:.06em;font-size:clamp(70px,9.4vw,118px);margin:14px 0 6px;color:#efe6d6;text-shadow:0 0 42px #e7bf8326}
+body .subtitle{font-family:var(--serif);font-style:italic;font-size:21px;letter-spacing:0;color:var(--ember)}
+body .description{font-family:var(--serif);color:#b9b2a5;font-size:15px;line-height:1.75}
+body .pills,body .hero-art>span{display:none}
+body .primary{background:none;color:#f3e7d2;border-radius:0;padding:10px 0 9px;min-width:0;gap:16px;justify-content:flex-start;font-family:var(--serif);font-size:22px;font-weight:400;border-bottom:1px solid #e7bf8366;position:relative}
+body .primary::before{content:'';width:11px;height:11px;border-radius:50%;flex:none;background:radial-gradient(circle at 35% 30%,#fff8e8,#e7bf83 45%,#9d7754);box-shadow:0 0 14px #e7bf8399,0 0 34px #e7bf8340;transition:box-shadow .2s}
+body .primary>span{display:none}
+body .primary:hover{background:none;transform:translateX(4px)}
+body .primary:hover::before{box-shadow:0 0 18px #e7bf83cc,0 0 48px #e7bf8370}
+body .secondary{background:none;border:0;border-radius:0;color:#cfc7b8;font-family:var(--serif);font-size:16px;padding:12px 0;text-align:left;border-bottom:1px solid #ffffff14}
+body .text-button{font-family:var(--serif);font-style:italic;font-size:14px;color:#a69f92}
+body .text-button:hover{color:#efe6d6}
+body .menu-notes span,body footer,body .scorebox>span,body .delivery>div:first-child,body .shell,body #run-label,body .result-unit,body .result-grid span,body #joystick>span,body #equipped{font-family:var(--serif);letter-spacing:.16em}
+body .menu-notes b{font-family:var(--serif);font-size:13px;color:#cfc7b8}
+body .icon-button{border:0;background:none;border-radius:0;color:#bdb4a4}
+body .icon-button:hover{color:var(--ember)}
+body #lang{font-family:var(--serif);color:var(--ash)}
+/* Pencereler: yuvarlak cam kart yerine sola yaslı, altın izli taş levha */
+body dialog{border:0;border-left:1px solid #e7bf8355;border-radius:0;background:linear-gradient(90deg,#0b0e15fa,#10141df2);text-align:left;padding:38px 40px 34px;box-shadow:0 30px 120px #000c}
+body dialog::backdrop{background:#05070bcc;backdrop-filter:blur(6px)}
+body dialog h2{font-family:var(--serif);font-weight:400;letter-spacing:.01em;color:#efe6d6}
+body dialog p{font-family:var(--serif);font-size:14px;color:#a9a294;line-height:1.75}
+body dialog .primary{width:auto;margin-top:6px}
+body dialog .text-button{text-align:left;width:auto;margin-top:4px}
+body #result-score{font-family:var(--serif);font-style:italic;font-weight:400;font-size:84px;letter-spacing:0;color:var(--ember);text-shadow:0 0 40px #e7bf8333;margin:6px 0 0}
+body .result-unit{margin-bottom:12px}
+body #death-reason{font-style:italic}
+body .result-grid{grid-template-columns:1fr 1fr;gap:0 26px;border:0;padding:0;margin:18px 0 26px}
+body .result-grid div{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:baseline;gap:10px;padding:9px 0;border-bottom:1px dotted #ffffff22}
+body .result-grid b{font-family:var(--serif);font-size:19px;font-variant-numeric:tabular-nums}
+body .result-grid span{margin:0;font-size:9px;color:#8d8576}
+body .mechanics p{text-align:left}
+body .mechanics b{font-family:var(--serif);color:var(--ember);letter-spacing:.1em}
+/* HUD: kutular yerine iz çizgisi */
+body .delivery{background:none;border:0;border-radius:0;backdrop-filter:none;padding:0 0 6px;border-bottom:1px solid #ffffff10}
+body .delivery b{font-family:var(--serif);font-size:15px}
+body .delivery small{font-family:var(--serif);font-style:italic;font-size:11px;color:#8d8576}
+body .scorebox strong{font-family:var(--serif);font-weight:400;letter-spacing:0}
+body #toast{border:0;border-radius:0;background:linear-gradient(90deg,#0b0e1500,#0b0e15e8 18%,#0b0e15e8 82%,#0b0e1500);padding:10px 46px;font-family:var(--serif);font-style:italic;font-size:15px;color:#e9dfcd}
+body #intro-card{border-radius:0;border:0;border-left:1px solid #e7bf8355;background:#0b0e15ee;backdrop-filter:none}
+body #intro-card h3{font-family:var(--serif);font-weight:400}
+body .ready-tips{border-radius:0}
+body .ready-tips div{border-radius:0;background:none}
+body #countdown b{font-family:var(--serif);font-weight:400}
+body .wordmark{font-family:var(--serif);font-weight:400;letter-spacing:.08em}
+body .primary:focus-visible{outline:none;border-bottom-color:var(--ember);box-shadow:0 1px 0 var(--ember)}
+body .primary:focus-visible::before{box-shadow:0 0 18px #e7bf83cc,0 0 48px #e7bf8370}
+body .text-button:focus-visible,body .secondary:focus-visible{outline:1px dotted #e7bf8399;outline-offset:4px}
+body.compact-landscape .primary{font-size:19px;min-width:0;padding:8px 0;gap:12px}
