@@ -2,8 +2,8 @@
  'use strict';
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),unit=(x,y)=>{const d=Math.hypot(x,y)||1;return{x:x/d,y:y/d};};
  const POWERS={light:{name:'Işık',color:'#e7bf83',icon:'✧',description:'Dash sonunda gölgeyi sersemletir.'},bait:{name:'Yem',color:'#c7b5ed',icon:'◈',description:'Başlangıç noktasında hareketli bir kopya bırakır.'},purify:{name:'Arınma',color:'#87dbd1',icon:'❋',description:'Zehri ve yavaşlamayı siler; dash boyunca temiz bir yol açar.'}};
- const STAGES=[{at:0,name:'İZ',unlock:'Tek hamle · ön kesme ve yakın süpürme',cap:1},{at:15,name:'BASKI',unlock:'İkili baskı · değişken atak aralıkları',cap:2},{at:30,name:'YANKI',unlock:'Halka → ön kesme · ters sıralı dalga',cap:2},{at:50,name:'YARIK',unlock:'Yarık, mühürler ve tutulma · yandan yaklaşma',cap:2},{at:75,name:'KISKAÇ',unlock:'Kıskaç, döner ışın ve sunak kuşatması · üç hamle',cap:3},{at:105,name:'ÖRGÜ',unlock:'Geri dönen dalga ve yansıyan yol · kaçışını okuyan final',cap:3},{at:140,name:'AV',unlock:'Ezber kopyası · dört hamle ve gecikmeli final',cap:4}];
- const ATTACKS={snap:{name:'YAKIN SÜPÜRME',at:0,wind:.54,strike:.25},lead:{name:'ÖN KESME',at:0,wind:.74,strike:.36},pressure:{name:'BASKI',at:15,wind:.64,strike:.3},ring:{name:'ŞOK HALKASI',at:30,wind:.88,strike:.48,area:true},rift:{name:'GECİKMELİ YARIK',at:50,wind:.92,strike:.44,area:true},pincer:{name:'ÇİFTE KISKAÇ',at:75,wind:1.02,strike:.5,area:true},seal:{name:'İZ MÜHÜRLERİ',at:50,wind:.94,strike:.46,area:true},beam:{name:'DÖNER IŞIN',at:75,wind:1.06,strike:.5,area:true},echo:{name:'GERİ DÖNEN DALGA',at:105,wind:1.1,strike:.52,area:true},venom:{name:'ZEHİR SALIMI',at:62,wind:1.02,strike:.46,area:true},eclipse:{name:'TUTULMA',at:50,wind:.96,strike:.5,area:true},siege:{name:'SUNAK KUŞATMASI',at:75,wind:.9,strike:.5,area:true,carry:true},mirror:{name:'YANSIYAN YOL',at:105,wind:.9,strike:.45,area:true},copy:{name:'EZBER KOPYASI',at:140,wind:.86,strike:.42,area:true}};
+ const STAGES=[{at:0,name:'İZ',unlock:'Tek hamle · ön kesme ve yakın süpürme',cap:1},{at:20,name:'BASKI',unlock:'İkili baskı · değişken atak aralıkları',cap:2},{at:40,name:'YANKI',unlock:'Halka → ön kesme · ters sıralı dalga',cap:2},{at:60,name:'YARIK',unlock:'Yarık, mühürler ve tutulma · yandan yaklaşma',cap:2},{at:88,name:'KISKAÇ',unlock:'Kıskaç, döner ışın ve sunak kuşatması · üç hamle',cap:3},{at:112,name:'ÖRGÜ',unlock:'Geri dönen dalga ve yansıyan yol · kaçışını okuyan final',cap:3},{at:140,name:'AV',unlock:'Ezber kopyası · dört hamle ve gecikmeli final',cap:4}];
+ const ATTACKS={snap:{name:'YAKIN SÜPÜRME',at:0,wind:.54,strike:.25},lead:{name:'ÖN KESME',at:0,wind:.74,strike:.36},pressure:{name:'BASKI',at:20,wind:.64,strike:.3},ring:{name:'ŞOK HALKASI',at:40,wind:.88,strike:.48,area:true},rift:{name:'GECİKMELİ YARIK',at:60,wind:.92,strike:.44,area:true},pincer:{name:'ÇİFTE KISKAÇ',at:88,wind:1.02,strike:.5,area:true},seal:{name:'İZ MÜHÜRLERİ',at:60,wind:.94,strike:.46,area:true},beam:{name:'DÖNER IŞIN',at:88,wind:1.06,strike:.5,area:true},echo:{name:'GERİ DÖNEN DALGA',at:112,wind:1.1,strike:.52,area:true},venom:{name:'ZEHİR SALIMI',at:72,wind:1.02,strike:.46,area:true},eclipse:{name:'TUTULMA',at:60,wind:.96,strike:.5,area:true},siege:{name:'SUNAK KUŞATMASI',at:88,wind:.9,strike:.5,area:true,carry:true},mirror:{name:'YANSIYAN YOL',at:112,wind:.9,strike:.45,area:true},copy:{name:'EZBER KOPYASI',at:140,wind:.86,strike:.42,area:true}};
  // Bir saldırının ardından iyi oturan eşler: kaçış yönünü kapatan ya da açılan yolu cezalandıran.
  const COMPLEMENT={eclipse:['lead','pressure','seal'],siege:['pressure','lead'],mirror:['lead','pressure','eclipse'],copy:['pressure','eclipse','lead'],venom:['lead','pressure','beam','pincer'],ring:['lead','pressure','rift'],echo:['pressure','lead','seal'],rift:['lead','pressure','beam'],pincer:['pressure','lead','seal'],seal:['lead','pressure','ring'],beam:['pressure','lead','venom'],lead:['venom','ring','rift','pressure','seal'],pressure:['beam','pincer','seal','ring','lead'],snap:['pressure','rift','venom','seal']};
  // Mesafe grupları: gölge önce niyet seçer, sonra o saldırının mesafesine yerleşir.
@@ -15,41 +15,41 @@
  const COMBOS=[
   {id:'cut',name:'ÖN KESME',at:0,steps:[beat('lead')]},
   {id:'sweep',name:'YAKIN SÜPÜRME',at:0,steps:[beat('snap')]},
-  {id:'double-cut',name:'ÇİFTE BASKI',at:15,steps:[beat('lead'),beat('pressure',.32)]},
-  {id:'late-cut',name:'GEÇ GELEN HAMLE',at:15,steps:[beat('pressure'),beat('lead',.72,.16)]},
-  {id:'sweep-cut',name:'YAKIN TAKİP',at:15,steps:[beat('snap'),beat('pressure',.48)]},
-  {id:'pulse-cut',name:'DALGA ARKASI',at:30,steps:[beat('ring'),beat('lead',.46,.1)]},
-  {id:'cut-pulse',name:'GERİ TEPME',at:30,steps:[beat('lead'),beat('ring',.55)]},
-  {id:'pulse-pressure',name:'DALGA BASKISI',at:30,steps:[beat('ring'),beat('pressure',.65,.1)]},
-  {id:'rift-flank',name:'YOL KESEN',at:50,steps:[beat('rift'),beat('lead',.66,.12,'flank')]},
-  {id:'cut-rift',name:'KAPANAN YOL',at:50,steps:[beat('lead'),beat('rift',.4)]},
-  {id:'rift-pressure',name:'TERS KÖŞE',at:50,steps:[beat('rift'),beat('pressure',.8,.18,'flank')]},
-  {id:'pincer-cut',name:'ÇAPRAZ AV',at:75,steps:[beat('pincer'),beat('lead',.58,.08,'flank')]},
-  {id:'cut-pincer',name:'DARALAN ALAN',at:75,steps:[beat('pressure'),beat('pincer',.45)]},
-  {id:'pincer-triple',name:'ÜÇLÜ KAPAN',at:75,steps:[beat('pincer'),beat('lead',.5,.1,'flank'),beat('pressure',.62,.12)]},
-  {id:'pulse-triple',name:'KIRILAN RİTİM',at:75,steps:[beat('ring'),beat('pressure',.4,.08),beat('lead',.8,.18,'flank')]},
-  {id:'rift-triple',name:'YARIK ZİNCİRİ',at:75,steps:[beat('rift'),beat('lead',.6,.08,'flank'),beat('pressure',.42)]},
-  {id:'pulse-read',name:'KAÇIŞ OKUYAN',at:105,steps:[beat('lead'),beat('ring',.42),beat('pressure',.7,.12,'flank',true)]},
-  {id:'rift-read',name:'AVCI DÜĞÜMÜ',at:105,steps:[beat('pressure'),beat('rift',.4),beat('lead',.6,.12,'flank',true)]},
-  {id:'pincer-read',name:'YÖN DEĞİŞTİREN',at:105,steps:[beat('lead'),beat('pincer',.5),beat('pressure',.78,.16,'flank',true)]},
-  {id:'seal-cut',name:'İZ AVCISI',at:50,steps:[beat('seal'),beat('lead',.6,.12,'flank')]},
-  {id:'cut-seal',name:'MÜHÜRLÜ ÇIKIŞ',at:50,steps:[beat('lead'),beat('seal',.5)]},
-  {id:'seal-flank',name:'İZ TUZAĞI',at:50,steps:[beat('seal'),beat('pressure',.82,.18,'flank')]},
-  {id:'beam-cut',name:'IŞIN TAKİBİ',at:75,steps:[beat('beam'),beat('lead',.6,.12,'flank'),beat('pressure',.48)]},
-  {id:'cut-beam',name:'SÜPÜREN KAPAN',at:75,steps:[beat('pressure'),beat('beam',.56)]},
-  {id:'echo-weave',name:'GELGİT',at:105,steps:[beat('echo'),beat('pressure',.72,.1),beat('lead',.7,.18,'flank',true)]},
-  {id:'trap-weave',name:'MÜHÜR ÖRGÜSÜ',at:105,steps:[beat('seal'),beat('pincer',.65),beat('lead',.75,.14,'flank',true)]},
-  {id:'beam-read',name:'DÖNEN AV',at:105,steps:[beat('rift'),beat('beam',.65),beat('pressure',.72,.14,'flank',true)]},
+  {id:'double-cut',name:'ÇİFTE BASKI',at:20,steps:[beat('lead'),beat('pressure',.32)]},
+  {id:'late-cut',name:'GEÇ GELEN HAMLE',at:20,steps:[beat('pressure'),beat('lead',.72,.16)]},
+  {id:'sweep-cut',name:'YAKIN TAKİP',at:20,steps:[beat('snap'),beat('pressure',.48)]},
+  {id:'pulse-cut',name:'DALGA ARKASI',at:40,steps:[beat('ring'),beat('lead',.46,.1)]},
+  {id:'cut-pulse',name:'GERİ TEPME',at:40,steps:[beat('lead'),beat('ring',.55)]},
+  {id:'pulse-pressure',name:'DALGA BASKISI',at:40,steps:[beat('ring'),beat('pressure',.65,.1)]},
+  {id:'rift-flank',name:'YOL KESEN',at:60,steps:[beat('rift'),beat('lead',.66,.12,'flank')]},
+  {id:'cut-rift',name:'KAPANAN YOL',at:60,steps:[beat('lead'),beat('rift',.4)]},
+  {id:'rift-pressure',name:'TERS KÖŞE',at:60,steps:[beat('rift'),beat('pressure',.8,.18,'flank')]},
+  {id:'pincer-cut',name:'ÇAPRAZ AV',at:88,steps:[beat('pincer'),beat('lead',.58,.08,'flank')]},
+  {id:'cut-pincer',name:'DARALAN ALAN',at:88,steps:[beat('pressure'),beat('pincer',.45)]},
+  {id:'pincer-triple',name:'ÜÇLÜ KAPAN',at:88,steps:[beat('pincer'),beat('lead',.5,.1,'flank'),beat('pressure',.62,.12)]},
+  {id:'pulse-triple',name:'KIRILAN RİTİM',at:88,steps:[beat('ring'),beat('pressure',.4,.08),beat('lead',.8,.18,'flank')]},
+  {id:'rift-triple',name:'YARIK ZİNCİRİ',at:88,steps:[beat('rift'),beat('lead',.6,.08,'flank'),beat('pressure',.42)]},
+  {id:'pulse-read',name:'KAÇIŞ OKUYAN',at:112,steps:[beat('lead'),beat('ring',.42),beat('pressure',.7,.12,'flank',true)]},
+  {id:'rift-read',name:'AVCI DÜĞÜMÜ',at:112,steps:[beat('pressure'),beat('rift',.4),beat('lead',.6,.12,'flank',true)]},
+  {id:'pincer-read',name:'YÖN DEĞİŞTİREN',at:112,steps:[beat('lead'),beat('pincer',.5),beat('pressure',.78,.16,'flank',true)]},
+  {id:'seal-cut',name:'İZ AVCISI',at:60,steps:[beat('seal'),beat('lead',.6,.12,'flank')]},
+  {id:'cut-seal',name:'MÜHÜRLÜ ÇIKIŞ',at:60,steps:[beat('lead'),beat('seal',.5)]},
+  {id:'seal-flank',name:'İZ TUZAĞI',at:60,steps:[beat('seal'),beat('pressure',.82,.18,'flank')]},
+  {id:'beam-cut',name:'IŞIN TAKİBİ',at:88,steps:[beat('beam'),beat('lead',.6,.12,'flank'),beat('pressure',.48)]},
+  {id:'cut-beam',name:'SÜPÜREN KAPAN',at:88,steps:[beat('pressure'),beat('beam',.56)]},
+  {id:'echo-weave',name:'GELGİT',at:112,steps:[beat('echo'),beat('pressure',.72,.1),beat('lead',.7,.18,'flank',true)]},
+  {id:'trap-weave',name:'MÜHÜR ÖRGÜSÜ',at:112,steps:[beat('seal'),beat('pincer',.65),beat('lead',.75,.14,'flank',true)]},
+  {id:'beam-read',name:'DÖNEN AV',at:112,steps:[beat('rift'),beat('beam',.65),beat('pressure',.72,.14,'flank',true)]},
   {id:'storm-hunt',name:'KARANLIK GELGİT',at:140,steps:[beat('beam'),beat('pressure',.6),beat('echo',.6),beat('lead',.9,.18,'flank',true)]},
   {id:'seal-hunt',name:'SONSUZ İZ',at:140,steps:[beat('seal'),beat('lead',.6,.1,'flank'),beat('beam',.65),beat('pressure',.92,.18,'flank',true)]},
-  {id:'venom-flank',name:'ZEHİRLİ SAPAK',at:62,steps:[beat('venom'),beat('lead',.72,.14,'flank')]},
-  {id:'cut-venom',name:'ZEHİRLİ İZ',at:62,steps:[beat('lead'),beat('venom',.5)]},
-  {id:'venom-pressure',name:'BOĞAN BASKI',at:75,steps:[beat('venom'),beat('pressure',.58,.12,'flank'),beat('lead',.8,.16)]},
-  {id:'venom-beam',name:'ZEHİR KORİDORU',at:105,steps:[beat('venom'),beat('beam',.62),beat('pressure',.76,.14,'flank',true)]},
+  {id:'venom-flank',name:'ZEHİRLİ SAPAK',at:72,steps:[beat('venom'),beat('lead',.72,.14,'flank')]},
+  {id:'cut-venom',name:'ZEHİRLİ İZ',at:72,steps:[beat('lead'),beat('venom',.5)]},
+  {id:'venom-pressure',name:'BOĞAN BASKI',at:88,steps:[beat('venom'),beat('pressure',.58,.12,'flank'),beat('lead',.8,.16)]},
+  {id:'venom-beam',name:'ZEHİR KORİDORU',at:112,steps:[beat('venom'),beat('beam',.62),beat('pressure',.76,.14,'flank',true)]},
   {id:'venom-hunt',name:'ZEHİRLİ KUŞATMA',at:140,steps:[beat('venom'),beat('lead',.65,.1,'flank'),beat('pincer',.6),beat('pressure',.9,.18,'flank',true)]},
   {id:'double-area',name:'ÇİFTE KUŞATMA',at:140,steps:[beat('ring'),beat('lead',.5,.08),beat('pincer',.55),beat('pressure',.8,.16,'flank',true)]},
   {id:'rift-hunt',name:'UZUN AV',at:140,steps:[beat('rift'),beat('pressure',.5,.08,'flank'),beat('ring',.6),beat('lead',.85,.18,'flank',true)]},
-  {id:'eclipse-cut',name:'TUTULMA KAPISI',at:50,steps:[beat('eclipse'),beat('lead',.7,.12,'flank')]},{id:'cut-eclipse',name:'KARARAN ÇIKIŞ',at:62,steps:[beat('lead'),beat('eclipse',.5)]},{id:'mirror-cut',name:'KENDİ İZİN',at:105,steps:[beat('lead'),beat('mirror',.45),beat('pressure',.7,.12,'flank',true)]},{id:'mirror-eclipse',name:'KAPALI DEVRE',at:105,steps:[beat('mirror'),beat('eclipse',.55),beat('lead',.75,.14,'flank')]},{id:'copy-hunt',name:'EZBER AVI',at:140,steps:[beat('pressure'),beat('copy',.5),beat('eclipse',.6),beat('lead',.85,.18,'flank',true)]},{id:'pincer-hunt',name:'SON DÜĞÜM',at:140,steps:[beat('pincer'),beat('lead',.52,.08,'flank'),beat('rift',.55),beat('pressure',.9,.18,'flank',true)]}
+  {id:'eclipse-cut',name:'TUTULMA KAPISI',at:60,steps:[beat('eclipse'),beat('lead',.7,.12,'flank')]},{id:'cut-eclipse',name:'KARARAN ÇIKIŞ',at:72,steps:[beat('lead'),beat('eclipse',.5)]},{id:'mirror-cut',name:'KENDİ İZİN',at:112,steps:[beat('lead'),beat('mirror',.45),beat('pressure',.7,.12,'flank',true)]},{id:'mirror-eclipse',name:'KAPALI DEVRE',at:112,steps:[beat('mirror'),beat('eclipse',.55),beat('lead',.75,.14,'flank')]},{id:'copy-hunt',name:'EZBER AVI',at:140,steps:[beat('pressure'),beat('copy',.5),beat('eclipse',.6),beat('lead',.85,.18,'flank',true)]},{id:'pincer-hunt',name:'SON DÜĞÜM',at:140,steps:[beat('pincer'),beat('lead',.52,.08,'flank'),beat('rift',.55),beat('pressure',.9,.18,'flank',true)]}
  ];
  const pointSegment=(p,a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,t=clamp(((p.x-a.x)*dx+(p.y-a.y)*dy)/(dx*dx+dy*dy||1),0,1);return Math.hypot(p.x-a.x-dx*t,p.y-a.y-dy*t);};
  class DashGesture{
@@ -65,7 +65,7 @@
   reset(){this.width=1500;this.height=1100;this.time=0;this.score=0;this.collected=0;this.deliveries=0;this.dodges=0;this.used=0;this.dead=false;this.reason='';this.events=[];this.charge=0;this.carry=false;this.carryTime=0;this.deposit=0;this.altar=null;this.dropClock=12;this.lastDrop=null;this.poisonDistance=0;this.zoneMeter=0;this.dashMemory=[];this.generatedCount=0;
    this.player={x:750,y:550,vx:0,vy:0,r:10,dx:1,dy:0,dashDX:1,dashDY:0,dashTotal:.24,cooldown:0,dash:0,invuln:2,slow:0,shell:2,selected:null,charges:{light:0,bait:0,purify:0},dashPower:null,glow:0,redDash:null};
    this.shadow={x:510,y:550,vx:0,vy:0,r:18,phase:'chase',timer:0,cooldown:3,stun:0,locked:false,attack:'lead',lastAttack:null,chainRemaining:0,chainStep:1,trackVX:0,trackVY:0,steady:0,escapeX:0,escapeY:0,escapeCount:0,lastPlayerDash:-99,dashLandingX:0,dashLandingY:0,perceptionTimer:0,pursuitX:510,pursuitY:550,aimPlayerX:750,aimPlayerY:550,lockTime:.46,attackTotal:.38,strikeDuration:.38,sx:510,sy:550,tx:510,ty:550};this.trail=[{x:510,y:550,t:-2},{x:750,y:550,t:0}];this.zones=[];this.baits=[];this.effects=[];this.trailClock=0;this.spawnView=null;
-   this.hazards=[];this.evolutionSeen=0;this.venomSeen=false;this.chain=0;this.chainTime=0;this.bestChain=0;this.counters=0;this.insight=0;this.memories=0;this.outwits=0;this.deliveryWindow=9;this.depositDuration=.45;this.contactFrame=null;
+   this.hazards=[];this.evolutionSeen=0;this.venomSeen=false;this.chain=0;this.chainTime=0;this.bestChain=0;this.counters=0;this.insight=0;this.memories=0;this.outwits=0;this.deliveryWindow=9;this.depositDuration=.45;this.contactFrame=null;this.gentle=0;
    this.shadow.history=[];this.shadow.comboHistory=[];this.shadow.combo=[];this.shadow.comboTotal=1;this.shadow.comboBeats=[];this.shadow.comboName='';this.shadow.comboId=null;this.shadow.patternHistory=[];this.shadow.executedCombos=[];this.shadow.comboTrace=[];this.shadow.beat=null;this.shadow.attackId=0;this.shadow.cast=false;this.lights=[this.spotNear(this.player,140,210),this.spotNear(this.player,230,300),this.spotNear(this.player,170,250)];this.drops=[];return this;
   }
   emit(type,data={}){this.events.push({type,...data});}
@@ -121,7 +121,7 @@
    for(const b of this.baits){b.life-=dt;b.x=clamp(b.x+b.dx*160*dt,20,this.width-20);b.y=clamp(b.y+b.dy*160*dt,20,this.height-20);}this.baits=this.baits.filter(b=>b.life>0);
    for(const z of this.zones){z.life-=dt;z.age=(z.age||0)+dt;}this.zones=this.zones.filter(z=>z.life>0);
    this.updateShadow(dt);this.tryCounter(wasDashing);this.updateHazards(dt);
-   if(this.collected>=62&&s.stun<=0&&s.phase==='strike'&&!ATTACKS[s.attack]?.area){const from={x:this.contactFrame.sx,y:this.contactFrame.sy},gap=dist(from,s);if(gap>0){let offset=32-this.poisonDistance;while(offset<=gap){this.addPoison({x:from.x+(s.x-from.x)*offset/gap,y:from.y+(s.y-from.y)*offset/gap,r:30,warmup:.3,duration:5,source:'trail'});offset+=32;}this.poisonDistance=(this.poisonDistance+gap)%32;}}
+   if(this.collected>=72&&s.stun<=0&&s.phase==='strike'&&!ATTACKS[s.attack]?.area){const from={x:this.contactFrame.sx,y:this.contactFrame.sy},gap=dist(from,s);if(gap>0){let offset=32-this.poisonDistance;while(offset<=gap){this.addPoison({x:from.x+(s.x-from.x)*offset/gap,y:from.y+(s.y-from.y)*offset/gap,r:30,warmup:.3,duration:5,source:'trail'});offset+=32;}this.poisonDistance=(this.poisonDistance+gap)%32;}}
    this.updatePoison(dt,old);
 
    for(let i=this.lights.length-1;i>=0;i--){const light=this.lights[i];light.outside=this.spawnView&&!this.isSpawnSafe(light)?(light.outside||0)+dt:0;if(light.outside>1.2){this.lights[i]=this.spotNear(p,130,290);continue;}if(!this.carry&&dist(p,light)<22){this.collected++;this.extendChain();const points=Math.round(10*this.multiplier);this.score+=points;this.charge=Math.min(10,this.charge+1);this.emit('collect',{points});this.lights[i]=this.spotNear(p,130,290);}}
@@ -148,7 +148,7 @@
    const links=COMPLEMENT;
    const theme=this.huntRank?(this.huntRank-1)%4:0;let total=0;const scored=pool.map(t=>{let w=1;if(links[previous]?.includes(t))w*=3;if(previous){const a=RANGE[previous],b=RANGE[t];if(a==='near'&&b!=='near'||a==='far'&&b!=='far')w*=1.8;else if(a===b)w*=.6;}if(goal==='herd'&&['venom','rift','pincer','seal'].includes(t))w*=2;if(goal==='tax'&&['ring','echo','pressure'].includes(t))w*=2;if(theme===1&&['lead','pressure'].includes(t))w*=1.6;if(theme===2&&['ring','echo','beam'].includes(t))w*=1.6;if(theme===3&&['venom','rift','seal'].includes(t))w*=1.6;if(false&&t==='pressure')w*=2.5;if(t==='snap')w*=dist(s,p)<145?3:.06;if(t==='venom'&&this.zones.filter(z=>z.source==='cast').length>=6)w*=.12;const recent=s.history.slice(-5).filter(v=>v===t).length;w/=1+recent*.7;total+=w;return{t,w};});let pick=((this.random()+attempt*.137)%1)*total;for(const e of scored){pick-=e.w;if(pick<=0)return e.t;}return scored.at(-1).t;
   }
-  generateCombo(first){if(this.collected<62)return null;const s=this.shadow,h=this.habits,cap=this.comboCap,unlocked=this.unlockedAttacks;
+  generateCombo(first){if(this.collected<72)return null;const s=this.shadow,h=this.habits,cap=this.comboCap,unlocked=this.unlockedAttacks;
    const goal=false?'tax':this.random()<.55?'herd':'mixed',maxAreas=this.huntRank>=4?3:this.level>=6?2:1;
    for(let attempt=0;attempt<32;attempt++){const length=cap<=2?2:Math.min(cap,(this.random()<.68?cap:cap-1)),steps=[];let areas=0,rushes=0;
     for(let i=0;i<length;i++){let pool=unlocked.filter(t=>t!==steps.at(-1)?.type&&(!ATTACKS[t].area||areas<maxAreas)&&(t!=='snap'||dist(s,this.player)<185));if(rushes>=2&&areas<maxAreas){const area=pool.filter(t=>ATTACKS[t].area);if(area.length)pool=area;}if(!pool.length)break;
@@ -169,7 +169,7 @@
    fresh=pool.filter(c=>c.steps[0].type!=='snap'||dist(s,p)<185);if(fresh.length)pool=fresh;
    let sum=0;const entries=pool.map(c=>{let w=c.at===this.evolution.at?3.2:c.at>=this.evolution.at-25?1.7:.55;if(c.steps[0].type===first)w*=2.2;if(c.steps.length===1&&this.level>1)w*=.35;if(c.steps.some(b=>b.type==='venom')&&this.zones.filter(z=>z.source==='cast').length>=6)w*=.15;if(c.steps.some(b=>b.adapt)&&(this.time-s.lastPlayerDash<1.5||s.steady>.35))w*=1.8;if(c.steps.some(b=>b.move==='flank')&&s.escapeCount>=2)w*=1.4;if(this.hazards.length&&c.steps.some(b=>ATTACKS[b.type].area))w*=.15;sum+=w;return{c,w};});
    if(!entries.length)entries.push({c:{id:'solo:'+first,name:ATTACKS[first].name,steps:[beat(first)]},w:1});let pick=this.random()*sum,chosen=entries.at(-1).c;for(const e of entries){pick-=e.w;if(pick<=0){chosen=e.c;break;}}
-   if((!forced||this.shadow.intentDriven)&&this.collected>=62&&this.random()<Math.min(.9,.4+(this.level-4)*.09+this.pressure*.2)){const generated=this.generateCombo(first);if(generated)chosen=generated;}const steps=chosen.steps.map(b=>({...b}));s.comboHistory.push(steps.map(b=>b.type).join('>'));s.comboHistory=s.comboHistory.slice(-8);s.patternHistory.push(chosen.id);s.patternHistory=s.patternHistory.slice(-8);s.comboId=chosen.id;s.comboName=chosen.name;s.comboTrace=[];s.comboBeats=steps.slice(1);s.combo=s.comboBeats.map(b=>b.type);s.comboTotal=steps.length;s.beat=steps[0];this.emit('combo',{name:chosen.name,total:steps.length,id:chosen.id,generated:!!chosen.generated});return steps[0].type;
+   if((!forced||this.shadow.intentDriven)&&this.collected>=72&&this.random()<Math.min(.9,.4+(this.level-4)*.09+this.pressure*.2)){const generated=this.generateCombo(first);if(generated)chosen=generated;}const steps=chosen.steps.map(b=>({...b}));s.comboHistory.push(steps.map(b=>b.type).join('>'));s.comboHistory=s.comboHistory.slice(-8);s.patternHistory.push(chosen.id);s.patternHistory=s.patternHistory.slice(-8);s.comboId=chosen.id;s.comboName=chosen.name;s.comboTrace=[];s.comboBeats=steps.slice(1);s.combo=s.comboBeats.map(b=>b.type);s.comboTotal=steps.length;s.beat=steps[0];this.emit('combo',{name:chosen.name,total:steps.length,id:chosen.id,generated:!!chosen.generated});return steps[0].type;
   }
   resolveBeat(b){const s=this.shadow,p=this.player;if(!b)return null;if(!b.adapt&&b.type!==s.attack&&!(b.type==='snap'&&dist(s,p)>=185))return b.type;const previous=s.attack,last=s.executedCombos.at(-1)||[];
    const h=this.habits,preferred=this.time-s.lastPlayerDash<1.3||false?'pressure':dist(s,p)<150?'snap':'lead';
@@ -178,7 +178,7 @@
    return choices[0]||b.type;
   }
   beginShadowAttack(type=null,followup=false){const s=this.shadow;let chosen=type||(!followup&&s.pendingAttack)||this.chooseShadowAttack();if(!followup){s.intentDriven=!!type&&!s.pendingAttack;const forced=!!(type||s.pendingAttack||chosen==='snap'&&dist(s,this.player)<145);s.pendingAttack=null;chosen=this.planCombo(chosen,forced);s.chainStep=1;}else{s.chainStep++;}
-   this.poisonDistance=0;s.attack=chosen;s.comboTrace.push(chosen);s.lastAttack=chosen;s.history.push(chosen);s.history=s.history.slice(-8);s.chainRemaining=s.combo.length;s.attackId++;s.cast=false;s.phase='aim';s.locked=false;s.lockTime=ATTACKS[chosen].area?.38-this.pressure*.04:chosen==='lead'?.34-this.pressure*.03:.3;s.reading=0;s.returned=false;s.reading=this.readSide();s.timer=(this.player.slow>0?Math.max(.5,this.windFor(chosen,s.beat,followup)*.8):this.windFor(chosen,s.beat,followup))+this.random()*.09;s.strikeDuration=ATTACKS[chosen].strike;s.attackTotal=s.strikeDuration;this.updateShadowAim();this.emit('aim',{attack:chosen,step:s.chainStep,combo:s.comboName});if(s.reading){s.lastRead=this.time;this.emit('read');}
+   this.poisonDistance=0;s.attack=chosen;s.comboTrace.push(chosen);s.lastAttack=chosen;s.history.push(chosen);s.history=s.history.slice(-8);s.chainRemaining=s.combo.length;s.attackId++;s.cast=false;s.phase='aim';s.locked=false;s.lockTime=ATTACKS[chosen].area?.38-this.pressure*.04:chosen==='lead'?.34-this.pressure*.03:.3;s.reading=0;s.returned=false;s.reading=this.readSide();s.timer=(this.player.slow>0?Math.max(.5,this.windFor(chosen,s.beat,followup)*.8):this.windFor(chosen,s.beat,followup))+this.random()*.09;if(this.gentle>0&&!followup){this.gentle--;s.timer+=.32;}s.strikeDuration=ATTACKS[chosen].strike;s.attackTotal=s.strikeDuration;this.updateShadowAim();this.emit('aim',{attack:chosen,step:s.chainStep,combo:s.comboName});if(s.reading){s.lastRead=this.time;this.emit('read');}
   }
   prepareFollowup(){const s=this.shadow,p=this.player,b=s.comboBeats[0];s.phase='chain';const lingering=Math.max(0,...this.hazards.map(h=>h.delay+h.duration-h.age));const nextWind=b?this.windFor(b.type,b,true):.74;s.timer=Math.max(b?.gap??.4,lingering-nextWind+.15);s.chainDuration=s.timer;s.chainMove=b?.move||'hold';s.locked=false;
    // Approach the escape flank continuously. No teleport, no damage during the link.
@@ -186,7 +186,7 @@
    s.flankX=clamp(p.x-vy*sign*150,35,this.width-35);s.flankY=clamp(p.y+vx*sign*150,35,this.height-35);this.emit('followup');
   }
   hazardPlan(){const s=this.shadow,p=this.player,b=s.beat||{},turn=b.angle||0,spread=b.spread||1,rotate=v=>({x:v.x*Math.cos(turn)-v.y*Math.sin(turn),y:v.x*Math.sin(turn)+v.y*Math.cos(turn)});
-   if(s.attack==='eclipse'){const h=this.habits,l=unit(p.x-s.x,p.y-s.y),side=h.count>=3&&Math.abs(h.side)>=.25?-Math.sign(h.side):(b.side||1);return[{kind:'eclipse',label:'TUTULMA',x:p.x,y:p.y,maxR:235,gap:Math.atan2(l.x*side,-l.y*side),gapWidth:1.05,delay:.3,duration:this.collected<105?1.35:1.15,reason:'Tutulma kapandı; kapıdan çıkamadın.'}];}
+   if(s.attack==='eclipse'){const h=this.habits,l=unit(p.x-s.x,p.y-s.y),side=h.count>=3&&Math.abs(h.side)>=.25?-Math.sign(h.side):(b.side||1);return[{kind:'eclipse',label:'TUTULMA',x:p.x,y:p.y,maxR:235,gap:Math.atan2(l.x*side,-l.y*side),gapWidth:1.05,delay:.3,duration:this.collected<112?1.35:1.15,reason:'Tutulma kapandı; kapıdan çıkamadın.'}];}
  if(s.attack==='siege'&&this.altar){const a=this.altar;return[0,1].map(i=>({kind:'ring',label:i?'':'SUNAK KUŞATMASI · DALGA ARASINDA GİR',x:a.x,y:a.y,minR:0,maxR:135,delay:.25+i*1.5,duration:.45,reason:'Sunak kuşatmasının dalgasına yakalandın.'}));}
  if(s.attack==='mirror'){const pts=this.trail.filter(q=>q.t>=this.time-1.8),path=[];for(const q of pts)if(!path.length||dist(path.at(-1),q)>=22)path.push({x:q.x,y:q.y});path.push({x:p.x,y:p.y});return[{kind:'path',label:'YANSIYAN YOL',points:path.length>1?path:[{x:p.x,y:p.y},{x:p.x+p.dx*30,y:p.y+p.dy*30}],delay:.35,duration:.45,reason:'Kendi yolunun yansımasına geri döndün.'}];}
  if(s.attack==='copy'){const d=this.lastDash?{x:this.lastDash.dx,y:this.lastDash.dy}:{x:p.dx,y:p.dy};return[{kind:'blade',label:'EZBER KOPYASI',ax:clamp(p.x-d.x*40,20,this.width-20),ay:clamp(p.y-d.y*40,20,this.height-20),bx:clamp(p.x+d.x*260,20,this.width-20),by:clamp(p.y+d.y*260,20,this.height-20),delay:.3,duration:.34,reason:'Ezber kopyası aynı dash yolunu tekrarladı.'}];}
@@ -208,8 +208,8 @@
   // Ustalık ışığı: kırmızıda zamanında dash (+%34) ve kesiş (+%50). Dolunca sonraki dash ışık atılışıdır.
   addGlow(v){const p=this.player;if(p.glow>=1)return;p.glow=Math.min(1,p.glow+v);this.emit('glow',{full:p.glow>=1});}
   // Okuma: son dash'lerin çoğu saldırı çizgisinin aynı yanına gittiyse gölge o yanı görünür bir yarıkla kapatır.
-  readSide(){const s=this.shadow,h=this.habits;if(!['lead','pressure'].includes(s.attack)||h.count<3||Math.abs(h.side)<.6||this.time-(s.lastRead??-99)<7||this.collected<15)return 0;return this.random()<.75?Math.sign(h.side):0;}
-  returnPlan(){const s=this.shadow;if(s.attack!=='lead'||this.collected<15)return null;const l=unit(s.tx-s.sx,s.ty-s.sy),side=s.beat?.side||(s.attackId%2?1:-1),n={x:-l.y*side,y:l.x*side};return{x:clamp(s.aimX+n.x*120-l.x*40,20,this.width-20),y:clamp(s.aimY+n.y*120-l.y*40,20,this.height-20)};}
+  readSide(){const s=this.shadow,h=this.habits;if(!['lead','pressure'].includes(s.attack)||h.count<3||Math.abs(h.side)<.6||this.time-(s.lastRead??-99)<7||this.collected<20)return 0;return this.random()<.75?Math.sign(h.side):0;}
+  returnPlan(){const s=this.shadow;if(s.attack!=='lead'||this.collected<20)return null;const l=unit(s.tx-s.sx,s.ty-s.sy),side=s.beat?.side||(s.attackId%2?1:-1),n={x:-l.y*side,y:l.x*side};return{x:clamp(s.aimX+n.x*120-l.x*40,20,this.width-20),y:clamp(s.aimY+n.y*120-l.y*40,20,this.height-20)};}
   readLane(){const s=this.shadow,side=s.reading;if(!side)return null;const l=unit(s.tx-s.sx,s.ty-s.sy),n={x:-l.y*side,y:l.x*side},c={x:s.aimX+n.x*140,y:s.aimY+n.y*140};return[{kind:'rift',label:'KAÇIŞINI OKUDU',ax:clamp(c.x-l.x*190,20,this.width-20),ay:clamp(c.y-l.y*190,20,this.height-20),bx:clamp(c.x+l.x*190,20,this.width-20),by:clamp(c.y+l.y*190,20,this.height-20),delay:.05,duration:.6}];}
   bandPool(band){return this.unlockedAttacks.filter(t=>RANGE[t]===band);}
   nearestBand(band){const i=BAND_ORDER.indexOf(band);for(const k of[0,1,-1,2,-2]){const b=BAND_ORDER[i+k];if(b&&this.bandPool(b).length)return b;}return 'mid';}
@@ -229,7 +229,7 @@
    const bait=this.baits.at(-1),canDistract=s.phase==='chase'||s.phase==='chain'||s.phase==='aim'&&!s.locked;
    if(bait&&canDistract){if(s.phase!=='chase'){s.phase='chase';s.locked=false;s.chainRemaining=0;s.combo=[];s.comboBeats=[];s.beat=null;s.comboName='';this.hazards=[];this.emit('baited');}this.shadowMove(bait,dt,205);if(dist(s,bait)<36){bait.life=0;this.interruptShadow(1.4,1.4);this.emit('baited');}return;}
    if(s.phase==='aim'){s.timer=Math.max(0,s.timer-dt);if(!s.locked){const approach=RANGE[s.attack]==='far'?{x:s.x,y:s.y}:this.pursuitTarget(),brake=clamp((s.timer-s.lockTime)/.12,0,1);this.shadowMove(approach,dt,(s.attack==='snap'?95:145)*brake);this.updateShadowAim();if(s.timer<=s.lockTime)this.lockShadowAim();}if(s.timer<=0){s.phase='strike';s.timer=s.strikeDuration;s.x=s.sx;s.y=s.sy;s.vx=s.vy=0;this.emit('strike');}return;}
-   if(s.phase==='strike'){s.timer=Math.max(0,s.timer-dt);const progress=clamp(1-s.timer/s.strikeDuration,0,1),q=.5-.5*Math.cos(Math.PI*progress),ox=s.x,oy=s.y;this.releaseHazards();const travel=ATTACKS[s.attack]?.area?0:s.attack==='snap'?Math.sin(Math.PI*progress)*.18:q;s.x=s.sx+(s.tx-s.sx)*travel;s.y=s.sy+(s.ty-s.sy)*travel;s.vx=(s.x-ox)/dt;s.vy=(s.y-oy)/dt;if(s.timer<=0&&s.returnCut&&!s.returned){s.returned=true;s.sx=s.x;s.sy=s.y;s.tx=s.returnCut.x;s.ty=s.returnCut.y;s.timer=s.strikeDuration=Math.max(.26,s.attackTotal*.8);this.emit('strike',{back:true});return;}if(s.timer<=0){s.vx=s.vy=0;if(p.redDash===s.attackId){p.redDash=null;this.addGlow(.34);this.outwit();}this.rememberEscape();if(s.combo.length>0&&dist(s,p)<520){this.prepareFollowup();}else{if(s.comboTrace.length){s.executedCombos.push(s.comboTrace.slice());s.executedCombos=s.executedCombos.slice(-8);}s.combo=[];s.comboBeats=[];s.phase='recover';s.timer=Math.max(.48,(ATTACKS[s.attack]?.area?.95:s.attack==='pressure'?1.1:s.attack==='snap'?.5:.75)*(1-this.pressure*.18));s.repositionAt=s.timer-.25;s.cooldown=Math.max(.9,2.25-Math.min(6,this.level-1)*.1-this.pressure*.7)+this.random()*(.6-this.pressure*.18)+(this.collected<15?.8:0);s.chainRemaining=0;const gap=dist(p,s);if(gap>p.r+s.r+4&&gap<230){this.score+=15;this.dodges++;this.emit('dodge');}}}return;}
+   if(s.phase==='strike'){s.timer=Math.max(0,s.timer-dt);const progress=clamp(1-s.timer/s.strikeDuration,0,1),q=.5-.5*Math.cos(Math.PI*progress),ox=s.x,oy=s.y;this.releaseHazards();const travel=ATTACKS[s.attack]?.area?0:s.attack==='snap'?Math.sin(Math.PI*progress)*.18:q;s.x=s.sx+(s.tx-s.sx)*travel;s.y=s.sy+(s.ty-s.sy)*travel;s.vx=(s.x-ox)/dt;s.vy=(s.y-oy)/dt;if(s.timer<=0&&s.returnCut&&!s.returned){s.returned=true;s.sx=s.x;s.sy=s.y;s.tx=s.returnCut.x;s.ty=s.returnCut.y;s.timer=s.strikeDuration=Math.max(.26,s.attackTotal*.8);this.emit('strike',{back:true});return;}if(s.timer<=0){s.vx=s.vy=0;if(p.redDash===s.attackId){p.redDash=null;this.addGlow(.34);this.outwit();}this.rememberEscape();if(s.combo.length>0&&dist(s,p)<520){this.prepareFollowup();}else{if(s.comboTrace.length){s.executedCombos.push(s.comboTrace.slice());s.executedCombos=s.executedCombos.slice(-8);}s.combo=[];s.comboBeats=[];s.phase='recover';s.timer=Math.max(.48,(ATTACKS[s.attack]?.area?.95:s.attack==='pressure'?1.1:s.attack==='snap'?.5:.75)*(1-this.pressure*.18));s.repositionAt=s.timer-.25;s.cooldown=Math.max(.75,2.25-Math.min(6,this.level-1)*.1-Math.max(0,Math.min(6,this.level-1)-3)*.14-this.pressure*.7)+this.random()*(.6-this.pressure*.18)+(this.collected<20?.8:0);s.chainRemaining=0;const gap=dist(p,s);if(gap>p.r+s.r+4&&gap<230){this.score+=15;this.dodges++;this.emit('dodge');}}}return;}
    if(s.phase==='chain'){s.timer=Math.max(0,s.timer-dt);if(s.chainMove==='flank')this.shadowMove({x:s.flankX,y:s.flankY},dt,165);else s.vx=s.vy=0;if(s.timer<=0){const b=s.comboBeats.shift();const planned=s.combo.shift();const chosen=this.fitRange(b?this.resolveBeat(b):planned,s.attack);s.beat=b||null;this.beginShadowAttack(chosen,true);}return;}
    if(s.phase==='recover'){s.timer=Math.max(0,s.timer-dt);if(s.timer>0&&s.timer<=s.repositionAt)this.shadowMove(this.orbitTarget(230),dt,150);if(s.timer<=0){s.phase='chase';s.locked=false;s.cooldown=Math.max(s.cooldown,.35);}return;}
    const distance=dist(s,p),hunt=Math.min(18,(this.level-1)*3)+this.pressure*18;
@@ -238,7 +238,7 @@
    if(s.intent){s.intentTime+=dt;const band=BANDS[RANGE[s.intent]],want=band.want;s.perceptionTimer-=dt;if(s.perceptionTimer<=0){const t=RANGE[s.intent]==='near'?this.pursuitTarget():this.orbitTarget(want);s.pursuitX=t.x;s.pursuitY=t.y;s.perceptionTimer=.12;}
     this.shadowMove({x:s.pursuitX,y:s.pursuitY},dt,distance>360?245:(RANGE[s.intent]==='near'?232:212)+hunt);
     const inBand=RANGE[s.intent]==='near'?distance<BANDS.near.max:Math.abs(distance-want)<55;
-    if(s.cooldown<=0&&distance>35&&(inBand||s.intentTime>1.5&&distance<BANDS.far.max)){const t=s.intent;s.intent=null;this.beginShadowAttack(t);}
+    if(s.cooldown<=0&&distance>35&&(inBand||s.intentTime>Math.max(.7,1.5-Math.max(0,this.level-4)*.16)&&distance<BANDS.far.max)){const t=s.intent;s.intent=null;this.beginShadowAttack(t);}
     return;}
    // Kolama: saldırılar arasında oyuncunun çevresinde orta mesafede dolaşır; uzaktaysa yaklaşır.
    s.perceptionTimer-=dt;if(s.perceptionTimer<=0){const t=this.orbitTarget(230);s.pursuitX=t.x;s.pursuitY=t.y;s.perceptionTimer=.16;}this.shadowMove({x:s.pursuitX,y:s.pursuitY},dt,distance>360?245:196+hunt);

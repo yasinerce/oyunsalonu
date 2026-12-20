@@ -4,7 +4,7 @@
   "oyunlar": {
     "hori": {
       "klasor": "hori-lab",
-      "surum": "20"
+      "surum": "21"
     },
     "pota": {
       "klasor": "games/pota",
