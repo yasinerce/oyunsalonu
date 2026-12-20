@@ -17,38 +17,38 @@
 
 // Oynanış rehberindeki bölüm (openGuide, game.js). [simge, başlık, açıklama]
 const GOK_GUIDE={
-  key:'gok',accent:'#ff9a4a',eyebrow:'3. çağ',title:'GÖK ÇAĞI',
-  elements:()=>`<p class="el-note">Her klasik metalin bir gök karşılığı var. Göktaşı değdiği klasik metali karşılığına çevirir:</p>
-    <div class="el-grid">${[...Array(MAXT+1).keys()].map(t=>`${elName(t)}<b aria-label="göktaşıyla">→</b>${elName(GOK0+t)}`).join('')}</div>
-    <div class="intro-h">Neyle birleşir</div>
-    <p class="el-note">1 · Göktaşı + klasik metal = o metalin gök karşılığı:</p>
+  key:'gok',accent:'#ff9a4a',eyebrow:L('3. çağ','3rd age'),title:L('GÖK ÇAĞI','SKY AGE'),
+  elements:()=>`<p class="el-note">${L('Her klasik metalin bir gök karşılığı var. Göktaşı değdiği klasik metali karşılığına çevirir:','Every classic metal has a sky counterpart. A meteorite turns the classic metal it touches into its counterpart:')}</p>
+    <div class="el-grid">${[...Array(MAXT+1).keys()].map(t=>`${elName(t)}<b aria-label="${L('göktaşıyla','with a meteorite')}">→</b>${elName(GOK0+t)}`).join('')}</div>
+    <div class="intro-h">${L('Neyle birleşir','What merges with what')}</div>
+    <p class="el-note">1 · ${L('Göktaşı + klasik metal = o metalin gök karşılığı:','Meteorite + classic metal = that metal’s sky counterpart:')}</p>
     ${elEq(GOKTASI,3,GOK0+3)}
-    <p class="el-note">2 · Gök metali + kendi klasik eşi = bir üst gök metali:</p>
+    <p class="el-note">2 · ${L('Gök metali + kendi klasik eşi = bir üst gök metali:','Sky metal + its classic twin = the next sky metal:')}</p>
     ${elEq(GOK0,0,GOK0+1)}
-    <p class="el-note">3 · Aynı iki gök metali = bir üst gök metali:</p>
+    <p class="el-note">3 · ${L('Aynı iki gök metali = bir üst gök metali:','Two identical sky metals = the next sky metal:')}</p>
     ${elEq(GOK0,GOK0,GOK0+1)}
-    <p class="el-note">4 · Klasik metaller kendi aralarında eskisi gibi birleşir. Gök metali başka bir klasik metalle birleşmez (Tektit + Cevher olmaz).</p>
-    <p class="el-note">5 · İki Meteor Kalbi patlar:</p>
-    ${elEq(GOK0+10,GOK0+10,null,'patlama · cüruf erir · +1.000')}`,
-  card:()=>({html:`<p class="el-note">Göktaşı değdiği metali gök karşılığına çevirir:</p>
-    <div class="el-pairs">${[...Array(MAXT+1).keys()].map(t=>`<span>${elChip(t)}<b aria-label="göktaşıyla">→</b>${elChip(GOK0+t)}<em>${TIERS[GOK0+t].n}</em></span>`).join('')}</div>`,
-    rules:['Gök metali + kendi klasik eşi = bir üst gök metali.','Aynı iki gök metali = bir üst gök metali.','Gök metali başka klasik metalle birleşmez. İki Meteor Kalbi patlar.']}),
-  lead:'Buzul çöktü ve gök yarıldı. Artık tepeden göktaşları düşüyor; değdikleri metalleri camdan gök metallerine çeviriyorlar. Yerçekimi azaldı, metaller daha yavaş düşüyor.',
-  goal:'Hedef: gök metallerini büyüt ve zirveye, <b>METEOR KALBİ</b>\'ne ulaş. Soldaki merdiven artık gök metallerini gösteriyor.',
+    <p class="el-note">4 · ${L('Klasik metaller kendi aralarında eskisi gibi birleşir. Gök metali başka bir klasik metalle birleşmez (Tektit + Cevher olmaz).','Classic metals merge with each other as before. A sky metal won’t merge with a different classic metal (Tektite + Ore does nothing).')}</p>
+    <p class="el-note">5 · ${L('İki Meteor Kalbi patlar:','Two Meteor Hearts explode:')}</p>
+    ${elEq(GOK0+10,GOK0+10,null,L('patlama · cüruf erir · +1.000','explosion · slag melts · +1,000'))}`,
+  card:()=>({html:`<p class="el-note">${L('Göktaşı değdiği metali gök karşılığına çevirir:','A meteorite turns the metal it touches into its sky counterpart:')}</p>
+    <div class="el-pairs">${[...Array(MAXT+1).keys()].map(t=>`<span>${elChip(t)}<b aria-label="${L('göktaşıyla','with a meteorite')}">→</b>${elChip(GOK0+t)}<em>${TIERS[GOK0+t].n}</em></span>`).join('')}</div>`,
+    rules:[L('Gök metali + kendi klasik eşi = bir üst gök metali.','Sky metal + its classic twin = the next sky metal.'),L('Aynı iki gök metali = bir üst gök metali.','Two identical sky metals = the next sky metal.'),L('Gök metali başka klasik metalle birleşmez. İki Meteor Kalbi patlar.','A sky metal won’t merge with other classic metals. Two Meteor Hearts explode.')]}),
+  lead:L('Buzul çöktü ve gök yarıldı. Artık tepeden göktaşları düşüyor; değdikleri metalleri camdan gök metallerine çeviriyorlar. Yerçekimi azaldı, metaller daha yavaş düşüyor.','The glacier collapsed and the sky split open. Meteorites now fall from above, turning the metals they touch into glassy sky metals. Gravity is weaker, so metals fall slower.'),
+  goal:L('Hedef: gök metallerini büyüt ve zirveye, <b>METEOR KALBİ</b>\'ne ulaş. Soldaki merdiven artık gök metallerini gösteriyor.','Goal: grow sky metals to the summit, the <b>METEOR HEART</b>. The ladder on the left now shows sky metals.'),
   rules:[
-    ['☄','Göktaşı oluğu','Skorun altındaki oluk birleşmelerle ve kendiliğinden dolar (yaklaşık 75 sn). Dolunca bir göktaşı düşer. Pota dolmaya yaklaştıkça oluk 6 kata kadar hızlanır ve göktaşı en yüksek yığına iner.'],
-    ['◐','Dönüşüm','Göktaşı değdiği ilk klasik metali aynı kademedeki gök metaline çevirir: Kum → Tektit, Bakır → Şreibersit … Yıldız Çeliği → Meteor Kalbi. Hiçbir metale değmezse ufalanır.'],
-    ['⬡','Gök birleşmesi','Gök metali kendi klasik eşiyle ya da aynı gök metaliyle birleşir ve bir üst gök metali olur. Klasik metaller kendi aralarında eskisi gibi birleşir.'],
-    ['▼','Gök basıncı','Taşma çizgisi yavaşça aşağı iner (yaklaşık 2 dakikada 150 piksel). Tenit ve üstü gök metalleri çizgiyi geri iter, Meteor Kalbi tamamen sıfırlar.'],
-    ['◎','Ağırlık','Her metalin gerçek yoğunluğa dayalı ağırlığı var. Gök metalleri klasik eşlerinden küçüktür. Pota bu çağda daralmaz, cüruf düşmez.'],
+    ['☄',L('Göktaşı oluğu','Meteor gauge'),L('Skorun altındaki oluk birleşmelerle ve kendiliğinden dolar (yaklaşık 75 sn). Dolunca bir göktaşı düşer. Pota dolmaya yaklaştıkça oluk 6 kata kadar hızlanır ve göktaşı en yüksek yığına iner.','The gauge under the score fills with merges and on its own (about 75 s). When full, a meteorite falls. As the crucible fills up, the gauge speeds up to 6× and the meteorite lands on the tallest pile.')],
+    ['◐',L('Dönüşüm','Conversion'),L('Göktaşı değdiği ilk klasik metali aynı kademedeki gök metaline çevirir: Kum → Tektit, Bakır → Şreibersit … Yıldız Çeliği → Meteor Kalbi. Hiçbir metale değmezse ufalanır.','A meteorite turns the first classic metal it touches into the sky metal of the same tier: Sand → Tektite, Copper → Schreibersite … Star Steel → Meteor Heart. If it hits nothing, it crumbles.')],
+    ['⬡',L('Gök birleşmesi','Sky merging'),L('Gök metali kendi klasik eşiyle ya da aynı gök metaliyle birleşir ve bir üst gök metali olur. Klasik metaller kendi aralarında eskisi gibi birleşir.','A sky metal merges with its classic twin or the same sky metal to become the next sky metal. Classic metals merge with each other as before.')],
+    ['▼',L('Gök basıncı','Sky pressure'),L('Taşma çizgisi yavaşça aşağı iner (yaklaşık 2 dakikada 150 piksel). Tenit ve üstü gök metalleri çizgiyi geri iter, Meteor Kalbi tamamen sıfırlar.','The overflow line slowly comes down (about 150 pixels in 2 minutes). Taenite and higher sky metals push it back; a Meteor Heart resets it fully.')],
+    ['◎',L('Ağırlık','Weight'),L('Her metalin gerçek yoğunluğa dayalı ağırlığı var. Gök metalleri klasik eşlerinden küçüktür. Pota bu çağda daralmaz, cüruf düşmez.','Every metal has a weight based on real density. Sky metals are smaller than their classic twins. In this age the crucible doesn’t narrow and no slag falls.')],
   ],
   tools:[
-    ['ATEŞLE','30 ısı','Metali yakar, cüruf bırakır, puan keser.'],
-    ['ÇEKİÇLE','50 ısı','Bekleyen birleşmeleri iptal eder, potayı sarsar.'],
-    ['GÖKTAŞI','75 ısı','Dokunduğun sütuna hemen göktaşı düşürür.'],
+    [L('ATEŞLE','BURN'),L('30 ısı','30 heat'),L('Metali yakar, cüruf bırakır, puan keser.','Burns a metal, leaves slag, costs points.')],
+    [L('ÇEKİÇLE','HAMMER'),L('50 ısı','50 heat'),L('Bekleyen birleşmeleri iptal eder, potayı sarsar.','Cancels pending merges and shakes the crucible.')],
+    [L('GÖKTAŞI','METEOR'),L('75 ısı','75 heat'),L('Dokunduğun sütuna hemen göktaşı düşürür.','Drops a meteorite on the column you tap right away.')],
   ],
-  nextTitle:'Zirve',
-  next:[['★','Meteor Kalbi','İki Meteor Kalbi birleşince patlar, potadaki bütün cürufu eritir ve 1.000 puan verir. İki Yıldız Çeliği birleşirse 500 puan ve anında göktaşı gelir.']],
+  nextTitle:L('Zirve','Summit'),
+  next:[['★',L('Meteor Kalbi','Meteor Heart'),L('İki Meteor Kalbi birleşince patlar, potadaki bütün cürufu eritir ve 1.000 puan verir. İki Yıldız Çeliği birleşirse 500 puan ve anında göktaşı gelir.','Two Meteor Hearts explode on merging, melt all slag in the crucible and give 1,000 points. Two Star Steels merging give 500 points and an instant meteorite.')]],
 };
 function coolStar(){starHeat=0;starTimer=0;}
 function pickColumns(n){
@@ -95,7 +95,7 @@ function tickStar(dt,spill){
   if(!starTimer){
     starTimer=STAR_WARNING;slagWarn=performance.now()+STAR_WARNING-SLAG_WARN;
     slagX=starDanger>.35?rescueX():pickColumns(1)[0];
-    toast('GÖKTAŞI GELİYOR');return;
+    toast(L('GÖKTAŞI GELİYOR','METEOR INCOMING'));return;
   }
   starTimer-=dt;if(starTimer>0)return;
   coolStar();
@@ -127,7 +127,7 @@ function stepForge(){
     const p=b.plugin;
     if(p.tier===GOKTASI&&p.impact&&!p.dead){         // kimseyi çevirmediyse kısa sürede ufalanır
       p.age=(p.age||0)+1;
-      if(p.age>75){burnOff(b);floats.push({x:b.position.x,y:b.position.y,txt:'BOŞA DÜŞTÜ',t:0,c:'#AEB7C4'});tutOnMiss();}
+      if(p.age>75){burnOff(b);floats.push({x:b.position.x,y:b.position.y,txt:L('BOŞA DÜŞTÜ','MISSED'),t:0,c:'#AEB7C4'});tutOnMiss();}
     }
   }
 }
@@ -143,7 +143,7 @@ function starFusion(x,y){
   score+=500;scorePunch=1;
   floats.push({x,y:y-30,txt:'+500',t:0,c:'#CFE4FF'});
   if(evolved){                                     // ocak zaten açık: anında göktaşı
-    starHeat=100;blooms.push({x,y,r:120,t:0});shakeMag=10;toast('YILDIZ ÇEKİRDEĞİ');
+    starHeat=100;blooms.push({x,y,r:120,t:0});shakeMag=10;toast(L('YILDIZ ÇEKİRDEĞİ','STAR CORE'));
     beep(660,.6,'sine',.16);return;
   }
   evolved=true;gokStep=physStep;
@@ -262,10 +262,10 @@ function drawCine(now){
     const sc=1+.08*(1-Math.min(1,ct/450));
     ctx.save();ctx.translate(W/2,cy-8);ctx.scale(sc,sc);
     ctx.font=`400 40px ${F_S}`;ctx.letterSpacing='4px';
-    dropText('GÖK YARILDI',0,0,'#EAF2FF','rgba(0,0,0,.8)',3);ctx.letterSpacing='0px';ctx.restore();
+    dropText(L('GÖK YARILDI','THE SKY SPLIT'),0,0,'#EAF2FF','rgba(0,0,0,.8)',3);ctx.letterSpacing='0px';ctx.restore();
     ctx.font=`500 11px ${F_M}`;
-    dropText('göktaşı değdiği metali gök metaline çevirir',W/2,cy+20,'#C9D6EE');
-    dropText('gök metali kendi klasik eşiyle birleşir',W/2,cy+37,'#C9D6EE');
+    dropText(L('göktaşı değdiği metali gök metaline çevirir','a meteorite turns the metal it touches into sky metal'),W/2,cy+20,'#C9D6EE');
+    dropText(L('gök metali kendi klasik eşiyle birleşir','a sky metal merges with its classic twin'),W/2,cy+37,'#C9D6EE');
     ctx.textAlign='left';ctx.restore();
   }
 }
@@ -330,9 +330,9 @@ function drawGokTut(now){
   let title='',body='';
   const src=gokTut.src>=0?TIERS[gokTut.src].n:'';
   const gok=gokTut.src>=0?TIERS[GOK0+gokTut.src].n:'';
-  if(st===1){title='GÖKTAŞI GELİYOR';body='Değdiği metali gök metaline çevirir.';}
-  if(st===2){title=gok.toLocaleUpperCase('tr-TR')+' DOĞDU';body=`Üstüne bir ${src} bırak, büyüsün.`;}
-  if(st===3){title='GÖKTAŞINI SEN DÜŞÜR';body=gokTut.called?'Dokunduğun metale düşüyor.':'GÖKTAŞI\'na bas, sonra bir metale dokun.';}
+  if(st===1){title=L('GÖKTAŞI GELİYOR','METEOR INCOMING');body=L('Değdiği metali gök metaline çevirir.','Turns the metal it touches into sky metal.');}
+  if(st===2){title=gok.toLocaleUpperCase(LOC)+L(' DOĞDU',' IS BORN');body=L(`Üstüne bir ${src} bırak, büyüsün.`,`Drop a ${src} on it to grow it.`);}
+  if(st===3){title=L('GÖKTAŞINI SEN DÜŞÜR','DROP THE METEOR YOURSELF');body=gokTut.called?L('Dokunduğun metale düşüyor.','It falls on the metal you tap.'):L('GÖKTAŞI\'na bas, sonra bir metale dokun.','Press METEOR, then tap a metal.');}
   // hedef vurgusu
   if(st===2){
     const g=Composite.allBodies(engine.world).find(b=>b.plugin?.tier===GOK0+gokTut.src);
@@ -342,7 +342,7 @@ function drawGokTut(now){
       ctx.beginPath();ctx.arc(x,y,r+7+pulse*3,0,7);ctx.stroke();ctx.setLineDash([]);
       const ax=Math.max(inset+30,Math.min(W-inset-30,x)),ay=LINE_Y+14+pulse*4;   // bırakma oku
       ctx.fillStyle='#CFE4FF';ctx.beginPath();ctx.moveTo(ax-9,ay);ctx.lineTo(ax+9,ay);ctx.lineTo(ax,ay+11);ctx.closePath();ctx.fill();
-      ctx.font=`400 11px ${F_S}`;ctx.textAlign='center';dropText('BURAYA BIRAK',ax,ay-6,'#CFE4FF');ctx.textAlign='left';
+      ctx.font=`400 11px ${F_S}`;ctx.textAlign='center';dropText(L('BURAYA BIRAK','DROP HERE'),ax,ay-6,'#CFE4FF');ctx.textAlign='left';
       ctx.restore();
     }
   }
@@ -353,7 +353,7 @@ function meteorHeart(x,y){
   floats.push({x,y,txt:'+1000',t:0,c:'#CFE4FF'});
   skyRelief(skyPress,x,y);                              // Meteor Kalbi gök basıncını sıfırlar
   for(const o of Composite.allBodies(engine.world))if(!o.isStatic&&o.plugin&&o.plugin.tier<0)burnOff(o);
-  blooms.push({x,y,r:120,t:0});shakeMag=16;toast('METEOR KALBİ');beep(660,.8,'sine',.2);
+  blooms.push({x,y,r:120,t:0});shakeMag=16;toast(L('METEOR KALBİ','METEOR HEART'));beep(660,.8,'sine',.2);
   if(score>best){best=score;saveBest(best);}
 }
 

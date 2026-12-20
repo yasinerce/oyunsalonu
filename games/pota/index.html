@@ -9,13 +9,13 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<!-- Oyun scriptleri ve fontlar yereldir; bağlantı izni PvP için kullanılır. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<!-- Oyun scriptleri ve fontlar yereldir. Dış bağlantı yalnızca günlük sıralama (Supabase, tablo.js) içindir. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="dark">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="fonts/fonts.css?v=1.3.3">
+<link rel="stylesheet" href="fonts/fonts.css?v=1.4.0">
 <style>
   :root{
     --iron:#1B1D24; --soot:#0C0E13; --plate:#262A33; --edge:#3D4450;
@@ -307,6 +307,42 @@
   body.salon-pota #toast,body.salon-pota #toast.chain{top:47%;background:none;border:0;box-shadow:none;padding:0;
     font-family:'Saira Stencil One',Impact,sans-serif;font-weight:400;font-size:min(22px,6cqw);letter-spacing:.2em;
     color:#e8cfa6;text-shadow:0 1px 0 #000c,0 0 1px #000;mix-blend-mode:screen}
+  /* 1.4.0 · dil düğmesi, oyun türü, günlük sıralama */
+  input{-webkit-user-select:text;user-select:text}
+  #start .lang{position:absolute;top:16px;left:16px;width:34px;height:26px;border:0;border-radius:3px;cursor:pointer;
+    font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.12em;color:#d9ccb6;
+    background:linear-gradient(180deg,#3a3530,#211e1b);box-shadow:inset 0 1px 0 #ffffff1a,0 3px 0 #0a0807}
+  #start .modes{margin-top:22px}
+  #start .modes[hidden],.textbtn[hidden]{display:none}
+  #start .seedline{min-height:16px}
+  .textbtn{margin-top:14px;background:none;border:0;cursor:pointer;padding:6px 8px;
+    font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:#c9a25c}
+  .textbtn:active{color:#f2c46e}
+  .textbtn:focus-visible{outline:1px solid #c9a25c;outline-offset:2px}
+  .daily{margin-top:12px;display:flex;flex-direction:column;align-items:center}
+  .daily[hidden]{display:none}
+  .daily .textbtn{margin-top:4px}
+  .daily-rank{font:500 11px/1.7 'IBM Plex Mono',monospace;letter-spacing:.1em;color:#e9dcc6;min-height:18px}
+  .daily-rank b{color:#f2c46e;font-weight:500}
+  .name-form{display:flex;gap:6px;margin-top:8px;align-items:stretch}
+  .name-form[hidden]{display:none}
+  .name-form input{width:150px;padding:9px 10px;border:0;border-radius:2px;outline:none;
+    font:500 12px 'IBM Plex Mono',monospace;letter-spacing:.06em;color:#efe4d2;
+    background:#0b0908;box-shadow:inset 0 1px 3px #000,inset 0 0 0 1px #5c4f3d}
+  .name-form input:focus{box-shadow:inset 0 1px 3px #000,inset 0 0 0 1px #c9a25c}
+  body.salon-pota .name-form .btn{margin:0;padding:9px 16px;font-size:12px}
+  body.salon-pota .name-form .btn::before,body.salon-pota .name-form .btn::after{display:none}
+  .board-note{margin-top:2px;font:10px/1.6 'IBM Plex Mono',monospace;letter-spacing:.06em;color:#8f8471}
+  .board-list{list-style:none;margin:16px 0 0;padding:0;width:100%;max-width:300px;
+    font:12px/1 'IBM Plex Mono',monospace;color:#d9ccb6;counter-reset:sira}
+  .board-list li{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:baseline;padding:6px 2px;border-bottom:1px solid #ffffff12;text-align:left}
+  .board-list li .n{color:#8f8471;text-align:right}
+  .board-list li .a{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .board-list li .s{font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:800;font-size:16px;color:#efe4d2}
+  .board-list li.me{color:#f2c46e}
+  .board-list li.me .s{color:#f2c46e}
+  .board-list .empty{display:block;border:0;text-align:center;color:#8f8471;line-height:1.6}
+  .board-me{margin-top:12px;font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#c9a25c;min-height:14px}
 </style>
 </head>
 <body class="salon-pota" data-game="pota">
@@ -315,81 +351,106 @@
   <canvas id="c"></canvas>
 
   <div id="console">
-    <button class="tool" id="t-burn"><span class="forge-symbol" aria-hidden="true">♨</span><span class="tname">ATEŞLE</span><span class="cost">30</span></button>
-    <button class="tool" id="t-ham"><span class="forge-symbol" aria-hidden="true">✦</span><span class="tname">ÇEKİÇLE</span><span class="cost">50</span></button>
-    <button class="tool" id="t-melt" title="75 ısı: rastgele seçilen bir metal türünün eşlerini birleştirir"><span class="forge-symbol" aria-hidden="true">◇</span><span class="tname">ERGİT</span><span class="cost">75</span></button>
+    <button class="tool" id="t-burn"><span class="forge-symbol" aria-hidden="true">♨</span><span class="tname" data-en="BURN">ATEŞLE</span><span class="cost">30</span></button>
+    <button class="tool" id="t-ham"><span class="forge-symbol" aria-hidden="true">✦</span><span class="tname" data-en="HAMMER">ÇEKİÇLE</span><span class="cost">50</span></button>
+    <button class="tool" id="t-melt" title="75 ısı: rastgele seçilen bir metal türünün eşlerini birleştirir" data-en-title="75 heat: merges the pairs of one random metal type"><span class="forge-symbol" aria-hidden="true">◇</span><span class="tname" data-en="SMELT">ERGİT</span><span class="cost">75</span></button>
   </div>
 
   <div id="corner">
-    <button class="icon on" id="i-snd" aria-label="Ses">♪</button>
-    <button class="icon" id="i-pause" aria-label="Duraklat">❚❚</button>
+    <button class="icon on" id="i-snd" aria-label="Ses" data-en-aria="Sound">♪</button>
+    <button class="icon" id="i-pause" aria-label="Duraklat" data-en-aria="Pause">❚❚</button>
     <button class="icon" id="i-dbg" aria-label="Hata ayikla">◎</button>
   </div>
 
   <div id="toast"></div>
 
   <div class="sheet show" id="start">
-    <div class="eyebrow">Döküm Ocağı</div>
+    <button class="lang" id="lang" type="button" aria-label="Türkçe / English">EN</button>
+    <div class="eyebrow" data-en="The Foundry">Döküm Ocağı</div>
     <div class="title">POTA</div>
     <div class="rule"></div>
-    <div class="sub">Aynı metalleri birleştir<br>Potayı taşırma<br>Isıyı harca</div>
+    <div class="sub" data-en="Merge matching metals<br>Don’t overflow the crucible<br>Spend the heat">Aynı metalleri birleştir<br>Potayı taşırma<br>Isıyı harca</div>
     <div class="sub" id="star-intro" hidden></div>
+    <div class="modes" id="modes" role="group" aria-label="Oyun türü" data-en-aria="Game mode">
+      <button class="mode on" type="button" data-mode="free" data-en="Free play">Serbest</button>
+      <button class="mode" type="button" data-mode="gunluk" data-en="Daily cast">Günün dökümü</button>
+    </div>
     <div class="seedline" id="seedline"></div>
-    <button class="btn" id="begin">Ocağı Yak</button>
+    <button class="btn" id="begin" data-en="Light the furnace">Ocağı Yak</button>
+    <button class="textbtn" id="s-board" type="button" hidden data-en="Today’s ranking ›">Bugünün sıralaması ›</button>
     <div class="ver">YÜKLENİYOR…</div>
   </div>
 
   <div class="sheet door" id="paused">
-    <div class="eyebrow">Ocak beklemede</div>
-    <div class="title pause-title">Durakladı</div>
-    <div class="sub">Hazır olduğunda devam et.</div>
-    <button class="btn" id="resume">Devam</button>
-    <button class="btn ghost" id="p-guide">Oynanış</button>
-    <button class="btn ghost" id="p-restart">Yeniden Başlat</button>
+    <div class="eyebrow" data-en="Furnace on hold">Ocak beklemede</div>
+    <div class="title pause-title" data-en="Paused">Durakladı</div>
+    <div class="sub" data-en="Carry on when you’re ready.">Hazır olduğunda devam et.</div>
+    <button class="btn" id="resume" data-en="Resume">Devam</button>
+    <button class="btn ghost" id="p-guide" data-en="How to play">Oynanış</button>
+    <button class="btn ghost" id="p-restart" data-en="Restart">Yeniden Başlat</button>
     <div class="sub" id="p-confirm" style="display:none;margin-top:14px">
-      İlerleme silinecek — emin misin?<br><br>
-      <button class="btn ghost" id="p-yes">Evet, yeniden başlat</button>
+      <span data-en="Progress will be lost. Are you sure?">İlerleme silinecek — emin misin?</span><br><br>
+      <button class="btn ghost" id="p-yes" data-en="Yes, restart">Evet, yeniden başlat</button>
     </div>
   </div>
 
   <div class="sheet door elcard" id="elcard" role="dialog" aria-modal="true" aria-labelledby="elcard-title">
     <div class="eyebrow" id="elcard-era"></div>
-    <div class="elcard-title" id="elcard-title">ELEMENTLER</div>
+    <div class="elcard-title" id="elcard-title" data-en="ELEMENTS">ELEMENTLER</div>
     <div class="elcard-body" id="elcard-body"></div>
     <div class="btnrow">
-      <button class="btn" id="elcard-go">Devam</button>
-      <button class="btn ghost" id="elcard-all">Tüm kurallar</button>
+      <button class="btn" id="elcard-go" data-en="Continue">Devam</button>
+      <button class="btn ghost" id="elcard-all" data-en="All rules">Tüm kurallar</button>
     </div>
   </div>
 
   <div class="sheet intro" id="guide" role="dialog" aria-modal="true" aria-labelledby="guide-title">
     <div class="intro-body">
-      <div class="eyebrow">Ocak rehberi</div>
-      <div class="title intro-title" id="guide-title">OYNANIŞ</div>
-      <p class="intro-lead">Kurallar oynadıkça burada birikir: yeni bir şeyle karşılaşınca ya da yeni bir çağa ulaşınca eklenir. Oyun sırasında soldaki element merdivenine dokunursan bulunduğun çağın kısa element kartı açılır.</p>
+      <div class="eyebrow" data-en="Furnace guide">Ocak rehberi</div>
+      <div class="title intro-title" id="guide-title" data-en="HOW TO PLAY">OYNANIŞ</div>
+      <p class="intro-lead" data-en="Rules collect here as you play: each one is added when you first meet it or reach a new age. During a game, tap the element ladder on the left for a short card about your current age.">Kurallar oynadıkça burada birikir: yeni bir şeyle karşılaşınca ya da yeni bir çağa ulaşınca eklenir. Oyun sırasında soldaki element merdivenine dokunursan bulunduğun çağın kısa element kartı açılır.</p>
       <div id="guide-eras"></div>
-      <button class="btn" id="guide-back">Geri</button>
+      <button class="btn" id="guide-back" data-en="Back">Geri</button>
     </div>
   </div>
 
   <div class="sheet door" id="over">
-    <div class="eyebrow">Pota taştı · külçe döküldü</div>
-    <canvas id="ingot" role="img" aria-label="Potadaki metallerden dökülen külçe, skor damgalı"></canvas>
+    <div class="eyebrow" data-en="Crucible overflowed · ingot cast">Pota taştı · külçe döküldü</div>
+    <canvas id="ingot" role="img" aria-label="Potadaki metallerden dökülen külçe, skor damgalı" data-en-aria="Ingot cast from the metals in the crucible, stamped with the score"></canvas>
     <div class="final sr" id="final">0</div>
     <div class="sub" id="bestline">En iyi 0</div>
     <div class="stats" id="stats"></div>
-    <div class="btnrow">
-      <button class="btn" id="again">Yeniden Dök</button>
-      <button class="btn ghost" id="share">Paylaş</button>
+    <div class="daily" id="daily" hidden>
+      <div class="daily-rank" id="daily-rank" aria-live="polite"></div>
+      <form class="name-form" id="name-form" hidden>
+        <input id="name-in" maxlength="16" autocomplete="nickname" enterkeyhint="done" spellcheck="false">
+        <button class="btn ghost" type="submit" data-en="Save">Kaydet</button>
+      </form>
+      <button class="textbtn" id="o-board" type="button" data-en="Today’s ranking ›">Bugünün sıralaması ›</button>
     </div>
+    <div class="btnrow">
+      <button class="btn" id="again" data-en="Cast again">Yeniden Dök</button>
+      <button class="btn ghost" id="share" data-en="Share">Paylaş</button>
+    </div>
+  </div>
+
+  <div class="sheet door" id="board" role="dialog" aria-modal="true" aria-labelledby="board-title">
+    <div class="eyebrow" id="board-day"></div>
+    <div class="title pause-title" id="board-title" data-en="Daily cast">Günün Dökümü</div>
+    <div class="board-note" data-en="Same seed for everyone · resets at 03:00 Türkiye (00:00 UTC)">Herkese aynı tohum · her gün 03:00'te yenilenir</div>
+    <ol class="board-list" id="board-list"></ol>
+    <div class="board-me" id="board-me"></div>
+    <button class="btn" id="board-back" data-en="Back">Geri</button>
   </div>
 </div>
 
-<script src="vendor/matter.min.js?v=1.3.3"></script>
-<script src="boot.js?v=1.3.3"></script>
-<script src="gok.js?v=1.3.3"></script>
-<script src="buzul.js?v=1.3.3"></script>
-<script src="game.js?theme=salon-1&amp;v=1.3.3"></script>
+<script src="vendor/matter.min.js?v=1.4.0"></script>
+<script src="boot.js?v=1.4.0"></script>
+<script src="dil.js?v=1.4.0"></script>
+<script src="tablo.js?v=1.4.0"></script>
+<script src="gok.js?v=1.4.0"></script>
+<script src="buzul.js?v=1.4.0"></script>
+<script src="game.js?theme=salon-1&amp;v=1.4.0"></script>
 <script src="../../hub-bridge.js?v=menu7"></script>
 </body>
 </html>
