@@ -45,10 +45,24 @@ const wake=b=>{if(b.isSleeping)Sleeping.set(b,false);};
 const wakeAll=()=>{for(const b of Composite.allBodies(engine.world))if(!b.isStatic)wake(b);};
 
 /* ══════════ AYARLAR ══════════ */
+/* ZOR DÖKÜM DENEYİ (?deney=zor, 1.3.0). Yalnızca adresle açılır; normal oyun
+   aynen kalır. Yasin ilk çağı Suika'dan kolay buldu. Bot ölçümü: normal
+   Döküm'de araçsız bot bile 5 dakikada ölmüyor (daralma 7200'de durur,
+   pota geniş, zincir ×3). Buradaki ayarlar yalnızca Döküm'de geçerli;
+   Buzul ve Gök normal kurallarla oynanır. Rekor ayrı tutulur (best_zor). */
+const ZOR=new URLSearchParams(location.search).get('deney')==='zor';
+const ZOR_AYAR={
+  daralAdim:1500,daralMax:118,      // daralma 1500 puanda bir, 8 kez (normal: 1800, 4 kez)
+  kizgin:78,zincirAdim:.25,carpanMax:2,  // kızgınlık 1,3 sn, çarpan en fazla ×2
+  isi:.5,                           // birleşme ısısı yarıya iner, Ergit yok
+  curufIlk:10,curufAra:8,           // cüruf daha erken ve sık
+  sekme:.14,surtunme:.008,          // metaller seker ve yuvarlanır
+  cesitOne:1                        // büyük metaller bir kademe erken düşmeye başlar
+};
 const W=400,H=712,TOP=138,LINE_Y0=182,FLOOR_Y=612,WALL_T=40;
 /* Taşma çizgisi Gök Çağı'nda aşağı iner (gök basıncı), bu yüzden değişken. */
 let LINE_Y=LINE_Y0;
-const BASE_INSET=46,MAX_INSET=82,NARROW_STEP=1800,NARROW_AMT=9;
+const BASE_INSET=46,MAX_INSET=ZOR?ZOR_AYAR.daralMax:82,NORMAL_MAX_INSET=82,NARROW_STEP=ZOR?ZOR_AYAR.daralAdim:1800,NARROW_AMT=9;
 const DROP_CD=850,OVER_GRACE=1800;
 /* KIZGIN METAL ZİNCİRİ (1.2.0)
    Eskiden zincir, iki birleşme arası 2,6 sn'den kısaysa sürüyordu. Döküm
@@ -58,6 +72,9 @@ const DROP_CD=850,OVER_GRACE=1800;
    kızgın metal yeniden birleşirse sürer: kademeli birleşme ya da kızgın
    metalin üstüne eşini bırakmak. Soğuk birleşme zinciri 1'e indirir.      */
 const HOT_STEPS=156,CHAIN_STEP=.5;
+/* Zor Döküm'de kızgınlık süresi ve zincir adımı (Buzul ve Gök'te normal). */
+const zorD=()=>ZOR&&!buzulOn&&!starEvolved();
+const hotSteps=()=>zorD()?ZOR_AYAR.kizgin:HOT_STEPS;
 /* ERİMİŞ HAVUZ (1.2.0): ısı 100'deyken taşan kısım potanın dibinde havuz
    olur (1.2.1'den beri gerçek sıvı: stepLava). Isı harcanınca havuz çekilir. Isı artık
    boşa dolup beklemez; harcamamak da bir bedel. Ergit açılana kadar yok. */
@@ -65,7 +82,7 @@ const POOL_MAX=96,POOL_PER_HEAT=.34,POOL_DRAIN=.05,POOL_SPEND=.7;
 /* GÖK BASINCI (1.2.0): Gök Çağı'nda taşma çizgisi yavaşça aşağı iner.
    Tenit ve üstü gök metalleri onu geri iter, Meteor Kalbi sıfırlar. */
 const SKY_RATE=1/48,SKY_MAX=150,SKY_PUSH=8;
-const SLAG_FIRST=14,SLAG_EVERY=11,SLAG_WARN=900,SLAG_R=19;
+const SLAG_FIRST=14,SLAG_EVERY=11,slagFirst=()=>ZOR?ZOR_AYAR.curufIlk:SLAG_FIRST,slagEvery=()=>ZOR?ZOR_AYAR.curufAra:SLAG_EVERY,SLAG_WARN=900,SLAG_R=19;
 const SLAG_LIFE=20000,SLAG_MERGE_DMG=.34,SLAG_MERGE_RANGE=145;
 
 const TIERS=[
@@ -787,7 +804,7 @@ function pickDrop(rng,history,highest){
     }
     return base;
   }
-  const weights=DROP_WEIGHTS[unlockedDropMax(highest)];
+  const weights=DROP_WEIGHTS[Math.min(DROP_WEIGHTS.length-1,unlockedDropMax(highest)+(ZOR?ZOR_AYAR.cesitOne:0))];
   const blocked=history[0]===history[1]?history[1]:-1;
   let total=0;
   for(let t=0;t<weights.length;t++)if(t!==blocked)total+=weights[t];
@@ -819,8 +836,8 @@ function orb(x,y,tier){
   // Bodies.circle kenar sayısını yarıçapla sınırlar; küçük metaller
   // belirgin çokgen yüzlerine oturabilir. Sabit 64 kenar bu eşiği küçültür.
   const b=Bodies.polygon(x,y,ORB_SIDES,t.r,{
-    restitution:.025,
-    friction:.04,
+    restitution:zorD()?ZOR_AYAR.sekme:.025,
+    friction:zorD()?ZOR_AYAR.surtunme:.04,
     frictionStatic:0,
     frictionAir:.007,
     density:.001*(starEvolved()?(TIER_W[tier]??1):1),
@@ -1023,8 +1040,8 @@ function flush(){
     const hotChain=o=>o.plugin.hotUntil>physStep?(o.plugin.chain||1):0;
     const chainIn=Math.max(hotChain(a),hotChain(b));
     combo=chainIn?chainIn+1:1;
-    nb.plugin.hotUntil=physStep+HOT_STEPS;nb.plugin.chain=combo;
-    chainUntil=physStep+HOT_STEPS;maxCombo=Math.max(maxCombo,combo);merges++;
+    nb.plugin.hotUntil=physStep+hotSteps();nb.plugin.chain=combo;
+    chainUntil=physStep+hotSteps();maxCombo=Math.max(maxCombo,combo);merges++;
     const m=mult();
     const chainK=(buzulOn&&(a.plugin.thaw>physStep||b.plugin.thaw>physStep))?2:1;
     const gain=chainK*Math.round(out===GOKTASI?30:conv?(out-GOK0+1)*15:isGok(out)?(out-GOK0+1)*20*m:out*10*m);
@@ -1033,7 +1050,7 @@ function flush(){
     if(score>best){best=score;saveBest(best);}
     /* Eskiden 4+kademe*1.5 idi: geç oyunda üç birleştirme Ergit'e yetiyor,
        yetenekler ilerledikçe UCUZLUYORDU. Eğim düşürüldü.                   */
-    const hg=3.5+tier*.65;
+    const hg=(3.5+tier*.65)*(zorD()?ZOR_AYAR.isi:1);
     if(heat+hg>100&&poolActive()){
       const before=pool;pool=Math.min(POOL_MAX,pool+(heat+hg-100)*POOL_PER_HEAT);
       if(before<1&&pool>=1)tip('lava','Isı taştı, dipte lav birikiyor. Hafif metaller lavda yüzer. Isıyı harca, lav çekilsin.');
@@ -1089,8 +1106,8 @@ function flush(){
     if(!starEvolved()&&!buzulOn)targetInset=Math.max(targetInset,Math.min(MAX_INSET,BASE_INSET+lv*NARROW_AMT));
   }
 }
-const mult=()=>physStep>chainUntil?1:Math.min(3,1+(combo-1)*CHAIN_STEP);
-const poolActive=()=>toolUnlocked('melt');
+const mult=()=>physStep>chainUntil?1:zorD()?Math.min(ZOR_AYAR.carpanMax,1+(combo-1)*ZOR_AYAR.zincirAdim):Math.min(3,1+(combo-1)*CHAIN_STEP);
+const poolActive=()=>starEvolved()||buzulOn||Store.get('unlock_melt')==='1';   // Zor Döküm'de Ergit kapalı ama havuz var
 
 /* ══════════ OYNANIŞ REHBERİ ══════════
    Duraklatma menüsündeki "Oynanış". Döküm her zaman görünür; Buzul ve Gök
@@ -1250,7 +1267,7 @@ function drop(){
     // Ocakta cüruf ve kendiliğinden göktaşı yok; göktaşını ocak ısısı getirir.
   }else if(buzulOn&&buzStage>=1&&buzStage<3&&dropCount>=SLAG_FIRST&&(dropCount-SLAG_FIRST)%SLAG_EVERY===0){
     slagWarn=performance.now();slagX=pickSlagX();toast('SARKIT GELİYOR');
-  }else if(!buzulOn&&dropCount>=SLAG_FIRST&&(dropCount-SLAG_FIRST)%SLAG_EVERY===0){
+  }else if(!buzulOn&&dropCount>=slagFirst()&&(dropCount-slagFirst())%slagEvery()===0){
     slagWarn=performance.now();slagX=pickSlagX();toast('CÜRUF GELİYOR');
     tip('slag','Cüruf birleşmez. Yakınındaki metalleri birleştirerek daha hızlı erit.');
   }
@@ -1357,16 +1374,16 @@ function burnAt(p){
 /* ══════════ HUD (HTML kısmı) ══════════ */
 const over=document.getElementById('over'),pausedEl=document.getElementById('paused'),
       startEl=document.getElementById('start');
-function toolUnlocked(key){return starEvolved()||buzulOn||Store.get('unlock_'+key)==='1';}
+function toolUnlocked(key){if(key==='melt'&&zorD())return false;return starEvolved()||buzulOn||Store.get('unlock_'+key)==='1';}
 function syncTools(){
   const set=(el,key,c,requirement)=>{
     const unlocked=toolUnlocked(key),ready=unlocked&&heat>=c;
     el.disabled=!ready;el.classList.toggle('ready',ready);
-    el.querySelector('.cost').textContent=unlocked?c+' ISI':'AÇ: '+requirement;
-    el.title=unlocked?'Isı maliyeti: '+c:'İlk oyun: '+requirement;
+    el.querySelector('.cost').textContent=unlocked?c+' ISI':requirement==='DENEYDE YOK'?requirement:'AÇ: '+requirement;
+    el.title=unlocked?'Isı maliyeti: '+c:(requirement==='DENEYDE YOK'?requirement:'İlk oyun: '+requirement);
   };
   const bz=buzulOn;
-  set(bBurn,'burn',COST.burn,'10 DÖKÜM');set(bHam,'ham',bz?BUZ_COST.kir:COST.ham,'600 PUAN');set(bMelt,'melt',bz?BUZ_COST.kor:COST.melt,'1200 PUAN');
+  set(bBurn,'burn',COST.burn,'10 DÖKÜM');set(bHam,'ham',bz?BUZ_COST.kir:COST.ham,'600 PUAN');set(bMelt,'melt',bz?BUZ_COST.kor:COST.melt,zorD()?'DENEYDE YOK':'1200 PUAN');
   if(toolUnlocked('burn'))bBurn.title='30 ısı · Metal cezası + skorun %3’ü · ×'+burnPenaltyMult().toLocaleString('tr-TR')+' · Süreli cüruf';
   const ev=evolvedShown();
   const names=bz?['ERİT','KIR','KOR']:ev?['ATEŞLE','ÇEKİÇLE','GÖKTAŞI']:['ATEŞLE','ÇEKİÇLE','ERGİT'],syms=bz?['❄','✕','●']:['♨','✦','☄'];
@@ -1399,7 +1416,7 @@ function tutorialTick(now){
       unlock('burn','Ateşle açıldı: Metal cezasına skorun %3’ü eklenir. Kullanım çarpanı toplam kesintiyi en fazla ikiye katlar.');
     else if(!toolUnlocked('ham')&&toolUnlocked('burn')&&(Store.get('tip_tool_burn')||Store.get('tip_burn_residue')||Store.get('tip_burn_residue_timed')||Store.get('tip_burn_score_cost')||Store.get('tip_burn_penalty_mult')||Store.get('tip_burn_score_share'))&&score>=600)
       unlock('ham','Çekiçle açıldı: 50 ısı harca, sıkışan potayı sars.');
-    else if(!toolUnlocked('melt')&&toolUnlocked('ham')&&Store.get('tip_tool_ham')&&score>=1200)
+    else if(!ZOR&&!toolUnlocked('melt')&&toolUnlocked('ham')&&Store.get('tip_tool_ham')&&score>=1200)
       unlock('melt','Ergit açıldı: 75 ısı harca, rastgele seçilen bir metal türünün eşlerini birleştir.');
   }
   // Açılmış ama gösterilmeden kapanmış öğretici yeniden sıraya alınır.
@@ -1464,7 +1481,7 @@ function setMode(m){
   // gelirse enjeksiyon kapısı açılmasın diye şimdiden kapatıldı.
   seedLine.textContent=bv?'Rekorun '+bv:'';
 }
-setMode(STAR_LAB||BUZ_LAB?'star-lab':'free');
+setMode(STAR_LAB||BUZ_LAB?'star-lab':ZOR?'zor':'free');
 if(STAR_LAB){
   document.getElementById('star-intro').hidden=false;
   document.getElementById('star-intro').textContent='Deneme kısayolu: ilk iki parça Platin. Birleştir: Yıldız Çeliği Buzul Çağı\'nı açar, buzulu kırınca Gök Çağı gelir.';
@@ -1475,6 +1492,10 @@ if(STAR_LAB){
   el.textContent='Deneme kısayolu: Buzul Çağı 2/3’ten başlar. Sıradaki iki Platin’i birleştir, Yıldız Çeliği buzulu kırar ve Gök Çağı açılır.';
   el.previousElementSibling.hidden=true;
   document.querySelector('#start .eyebrow').textContent='Buzul → Gök Denemesi';
+}else if(ZOR){
+  const el=document.getElementById('star-intro');el.hidden=false;
+  el.textContent='Deney: Zor Döküm. Pota oyun boyunca daralır, metaller seker, zincir ×2’de durur, ısı yavaş dolar, Ergit yok. Rekor ayrı tutulur.';
+  document.querySelector('#start .eyebrow').textContent='Zor Döküm Deneyi';
 }
 document.getElementById('begin').onclick=()=>{ac();startEl.classList.remove('show');reset();};
 
@@ -1832,7 +1853,7 @@ function drawHeader(now){
 
   // pirinç basınç saati: ibre çarpanı gösterir, iç yay zincir süresini
   const m=mult(),cx=228,cy=60,R=27;
-  const left=Math.max(0,(chainUntil-physStep)/HOT_STEPS);
+  const left=Math.max(0,(chainUntil-physStep)/hotSteps());
   const A0=Math.PI*.75,SW=Math.PI*1.5,ang=v=>A0+SW*Math.max(0,Math.min(1,(v-1)/2));
   ctx.fillStyle='rgba(0,0,0,.6)';ctx.beginPath();ctx.arc(cx+1.5,cy+3,R+1,0,7);ctx.fill();
   const bz=ctx.createLinearGradient(cx-R,cy-R,cx+R,cy+R);
@@ -1943,7 +1964,7 @@ function drawOrb(b,now){
     ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(tx,ty);ctx.stroke();ctx.lineCap='butt';
   }
   const fus=b.plugin.fusing||0;
-  const hot=b.plugin.hotUntil>physStep?(b.plugin.hotUntil-physStep)/HOT_STEPS:0;
+  const hot=b.plugin.hotUntil>physStep?(b.plugin.hotUntil-physStep)/hotSteps():0;
   if(fus){ctx.shadowColor='#FFB868';ctx.shadowBlur=8+fus*22;}
   else if(hot>0){ctx.shadowColor=`rgba(255,${70+hot*80|0},20,${.35+hot*.4})`;ctx.shadowBlur=4+hot*12;}
   else if(tier>=9||isGok(tier))drawHalo(t.c,x,y,r);
@@ -2381,6 +2402,7 @@ function loop(now){
       b.plugin.life-=dt*(b.plugin.burnResidue?1:1+heat/70);
       if(b.plugin.life<=0)burnOff(b);
     }
+    if(ZOR&&!zorD()&&targetInset>NORMAL_MAX_INSET)targetInset=NORMAL_MAX_INSET;   // Buzul/Gök normal genişlikte
     if(Math.abs(inset-targetInset)>.3){inset+=(targetInset-inset)*.13;moveWalls();}
     let spill=false;
     for(const b of Composite.allBodies(engine.world)){
