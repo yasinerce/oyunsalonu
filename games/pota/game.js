@@ -54,7 +54,7 @@ const ZOR=new URLSearchParams(location.search).get('deney')==='zor';
 const ZOR_AYAR={
   daralAdim:1500,daralMax:118,      // daralma 1500 puanda bir, 8 kez (normal: 1800, 4 kez)
   kizgin:78,zincirAdim:.25,carpanMax:2,  // kızgınlık 1,3 sn, çarpan en fazla ×2
-  isi:.5,                           // birleşme ısısı yarıya iner, Ergit yok
+  isi:.3,havuz:.5,                  // birleşme ısısı %30 hızda dolar, taşan lav yarı hızda birikir (1.3.1)
   curufIlk:10,curufAra:8,           // cüruf daha erken ve sık
   sekme:.14,surtunme:.008,          // metaller seker ve yuvarlanır
   cesitOne:1                        // büyük metaller bir kademe erken düşmeye başlar
@@ -1052,7 +1052,7 @@ function flush(){
        yetenekler ilerledikçe UCUZLUYORDU. Eğim düşürüldü.                   */
     const hg=(3.5+tier*.65)*(zorD()?ZOR_AYAR.isi:1);
     if(heat+hg>100&&poolActive()){
-      const before=pool;pool=Math.min(POOL_MAX,pool+(heat+hg-100)*POOL_PER_HEAT);
+      const before=pool;pool=Math.min(POOL_MAX,pool+(heat+hg-100)*POOL_PER_HEAT*(zorD()?ZOR_AYAR.havuz:1));
       if(before<1&&pool>=1)tip('lava','Isı taştı, dipte lav birikiyor. Hafif metaller lavda yüzer. Isıyı harca, lav çekilsin.');
     }
     heat=Math.min(100,heat+hg);lastHeat=heat;
@@ -1107,7 +1107,7 @@ function flush(){
   }
 }
 const mult=()=>physStep>chainUntil?1:zorD()?Math.min(ZOR_AYAR.carpanMax,1+(combo-1)*ZOR_AYAR.zincirAdim):Math.min(3,1+(combo-1)*CHAIN_STEP);
-const poolActive=()=>starEvolved()||buzulOn||Store.get('unlock_melt')==='1';   // Zor Döküm'de Ergit kapalı ama havuz var
+const poolActive=()=>toolUnlocked('melt');
 
 /* ══════════ OYNANIŞ REHBERİ ══════════
    Duraklatma menüsündeki "Oynanış". Döküm her zaman görünür; Buzul ve Gök
@@ -1374,16 +1374,16 @@ function burnAt(p){
 /* ══════════ HUD (HTML kısmı) ══════════ */
 const over=document.getElementById('over'),pausedEl=document.getElementById('paused'),
       startEl=document.getElementById('start');
-function toolUnlocked(key){if(key==='melt'&&zorD())return false;return starEvolved()||buzulOn||Store.get('unlock_'+key)==='1';}
+function toolUnlocked(key){return starEvolved()||buzulOn||Store.get('unlock_'+key)==='1';}
 function syncTools(){
   const set=(el,key,c,requirement)=>{
     const unlocked=toolUnlocked(key),ready=unlocked&&heat>=c;
     el.disabled=!ready;el.classList.toggle('ready',ready);
-    el.querySelector('.cost').textContent=unlocked?c+' ISI':requirement==='DENEYDE YOK'?requirement:'AÇ: '+requirement;
-    el.title=unlocked?'Isı maliyeti: '+c:(requirement==='DENEYDE YOK'?requirement:'İlk oyun: '+requirement);
+    el.querySelector('.cost').textContent=unlocked?c+' ISI':'AÇ: '+requirement;
+    el.title=unlocked?'Isı maliyeti: '+c:'İlk oyun: '+requirement;
   };
   const bz=buzulOn;
-  set(bBurn,'burn',COST.burn,'10 DÖKÜM');set(bHam,'ham',bz?BUZ_COST.kir:COST.ham,'600 PUAN');set(bMelt,'melt',bz?BUZ_COST.kor:COST.melt,zorD()?'DENEYDE YOK':'1200 PUAN');
+  set(bBurn,'burn',COST.burn,'10 DÖKÜM');set(bHam,'ham',bz?BUZ_COST.kir:COST.ham,'600 PUAN');set(bMelt,'melt',bz?BUZ_COST.kor:COST.melt,'1200 PUAN');
   if(toolUnlocked('burn'))bBurn.title='30 ısı · Metal cezası + skorun %3’ü · ×'+burnPenaltyMult().toLocaleString('tr-TR')+' · Süreli cüruf';
   const ev=evolvedShown();
   const names=bz?['ERİT','KIR','KOR']:ev?['ATEŞLE','ÇEKİÇLE','GÖKTAŞI']:['ATEŞLE','ÇEKİÇLE','ERGİT'],syms=bz?['❄','✕','●']:['♨','✦','☄'];
@@ -1416,7 +1416,7 @@ function tutorialTick(now){
       unlock('burn','Ateşle açıldı: Metal cezasına skorun %3’ü eklenir. Kullanım çarpanı toplam kesintiyi en fazla ikiye katlar.');
     else if(!toolUnlocked('ham')&&toolUnlocked('burn')&&(Store.get('tip_tool_burn')||Store.get('tip_burn_residue')||Store.get('tip_burn_residue_timed')||Store.get('tip_burn_score_cost')||Store.get('tip_burn_penalty_mult')||Store.get('tip_burn_score_share'))&&score>=600)
       unlock('ham','Çekiçle açıldı: 50 ısı harca, sıkışan potayı sars.');
-    else if(!ZOR&&!toolUnlocked('melt')&&toolUnlocked('ham')&&Store.get('tip_tool_ham')&&score>=1200)
+    else if(!toolUnlocked('melt')&&toolUnlocked('ham')&&Store.get('tip_tool_ham')&&score>=1200)
       unlock('melt','Ergit açıldı: 75 ısı harca, rastgele seçilen bir metal türünün eşlerini birleştir.');
   }
   // Açılmış ama gösterilmeden kapanmış öğretici yeniden sıraya alınır.
@@ -1494,7 +1494,7 @@ if(STAR_LAB){
   document.querySelector('#start .eyebrow').textContent='Buzul → Gök Denemesi';
 }else if(ZOR){
   const el=document.getElementById('star-intro');el.hidden=false;
-  el.textContent='Deney: Zor Döküm. Pota oyun boyunca daralır, metaller seker, zincir ×2’de durur, ısı yavaş dolar, Ergit yok. Rekor ayrı tutulur.';
+  el.textContent='Deney: Zor Döküm. Pota oyun boyunca daralır, metaller seker, zincir ×2’de durur, ısı ve lav çok yavaş dolar. Rekor ayrı tutulur.';
   document.querySelector('#start .eyebrow').textContent='Zor Döküm Deneyi';
 }
 document.getElementById('begin').onclick=()=>{ac();startEl.classList.remove('show');reset();};
