@@ -34,7 +34,7 @@ const GOK_GUIDE={
     <div class="el-pairs">${[...Array(MAXT+1).keys()].map(t=>`<span>${elChip(t)}<b aria-label="${L('göktaşıyla','with a meteorite')}">→</b>${elChip(GOK0+t)}<em>${TIERS[GOK0+t].n}</em></span>`).join('')}</div>`,
     rules:[L('Gök metali + kendi klasik eşi = bir üst gök metali.','Sky metal + its classic twin = the next sky metal.'),L('Aynı iki gök metali = bir üst gök metali.','Two identical sky metals = the next sky metal.'),L('Gök metali başka klasik metalle birleşmez. İki Meteor Kalbi patlar.','A sky metal won’t merge with other classic metals. Two Meteor Hearts explode.')]}),
   lead:L('Buzul çöktü ve gök yarıldı. Artık tepeden göktaşları düşüyor; değdikleri metalleri camdan gök metallerine çeviriyorlar. Yerçekimi azaldı, metaller daha yavaş düşüyor.','The glacier collapsed and the sky split open. Meteorites now fall from above, turning the metals they touch into glassy sky metals. Gravity is weaker, so metals fall slower.'),
-  goal:L('Hedef: gök metallerini büyüt ve zirveye, <b>METEOR KALBİ</b>\'ne ulaş. Soldaki merdiven artık gök metallerini gösteriyor.','Goal: grow sky metals to the summit, the <b>METEOR HEART</b>. The ladder on the left now shows sky metals.'),
+  goal:L('Hedef: gök metallerini büyüt ve zirveye, <b>METEOR KALBİ</b>\'ne ulaş. İlk Meteor Kalbi potayı eritir: her şey dipte bir külçe katmanı olur ve Döküm Çağı\'ndan yeni tur başlar (puanlar tur sayısıyla çarpılır).','Goal: grow sky metals to the summit, the <b>METEOR HEART</b>. The first Meteor Heart melts the crucible: everything becomes an ingot layer at the bottom and a new round starts from the Foundry Age (points are multiplied by the round number).'),
   rules:[
     ['☄',L('Göktaşı oluğu','Meteor gauge'),L('Skorun altındaki oluk birleşmelerle ve kendiliğinden dolar (yaklaşık 75 sn). Dolunca bir göktaşı düşer. Pota dolmaya yaklaştıkça oluk 6 kata kadar hızlanır ve göktaşı en yüksek yığına iner.','The gauge under the score fills with merges and on its own (about 75 s). When full, a meteorite falls. As the crucible fills up, the gauge speeds up to 6× and the meteorite lands on the tallest pile.')],
     ['◐',L('Dönüşüm','Conversion'),L('Göktaşı değdiği ilk klasik metali aynı kademedeki gök metaline çevirir: Kum → Tektit, Bakır → Şreibersit … Yıldız Çeliği → Meteor Kalbi. Hiçbir metale değmezse ufalanır.','A meteorite turns the first classic metal it touches into the sky metal of the same tier: Sand → Tektite, Copper → Schreibersite … Star Steel → Meteor Heart. If it hits nothing, it crumbles.')],
@@ -48,7 +48,7 @@ const GOK_GUIDE={
     [L('GÖKTAŞI','METEOR'),L('75 ısı','75 heat'),L('Dokunduğun sütuna hemen göktaşı düşürür.','Drops a meteorite on the column you tap right away.')],
   ],
   nextTitle:L('Zirve','Summit'),
-  next:[['★',L('Meteor Kalbi','Meteor Heart'),L('İki Meteor Kalbi birleşince patlar, potadaki bütün cürufu eritir ve 1.000 puan verir. İki Yıldız Çeliği birleşirse 500 puan ve anında göktaşı gelir.','Two Meteor Hearts explode on merging, melt all slag in the crucible and give 1,000 points. Two Star Steels merging give 500 points and an instant meteorite.')]],
+  next:[['★',L('Meteor Kalbi','Meteor Heart'),L('İlk Meteor Kalbi potayı eritir. Potadaki her şey dibe çöküp tur numarasıyla damgalı bir külçe katmanı olur, taban yükselir ve Döküm Çağı\'ndan yeni tur başlar. Skor sıfırlanmaz; 2. turda bütün puanlar ×2, 3. turda ×3 sayılır. İki Yıldız Çeliği birleşirse 500 puan ve anında göktaşı gelir.','The first Meteor Heart melts the crucible. Everything sinks into an ingot layer stamped with the round number, the floor rises and a new round starts from the Foundry Age. Your score carries over; in round 2 all points count ×2, in round 3 ×3. Two Star Steels merging give 500 points and an instant meteorite.')]],
 };
 function coolStar(){starHeat=0;starTimer=0;}
 function pickColumns(n){
@@ -137,11 +137,11 @@ function stepForge(){
    fizik döner ve ilk göktaşı düşer. Geçiş boyunca fizik durur, kaybedilmez. */
 const CINE_RISE=320,CINE_HIT=1250,CINE_RESUME=3000,CINE_END=3500;
 let cine=null,rubble=[];
-const cineFrozen=()=>(cine&&performance.now()-cine.t0<CINE_RESUME)||buzCineFrozen();
+const cineFrozen=()=>(cine&&performance.now()-cine.t0<CINE_RESUME)||buzCineFrozen()||erimeFrozen();
 const easeIn=k=>k*k*k,easeOut=k=>1-(1-k)**3;
 function starFusion(x,y){
-  score+=500;scorePunch=1;
-  floats.push({x,y:y-30,txt:'+500',t:0,c:'#CFE4FF'});
+  score+=500*tur;scorePunch=1;
+  floats.push({x,y:y-30,txt:'+'+500*tur,t:0,c:'#CFE4FF'});
   if(evolved){                                     // ocak zaten açık: anında göktaşı
     starHeat=100;blooms.push({x,y,r:120,t:0});shakeMag=10;toast(L('YILDIZ ÇEKİRDEĞİ','STAR CORE'));
     beep(660,.6,'sine',.16);return;
@@ -349,8 +349,8 @@ function drawGokTut(now){
   drawTutPanel(title,body,`${st}/3`,false,LINE_Y+34);   // sabit yer: zıplayan panel göz yoruyordu
 }
 function meteorHeart(x,y){
-  score+=1000;scorePunch=1;
-  floats.push({x,y,txt:'+1000',t:0,c:'#CFE4FF'});
+  score+=1000*tur;scorePunch=1;
+  floats.push({x,y,txt:'+'+1000*tur,t:0,c:'#CFE4FF'});
   skyRelief(skyPress,x,y);                              // Meteor Kalbi gök basıncını sıfırlar
   for(const o of Composite.allBodies(engine.world))if(!o.isStatic&&o.plugin&&o.plugin.tier<0)burnOff(o);
   blooms.push({x,y,r:120,t:0});shakeMag=16;toast(L('METEOR KALBİ','METEOR HEART'));beep(660,.8,'sine',.2);
