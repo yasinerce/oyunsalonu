@@ -741,6 +741,7 @@ function reset(){
   tip('intro',L('Metali sürükle ve bırak. Aynı iki metal birleşerek büyür.','Drag and drop the metal. Two of the same merge and grow.'));
   shownScore=0;scorePunch=0;multPunch=0;flash=0;zoom=1;ending=0;lastCombo=0;
   newSeed();last2=[-1,-1];best=loadBest();
+  gunlukOyun=mode==='gunluk'?TABLO.baslat():null;   // sunucu oyunun başladığını kendi saatiyle bilsin
   queue=STAR_LAB?[MAXT-1,MAXT-1,0]:[rnd(),rnd(),rnd()];
 
   makeWalls();
@@ -792,6 +793,7 @@ function mulberry32(a){
   };
 }
 let mode=STAR_LAB?'star-lab':'free',seedCode='',rand=Math.random,dropRand=Math.random,oyunGunu='';
+let gunlukOyun=null;                  // günlük oyunun sunucu kaydı (TABLO.baslat sözü)
 /* Günün dökümü (1.4.0): tohum UTC tarihinden türer, herkes aynı düşme sırasını
    alır. Gün oyun başında sabitlenir; gece yarısını geçen oyun eski güne sayılır. */
 const gunlukKod=g=>(hashStr('POTA-GUN-'+g)%1679616).toString(36).toUpperCase().padStart(4,'0');
@@ -1599,33 +1601,50 @@ const tarihYaz=g=>{try{return new Date(g+'T00:00:00Z').toLocaleDateString(LOC,{d
 const dailyEl=document.getElementById('daily'),rankEl=document.getElementById('daily-rank'),
       nameForm=document.getElementById('name-form'),nameIn=document.getElementById('name-in'),
       oBoard=document.getElementById('o-board'),boardEl=document.getElementById('board');
-let gunlukJeton=0,tabloJeton=0;
+let gunlukJeton=0,tabloJeton=0,gunlukKayit=null;
 function rankYaz(r){
   rankEl.textContent='';
   const b=document.createElement('b'),n=r.toplam.toLocaleString(LOC);
   if(DIL==='en'){b.textContent='#'+r.sira.toLocaleString(LOC);rankEl.append('Today ',b,' of '+n+' players');}
   else{b.textContent=r.sira.toLocaleString(LOC)+'.';rankEl.append('Bugün ',b,' / '+n+' oyuncu');}
 }
+function adSor(not){
+  nameIn.placeholder=L('Adın','Your name');nameIn.value='';
+  rankEl.textContent=not||L('Sıralamaya girmek için bir ad yaz','Enter a name to join the ranking');
+  nameForm.hidden=false;
+}
+/* Skor değil, OYUN gönderilir: sunucunun açtığı oyun kaydı + skor + fizik adımı
+   + hamle kaydı. Yalnızca o günün rekorunu kıran oyun gönderilir. */
 function gunlukSonu(){
   const j=++gunlukJeton;
   dailyEl.hidden=mode!=='gunluk';
   if(mode!=='gunluk')return;
   nameForm.hidden=true;oBoard.hidden=!TABLO.acik;
   if(!TABLO.acik){rankEl.textContent=L('Günün rekorun ','Today’s best ')+best;return;}
-  if(!TABLO.ad()){
-    nameIn.placeholder=L('Adın','Your name');nameIn.value='';
-    rankEl.textContent=L('Sıralamaya girmek için bir ad yaz','Enter a name to join the ranking');
-    nameForm.hidden=false;return;
-  }
+  const oyunSoz=gunlukOyun,g=oyunGunu,s=score,adim=physStep,kayit=replayString();
+  gunlukKayit=null;
+  if(s>0&&s>=best&&oyunSoz)gunlukKayit=oyunSoz.then(o=>o&&{oyun:o.oyun,gun:o.gun,skor:s,adim,kayit});
+  if(!TABLO.ad()){adSor();return;}
   gunlukGonder(j);
 }
 async function gunlukGonder(j){
   const g=oyunGunu,s=best;
   rankEl.textContent=L('Sıralamaya gönderiliyor…','Sending to the ranking…');
-  const ok=await TABLO.gonder(g,s);
-  if(j!==gunlukJeton)return;
-  try{const r=await TABLO.sira(g,s);if(j!==gunlukJeton)return;rankYaz(r);
-    if(!ok)rankEl.append(L(' · skor sonra gönderilecek',' · score will be sent later'));}
+  let not='';
+  if(gunlukKayit){
+    const k=await gunlukKayit;
+    if(j!==gunlukJeton)return;
+    if(!k)not=L(' · bu oyun sunucuya kaydedilemedi',' · this game wasn’t registered with the server');
+    else try{await TABLO.gonder(k);gunlukKayit=null;}
+    catch(e){
+      if(j!==gunlukJeton)return;
+      if(e instanceof TABLO.Hata&&e.durum===422){adSor(L('Bu ad kullanılamıyor, başka bir ad yaz','That name can’t be used; try another'));return;}
+      not=e instanceof TABLO.Hata&&e.durum<500
+        ?L(' · skor sunucuda doğrulanamadı',' · the server couldn’t verify this score')
+        :L(' · skor sonra gönderilecek',' · score will be sent later');
+    }
+  }
+  try{const r=await TABLO.sira(g,s);if(j!==gunlukJeton)return;rankYaz(r);if(not)rankEl.append(not);}
   catch(e){if(j===gunlukJeton)rankEl.textContent=L('Sıralamaya ulaşılamadı, skor sonra gönderilecek','Couldn’t reach the ranking; your score will be sent later');}
 }
 nameForm.addEventListener('submit',e=>{
@@ -1641,12 +1660,12 @@ async function openBoard(){
   bos(L('Yükleniyor…','Loading…'));me.textContent='';
   boardEl.classList.add('show');document.getElementById('board-back').focus({preventScroll:true});
   try{
-    const rows=await TABLO.liste(g,20),id=TABLO.oyuncu();if(j!==tabloJeton)return;
+    const rows=await TABLO.liste(g,20);if(j!==tabloJeton)return;
     if(!rows.length){bos(L('Bugün henüz kimse dökmedi. İlk sen ol.','Nobody has cast today yet. Be the first.'));return;}
     list.textContent='';let bende=false;
     rows.forEach((r,i)=>{
-      const li=document.createElement('li');if(r.oyuncu===id){li.className='me';bende=true;}
-      const n=document.createElement('span');n.className='n';n.textContent=(i+1)+'.';
+      const li=document.createElement('li');if(r.ben){li.className='me';bende=true;}
+      const n=document.createElement('span');n.className='n';n.textContent=(+r.sira||i+1)+'.';
       const a=document.createElement('span');a.className='a';a.textContent=String(r.ad||'—');
       const sk=document.createElement('span');sk.className='s';sk.textContent=(+r.skor||0).toLocaleString(LOC);
       li.append(n,a,sk);list.append(li);
