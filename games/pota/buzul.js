@@ -23,32 +23,32 @@ let buzulOn=false,buzCine=null,snow=[];
 
 /* ── Oynanış rehberindeki bölüm (openGuide, game.js) ──────────────── */
 const BUZ_GUIDE={
-  key:'buzul',accent:'#9fd8f0',eyebrow:'2. çağ',title:'BUZUL ÇAĞI',
-  elements:()=>`<p class="el-note">Döküm'ün metalleri ve birleşme kuralı aynen geçerli. Bu çağa özel tek yeni element var:</p>
+  key:'buzul',accent:'#9fd8f0',eyebrow:L('2. çağ','2nd age'),title:L('BUZUL ÇAĞI','ICE AGE'),
+  elements:()=>`<p class="el-note">${L('Döküm\'ün metalleri ve birleşme kuralı aynen geçerli. Bu çağa özel tek yeni element var:','Foundry metals and merging still apply. This age adds a single new element:')}</p>
     <div class="el-chain">${elName(KRISTAL)}</div>
-    <p class="el-note">Buz Kristali hiçbir şeyle birleşmez. Değdiği metali bir üst metale çevirir ama dondurur:</p>
+    <p class="el-note">${L('Buz Kristali hiçbir şeyle birleşmez. Değdiği metali bir üst metale çevirir ama dondurur:','Ice Crystal never merges with anything. It upgrades the metal it touches but freezes it:')}</p>
     ${elEq(KRISTAL,3,4)}
-    <p class="el-note">Donmuş metal çözülene kadar birleşmez. Platin'e etki etmez: Yıldız Çeliği kristalle yapılamaz.</p>`,
+    <p class="el-note">${L('Donmuş metal çözülene kadar birleşmez. Platin\'e etki etmez: Yıldız Çeliği kristalle yapılamaz.','Frozen metal won’t merge until it thaws. It has no effect on Platinum: Star Steel can’t be made with a crystal.')}</p>`,
   card:()=>({html:`${elEq(KRISTAL,3,4)}`,
-    rules:['Döküm\'ün birleşmeleri aynen geçerli: aynı iki metal bir üst metal olur.','Buz Kristali birleşmez; değdiği metali bir üst metale çevirir ama dondurur. Platin\'e işlemez.','Donmuş metal, yakındaki bir birleşmenin ısısıyla çözülür.']}),
-  lead:'İlk Yıldız Çeliği ocağın son ateşini yutar; ocak söner, pota bir buz mağarasına döner. Bu çağda acele etmek gerekir: bekleyen metal donar.',
-  goal:'Hedef: tepedeki buzulu üç çatlakla kır. <b>GÜMÜŞ → ALTIN → YILDIZ ÇELİĞİ</b>. Üçüncü çatlakta buzul çöker ve gök yarılır.',
+    rules:[L('Döküm\'ün birleşmeleri aynen geçerli: aynı iki metal bir üst metal olur.','Foundry merging still applies: two identical metals become the next metal.'),L('Buz Kristali birleşmez; değdiği metali bir üst metale çevirir ama dondurur. Platin\'e işlemez.','Ice Crystal never merges; it upgrades the metal it touches but freezes it. It does not work on Platinum.'),L('Donmuş metal, yakındaki bir birleşmenin ısısıyla çözülür.','A frozen metal thaws from the heat of a nearby merge.')]}),
+  lead:L('İlk Yıldız Çeliği ocağın son ateşini yutar; ocak söner, pota bir buz mağarasına döner. Bu çağda acele etmek gerekir: bekleyen metal donar.','The first Star Steel swallows the furnace’s last fire; it goes out and the crucible turns into an ice cave. Hurry in this age: idle metal freezes.'),
+  goal:L('Hedef: tepedeki buzulu üç çatlakla kır. <b>GÜMÜŞ → ALTIN → YILDIZ ÇELİĞİ</b>. Üçüncü çatlakta buzul çöker ve gök yarılır.','Goal: break the glacier above with three cracks. <b>SILVER → GOLD → STAR STEEL</b>. On the third crack the glacier collapses and the sky splits.'),
   rules:[
-    ['❄','Donma','Yerleşip kıpırdamayan metal 16 saniyede donar. Üstündeki buz halkası dolarak uyarır. Donmuş metal birleşmez ama taşma çizgisinde sayılır.'],
-    ['♨','Çözülme','Bir birleşmenin ısısı yakınındaki buzu çözer. Çözülen metal hemen eşiyle birleşirse puan ×2 (çözülme zinciri).'],
-    ['°','Soğuk','Isı saniyede 1 düşer, birleşmeler doldurur. Isı sıfıra inerse metaller daha hızlı (yaklaşık 11 sn) donar.'],
-    ['◆','Buz Kristali','Her 9 dökümde bir sıraya gelir. Değdiği metali bir üst metale çevirir ama dondurur. Platin\'e işlemez.'],
-    ['▤','Düşme sırası','Her an yalnızca 4 metal gelir: başta Kum, Cevher, Kurşun, Bakır. Her çatlakta sıra bir basamak büyür.'],
+    ['❄',L('Donma','Freezing'),L('Yerleşip kıpırdamayan metal 16 saniyede donar. Üstündeki buz halkası dolarak uyarır. Donmuş metal birleşmez ama taşma çizgisinde sayılır.','A settled metal that stays still freezes in 16 seconds. The ice ring on it fills up as a warning. Frozen metal never merges but still counts at the overflow line.')],
+    ['♨',L('Çözülme','Thawing'),L('Bir birleşmenin ısısı yakınındaki buzu çözer. Çözülen metal hemen eşiyle birleşirse puan ×2 (çözülme zinciri).','A merge’s heat thaws nearby ice. If a thawed metal merges with its twin right away, points are ×2 (thaw chain).')],
+    ['°',L('Soğuk','Cold'),L('Isı saniyede 1 düşer, birleşmeler doldurur. Isı sıfıra inerse metaller daha hızlı (yaklaşık 11 sn) donar.','Heat drops by 1 per second and merges refill it. At zero heat metals freeze faster (about 11 s).')],
+    ['◆',L('Buz Kristali','Ice Crystal'),L('Her 9 dökümde bir sıraya gelir. Değdiği metali bir üst metale çevirir ama dondurur. Platin\'e işlemez.','Comes up every 9 drops. Upgrades the metal it touches but freezes it. It does not work on Platinum.')],
+    ['▤',L('Düşme sırası','Drop order'),L('Her an yalnızca 4 metal gelir: başta Kum, Cevher, Kurşun, Bakır. Her çatlakta sıra bir basamak büyür.','Only 4 metals drop at a time: Sand, Ore, Lead, Copper at first. Each crack shifts the set one step up.')],
   ],
   tools:[
-    ['ERİT','30 ısı','Dokunduğun buzu ve çevresini çözer.'],
-    ['KIR','40 ısı','Buzu ya da sarkıtı parçalar; donmuş metal bir alt metale düşer.'],
-    ['KOR','60 ısı','12 sn yanan köz bırakır; çevresinde hiçbir şey donmaz.'],
+    [L('ERİT','MELT'),L('30 ısı','30 heat'),L('Dokunduğun buzu ve çevresini çözer.','Thaws the ice you tap and its surroundings.')],
+    [L('KIR','BREAK'),L('40 ısı','40 heat'),L('Buzu ya da sarkıtı parçalar; donmuş metal bir alt metale düşer.','Shatters ice or an icicle; a frozen metal drops one tier.')],
+    [L('KOR','EMBER'),L('60 ısı','60 heat'),L('12 sn yanan köz bırakır; çevresinde hiçbir şey donmaz.','Leaves an ember that burns for 12 s; nothing freezes around it.')],
   ],
-  nextTitle:'Buzul çatladıkça',
+  nextTitle:L('Buzul çatladıkça','As the glacier cracks'),
   next:[
-    ['1','Gümüş · buz sarkıtı','Tavandan sarkıt düşer; tam bir metalin üstüne gelirse onu dondurur. Donmuş metallerin üstü kayganlaşır.'],
-    ['2','Altın · tipi','Rüzgâr havadaki metali yana savurur. Yönü 2 saniye önceden rozetle görünür.'],
+    ['1',L('Gümüş · buz sarkıtı','Silver · icicles'),L('Tavandan sarkıt düşer; tam bir metalin üstüne gelirse onu dondurur. Donmuş metallerin üstü kayganlaşır.','Icicles fall from the ceiling; one landing right on a metal freezes it. Frozen metals get slippery on top.')],
+    ['2',L('Altın · tipi','Gold · blizzard'),L('Rüzgâr havadaki metali yana savurur. Yönü 2 saniye önceden rozetle görünür.','Wind pushes falling metal sideways. A badge shows its direction 2 seconds ahead.')],
   ],
 };
 
@@ -126,18 +126,18 @@ function thawAround(x,y,rad){
     if(!o.plugin?.frozen)continue;
     if(Math.hypot(o.position.x-x,o.position.y-y)<rad+bodyRadius(o)){thawBody(o);n++;}
   }
-  if(n){floats.push({x,y:y-24,txt:'ÇÖZÜLDÜ',t:0,c:'#BFEFFF'});noise(.25,.08,2400);}
+  if(n){floats.push({x,y:y-24,txt:L('ÇÖZÜLDÜ','THAWED'),t:0,c:'#BFEFFF'});noise(.25,.08,2400);}
   return n;
 }
 // ERİT: Ateşle bu çağda yakmaz, dokunulan buzu ve çevresini çözer
 function buzErit(p){
   let ice=null;
   for(const b of Composite.allBodies(engine.world))if(b.plugin?.frozen&&Vector.magnitude(Vector.sub(b.position,p))<bodyRadius(b)+9)ice=b;
-  if(!ice){toast('BUZA DOKUN');return;}
+  if(!ice){toast(L('BUZA DOKUN','TAP THE ICE'));return;}
   heat-=COST.burn;armed=null;
   thawAround(ice.position.x,ice.position.y,bodyRadius(ice)+30);
   blooms.push({x:ice.position.x,y:ice.position.y,r:bodyRadius(ice),t:0});
-  buzz(20);toast('BUZ ÇÖZÜLDÜ');syncTools();
+  buzz(20);toast(L('BUZ ÇÖZÜLDÜ','ICE THAWED'));syncTools();
 }
 
 /* ── Kurallar ve sayılar ─────────────────────────────────────────────── */
@@ -216,7 +216,7 @@ function buzMerge(x,y,out){                              // flush'tan: birleşme
     if(!o.plugin?.icicle)continue;
     if(Math.hypot(o.position.x-x,o.position.y-y)<rad+18){
       o.plugin.melt++;
-      if(o.plugin.melt>=2){iceShards(o.position.x,o.position.y,18,8);Composite.remove(engine.world,o);floats.push({x:o.position.x,y:o.position.y-20,txt:'ERİDİ',t:0,c:'#BFEFFF'});}
+      if(o.plugin.melt>=2){iceShards(o.position.x,o.position.y,18,8);Composite.remove(engine.world,o);floats.push({x:o.position.x,y:o.position.y-20,txt:L('ERİDİ','MELTED'),t:0,c:'#BFEFFF'});}
     }
   }
 }
@@ -225,13 +225,13 @@ function buzKir(p){
   let tg=null;
   for(const b of Composite.allBodies(engine.world))
     if((b.plugin?.frozen||b.plugin?.icicle)&&Vector.magnitude(Vector.sub(b.position,p))<bodyRadius(b)+10)tg=b;
-  if(!tg){toast('BUZA YA DA SARKITA DOKUN');return;}
+  if(!tg){toast(L('BUZA YA DA SARKITA DOKUN','TAP ICE OR AN ICICLE'));return;}
   heat-=BUZ_COST.kir;armed=null;
   const{x,y}=tg.position,r=bodyRadius(tg),t=tg.plugin.tier;
   iceShards(x,y,r,18);
   Composite.remove(engine.world,tg);
   if(!tg.plugin.icicle&&t>0){const nb=orb(x,y,t-1);nb.plugin.settled=true;nb.plugin.cold=.33;}
-  shakeMag=8;noise(.35,.18,2200);buzz(20);toast('KIRILDI');syncTools();
+  shakeMag=8;noise(.35,.18,2200);buzz(20);toast(L('KIRILDI','SHATTERED'));syncTools();
 }
 function buzKorAt(p){
   if(!toolsPlayable()||armed!=='kor'||heat<BUZ_COST.kor)return;
@@ -241,7 +241,7 @@ function buzKorAt(p){
   const b=Bodies.circle(x,y,10,{restitution:.05,friction:.3,density:.002});
   b.plugin={tier:-1,kor:true,radius:10,life:12000,maxLife:12000,burnResidue:true,sq:0,settled:true};
   Composite.add(engine.world,b);buzKor=b;
-  blooms.push({x,y,r:30,t:0});beep(160,.4,'sawtooth',.08);toast('KOR');syncTools();
+  blooms.push({x,y,r:30,t:0});beep(160,.4,'sawtooth',.08);toast(L('KOR','EMBER'));syncTools();
 }
 function kristalApply(k,o){
   const W_=Composite.allBodies(engine.world);
@@ -253,7 +253,7 @@ function kristalApply(k,o){
   freezeBody(nb);
   if(nt>peak)peak=nt;
   score+=nt*10;scorePunch=1;
-  floats.push({x,y:y-TIERS[nt].r-6,txt:'KRİSTAL ▸ '+TIERS[nt].n.toLocaleUpperCase('tr-TR'),t:0,c:'#BFEFFF'});
+  floats.push({x,y:y-TIERS[nt].r-6,txt:L('KRİSTAL ▸ ','CRYSTAL ▸ ')+TIERS[nt].n.toLocaleUpperCase(LOC),t:0,c:'#BFEFFF'});
   blooms.push({x,y,r:TIERS[nt].r,t:0});beep(1200,.25,'sine',.08);beep(1800,.3,'sine',.05);
   buzTutOn('kristal');
   if(buzGoal()>=0&&nt>=buzGoal())buzCrack(x,y);
@@ -264,7 +264,7 @@ function stepBuzul(){
     if(q[0]==='kristal')kristalApply(q[1],q[2]);
     else{const o=q[1];
       if(Composite.allBodies(engine.world).includes(o)&&!o.isStatic&&!o.plugin.dead){
-        freezeBody(o);floats.push({x:o.position.x,y:o.position.y-bodyRadius(o),txt:'DONDU',t:0,c:'#BFEFFF'});
+        freezeBody(o);floats.push({x:o.position.x,y:o.position.y-bodyRadius(o),txt:L('DONDU','FROZEN'),t:0,c:'#BFEFFF'});
       }}
   }
   heat=Math.max(0,heat-1/60);                           // soğuk ısıyı yer
@@ -331,7 +331,7 @@ function drawBuzulGauge(now){                            // termometrenin üstü
   if(heat<=0){
     const a=theme.reducedMotion?.6:.4+.4*Math.sin(now*.012);
     ctx.strokeStyle=`rgba(170,230,255,${a})`;ctx.lineWidth=2;roundRect(ctx,gx-11,y0,22,y1-y0+12,10);ctx.stroke();
-    ctx.font=`500 9px ${F_M}`;ctx.textAlign='center';dropText('DONUYOR',gx,y1+30,'#CDEEFF');
+    ctx.font=`500 9px ${F_M}`;ctx.textAlign='center';dropText(L('DONUYOR','FREEZING'),gx,y1+30,'#CDEEFF');
   }
   ctx.restore();
 }
@@ -396,7 +396,7 @@ function drawBuzulFront(now){
     roundRect(ctx,bx,by,84,20,3);ctx.fillStyle='rgba(8,22,32,.8)';ctx.fill();
     ctx.strokeStyle='rgba(170,225,250,.7)';ctx.lineWidth=1;ctx.stroke();
     ctx.font=`500 10px ${F_M}`;ctx.textAlign='center';
-    dropText((left?'◂ ':'')+(ph===1?'TİPİ GELİYOR':'TİPİ')+(left?'':' ▸'),bx+42,by+14,'#CDEEFF');
+    dropText((left?'◂ ':'')+(ph===1?L('TİPİ GELİYOR','BLIZZARD INCOMING'):L('TİPİ','BLIZZARD'))+(left?'':' ▸'),bx+42,by+14,'#CDEEFF');
     ctx.restore();
   }
 }
@@ -448,10 +448,10 @@ function drawBuzTut(now){
   if(!buzTut||buzCineFrozen())return;
   const st=buzTut.step,pulse=.5+.5*Math.sin(now*.008);
   const T=[null,
-    ['DONMA','Bir metal bırak ve bekle. Kıpırdamayan metal soğur: üstündeki buz halkası dolunca donar.'],
-    ['BUZU ÇÖZ','Donmuş metal birleşmez. Yanında bir birleşme yap ya da ERİT\'e basıp buza dokun.'],
-    ['BUZ KRİSTALİ','Sıradaki parça Buz Kristali. Bir metalin üstüne bırak: onu bir üst metale çevirir ama dondurur.'],
-    ['HEDEF','Buzulu üç çatlakla kır: Gümüş, Altın, Yıldız Çeliği. Çatlaklar yeni kurallar açar. Elementler ve kurallar: soldaki merdivene dokun.'],
+    [L('DONMA','FREEZING'),L('Bir metal bırak ve bekle. Kıpırdamayan metal soğur: üstündeki buz halkası dolunca donar.','Drop a metal and wait. Metal that stays still cools down: it freezes when its ice ring fills.')],
+    [L('BUZU ÇÖZ','THAW THE ICE'),L('Donmuş metal birleşmez. Yanında bir birleşme yap ya da ERİT\'e basıp buza dokun.','Frozen metal never merges. Make a merge next to it, or press MELT and tap the ice.')],
+    [L('BUZ KRİSTALİ','ICE CRYSTAL'),L('Sıradaki parça Buz Kristali. Bir metalin üstüne bırak: onu bir üst metale çevirir ama dondurur.','The next piece is an Ice Crystal. Drop it on a metal: it upgrades it but freezes it.')],
+    [L('HEDEF','GOAL'),L('Buzulu üç çatlakla kır: Gümüş, Altın, Yıldız Çeliği. Çatlaklar yeni kurallar açar. Elementler ve kurallar: soldaki merdivene dokun.','Break the glacier with three cracks: Silver, Gold, Star Steel. Cracks bring new rules. For elements and rules, tap the ladder on the left.')],
   ][st];
   const tg=buzTutTarget();
   if(tg){
@@ -461,7 +461,7 @@ function drawBuzTut(now){
     if(st===3){                                         // bırakma oku
       const ax=Math.max(inset+30,Math.min(W-inset-30,x)),ay=LINE_Y+14+pulse*4;
       ctx.fillStyle='#BFEFFF';ctx.beginPath();ctx.moveTo(ax-9,ay);ctx.lineTo(ax+9,ay);ctx.lineTo(ax,ay+11);ctx.closePath();ctx.fill();
-      ctx.font=`400 11px ${F_S}`;ctx.textAlign='center';dropText('BURAYA BIRAK',ax,ay-6,'#BFEFFF');ctx.textAlign='left';
+      ctx.font=`400 11px ${F_S}`;ctx.textAlign='center';dropText(L('BURAYA BIRAK','DROP HERE'),ax,ay-6,'#BFEFFF');ctx.textAlign='left';
     }
     ctx.restore();
   }
@@ -505,9 +505,9 @@ function drawBuzulOverlay(now){
   const y=LINE_Y+16;
   ctx.save();ctx.textAlign='center';
   ctx.font=`500 10px ${F_M}`;ctx.letterSpacing='2px';
-  dropText(buzStage<3?'BUZUL ÇAĞI · '+buzStage+'/3':'BUZUL ÇAĞI',W/2,y-14,'#BFEFFF','rgba(0,0,0,.85)');
+  dropText(buzStage<3?L('BUZUL ÇAĞI · ','ICE AGE · ')+buzStage+'/3':L('BUZUL ÇAĞI','ICE AGE'),W/2,y-14,'#BFEFFF','rgba(0,0,0,.85)');
   ctx.font=`800 15px ${F_D}`;ctx.letterSpacing='1px';
-  dropText(buzStage<3?'HEDEF ▸ '+TIERS[buzGoal()].n.toLocaleUpperCase('tr-TR'):'BUZUL KIRILDI',W/2,y+4,'#F2E6CF','rgba(0,0,0,.85)');
+  dropText(buzStage<3?L('HEDEF ▸ ','GOAL ▸ ')+TIERS[buzGoal()].n.toLocaleUpperCase(LOC):L('BUZUL KIRILDI','GLACIER BROKEN'),W/2,y+4,'#F2E6CF','rgba(0,0,0,.85)');
   ctx.letterSpacing='0px';ctx.textAlign='left';ctx.restore();
 }
 
@@ -525,10 +525,10 @@ function eraCard(a,cy,title,l1,l2){
   ctx.textAlign='left';ctx.restore();
 }
 const BUZ_CARDS=[
-  ['BUZUL ÇAĞI','ocak söndü · bekleyen metal donar','hedef GÜMÜŞ · şimdi oynayarak öğren'],
-  ['BUZUL ÇATLADI 1/3','buz sarkıtları düşmeye başladı','donmuş metalin üstü kaygan · döküm bir basamak büyüdü · hedef ALTIN'],
-  ['BUZUL ÇATLADI 2/3','tipi başladı: rüzgâr düşen metali savurur','döküm bir basamak daha büyüdü · hedef YILDIZ ÇELİĞİ'],
-  ['BUZUL KIRILDI','bütün buzlar parçalandı','gök yarılıyor…'],
+  [L('BUZUL ÇAĞI','ICE AGE'),L('ocak söndü · bekleyen metal donar','the furnace is out · idle metal freezes'),L('hedef GÜMÜŞ · şimdi oynayarak öğren','goal SILVER · learn by playing')],
+  [L('BUZUL ÇATLADI 1/3','GLACIER CRACKED 1/3'),L('buz sarkıtları düşmeye başladı','icicles have started falling'),L('donmuş metalin üstü kaygan · döküm bir basamak büyüdü · hedef ALTIN','frozen metal is slippery · drops grew one step · goal GOLD')],
+  [L('BUZUL ÇATLADI 2/3','GLACIER CRACKED 2/3'),L('tipi başladı: rüzgâr düşen metali savurur','the blizzard began: wind pushes falling metal'),L('döküm bir basamak daha büyüdü · hedef YILDIZ ÇELİĞİ','drops grew one more step · goal STAR STEEL')],
+  [L('BUZUL KIRILDI','GLACIER BROKEN'),L('bütün buzlar parçalandı','all the ice shattered'),L('gök yarılıyor…','the sky is splitting…')],
 ];
 function drawBuzulCine(now){
   if(!buzCine)return;
