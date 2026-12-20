@@ -11,7 +11,16 @@ window.__POTA_YUKLENDI=true;
   else isaret();
   if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
     window.addEventListener('load',function(){
-      navigator.serviceWorker.register('sw.js').catch(function(){});
+      // Her açılışta güncelleme denetimi (tarayıcı bunu kendi zamanlamasıyla
+      // geciktirebiliyor). Yeni sürüm devraldığında oyuncu henüz başlangıç
+      // perdesindeyse sayfa bir kez yenilenir; oyun ortasında asla.
+      var ilkKontrol=!!navigator.serviceWorker.controller,yenilendi=false;
+      navigator.serviceWorker.addEventListener('controllerchange',function(){
+        var st=document.getElementById('start');
+        if(!ilkKontrol||yenilendi||!st||!st.classList.contains('show'))return;
+        yenilendi=true;location.reload();
+      });
+      navigator.serviceWorker.register('sw.js').then(function(r){r.update().catch(function(){});}).catch(function(){});
     });
   }
 })();
