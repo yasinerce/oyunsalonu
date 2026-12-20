@@ -187,6 +187,24 @@ begin
   return a;
 end $$;
 
+-- ─── 6b. Adı değiştir ───────────────────────────────────────────────────
+-- Oyuncunun bugünkü ve dünkü satırlarındaki adı değiştirir (skora dokunmaz).
+drop function if exists public.pota_ad_degistir(text);
+create function public.pota_ad_degistir(p_ad text)
+returns text
+language plpgsql security definer set search_path = public as $$
+declare
+  me uuid := auth.uid();
+  a text;
+begin
+  if me is null then raise exception 'giris yok'; end if;
+  a := pota_ad_uygun(p_ad);
+  if a is null then raise exception 'ad uygun degil' using errcode = 'PT422'; end if;
+  update pota_gunluk set ad = a
+   where oyuncu = me and gun >= (now() at time zone 'utc')::date - 1;
+  return a;
+end $$;
+
 -- ─── 7. Sıralamayı oku (kimlik göstermeden) ────────────────────────────
 drop function if exists public.pota_liste(date, integer);
 create function public.pota_liste(p_gun date, p_n integer default 20)
@@ -201,18 +219,22 @@ language sql stable security definer set search_path = public as $$
 $$;
 
 drop function if exists public.pota_sira(date, integer);
-create function public.pota_sira(p_gun date, p_skor integer)
-returns table (sira bigint, toplam bigint)
+-- p_skor boş gelirse oyuncunun o günkü kendi skoru kullanılır.
+create function public.pota_sira(p_gun date, p_skor integer default null)
+returns table (sira bigint, toplam bigint, skor integer)
 language sql stable security definer set search_path = public as $$
-  select (select count(*) from pota_gunluk where gun = p_gun and skor > p_skor) + 1,
-         greatest((select count(*) from pota_gunluk where gun = p_gun),
-                  (select count(*) from pota_gunluk where gun = p_gun and skor > p_skor) + 1)
+  with v as (select coalesce(p_skor, (select g.skor from pota_gunluk g where g.gun = p_gun and g.oyuncu = auth.uid()), 0) as v)
+  select (select count(*) from pota_gunluk g, v where g.gun = p_gun and g.skor > v.v) + 1,
+         greatest((select count(*) from pota_gunluk g where g.gun = p_gun),
+                  (select count(*) from pota_gunluk g, v where g.gun = p_gun and g.skor > v.v) + 1),
+         (select v from v)
 $$;
 
 -- ─── 8. Kim neyi çağırabilir ───────────────────────────────────────────
 -- "authenticated" = anonim giriş yapmış oyuncu. "anon" = hiç giriş yapmamış.
 revoke all on function public.pota_oyun_baslat() from public, anon;
 revoke all on function public.pota_skor_gonder(uuid, text, integer, integer, text) from public, anon;
+revoke all on function public.pota_ad_degistir(text) from public, anon;
 revoke all on function public.pota_liste(date, integer) from public;
 revoke all on function public.pota_sira(date, integer) from public;
 revoke all on function public.pota_ad_uygun(text) from public, anon, authenticated;
@@ -220,6 +242,7 @@ revoke all on function public.pota_ad_sade(text) from public, anon, authenticate
 revoke all on function public.pota_tavan(numeric) from public, anon, authenticated;
 grant execute on function public.pota_oyun_baslat() to authenticated;
 grant execute on function public.pota_skor_gonder(uuid, text, integer, integer, text) to authenticated;
+grant execute on function public.pota_ad_degistir(text) to authenticated;
 grant execute on function public.pota_liste(date, integer) to anon, authenticated;
 grant execute on function public.pota_sira(date, integer) to anon, authenticated;
 

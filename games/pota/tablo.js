@@ -119,6 +119,14 @@ const TABLO = (() => {
       throw e;
     }
   }
+  // Ad değiştir: önce sunucuya sorulur, uygunsa yerelde de saklanır.
+  async function adDegistir(yeni) {
+    const a = temizAd(yeni);
+    if (a.length < 2) throw new Hata(422, 'kisa');
+    if (acik && okuJ('oturum')) await rpc('pota_ad_degistir', { p_ad: a }, true);
+    yaz('ad', a);
+    return a;
+  }
   const bekleyen = () => okuJ('tablo_bekleyen');
   function bekleyeniGonder() {
     const b = bekleyen();
@@ -133,14 +141,15 @@ const TABLO = (() => {
     return Array.isArray(d) ? d : [];
   }
   // Sıra: o günün skoru bundan büyük olanların sayısı + 1.
+  // skor verilmezse sunucudaki kendi skorun kullanılır (r.skor onu döner).
   async function sira(g, skor) {
-    const d = await rpc('pota_sira', { p_gun: g, p_skor: Math.floor(skor) }, false);
-    const r = Array.isArray(d) && d[0] ? d[0] : { sira: 1, toplam: 1 };
-    return { sira: +r.sira, toplam: +r.toplam };
+    const d = await rpc('pota_sira', { p_gun: g, p_skor: skor == null ? null : Math.floor(skor) }, skor == null);
+    const r = Array.isArray(d) && d[0] ? d[0] : { sira: 1, toplam: 1, skor: 0 };
+    return { sira: +r.sira, toplam: +r.toplam, skor: +r.skor || 0 };
   }
 
   // Eski sürümün tarayıcıda uydurduğu kimlik artık kullanılmıyor.
   yaz('oyuncu', '');
   if (acik) setTimeout(bekleyeniGonder, 1500);
-  return { acik, gun, ad, adKoy, baslat, gonder, liste, sira, Hata };
+  return { acik, gun, ad, adKoy, adDegistir, baslat, gonder, liste, sira, Hata };
 })();

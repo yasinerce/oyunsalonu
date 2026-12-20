@@ -1600,7 +1600,8 @@ document.getElementById('share').onclick=async function(){
 const tarihYaz=g=>{try{return new Date(g+'T00:00:00Z').toLocaleDateString(LOC,{day:'numeric',month:'long',timeZone:'UTC'});}catch(e){return g;}};
 const dailyEl=document.getElementById('daily'),rankEl=document.getElementById('daily-rank'),
       nameForm=document.getElementById('name-form'),nameIn=document.getElementById('name-in'),
-      oBoard=document.getElementById('o-board'),boardEl=document.getElementById('board');
+      oBoard=document.getElementById('o-board'),boardEl=document.getElementById('board'),
+      nameEdit=document.getElementById('name-edit');
 let gunlukJeton=0,tabloJeton=0,gunlukKayit=null;
 function rankYaz(r){
   rankEl.textContent='';
@@ -1608,27 +1609,31 @@ function rankYaz(r){
   if(DIL==='en'){b.textContent='#'+r.sira.toLocaleString(LOC);rankEl.append('Today ',b,' of '+n+' players');}
   else{b.textContent=r.sira.toLocaleString(LOC)+'.';rankEl.append('Bugün ',b,' / '+n+' oyuncu');}
 }
-function adSor(not){
-  nameIn.placeholder=L('Adın','Your name');nameIn.value='';
+let adDuzenle=false;                  // form yeni ad mı soruyor, yoksa mevcut adı mı değiştiriyor
+function adSor(not,duzenle){
+  adDuzenle=!!duzenle;nameEdit.hidden=true;
+  nameIn.placeholder=L('Adın','Your name');nameIn.value=duzenle?TABLO.ad():'';
   rankEl.textContent=not||L('Sıralamaya girmek için bir ad yaz','Enter a name to join the ranking');
   nameForm.hidden=false;
 }
 /* Skor değil, OYUN gönderilir: sunucunun açtığı oyun kaydı + skor + fizik adımı
-   + hamle kaydı. Yalnızca o günün rekorunu kıran oyun gönderilir. */
+   + hamle kaydı. Her günlük oyun gönderilir; sunucu oyuncunun en iyisini tutar.
+   (Yalnızca yerel rekoru kıranı göndermek, yerel rekoru sunucuya hiç
+   ulaşmamış oyuncuyu sıralamadan sonsuza dek dışarıda bırakıyordu.) */
 function gunlukSonu(){
   const j=++gunlukJeton;
   dailyEl.hidden=mode!=='gunluk';
   if(mode!=='gunluk')return;
-  nameForm.hidden=true;oBoard.hidden=!TABLO.acik;
+  nameForm.hidden=true;oBoard.hidden=!TABLO.acik;nameEdit.hidden=true;
   if(!TABLO.acik){rankEl.textContent=L('Günün rekorun ','Today’s best ')+best;return;}
   const oyunSoz=gunlukOyun,g=oyunGunu,s=score,adim=physStep,kayit=replayString();
   gunlukKayit=null;
-  if(s>0&&s>=best&&oyunSoz)gunlukKayit=oyunSoz.then(o=>o&&{oyun:o.oyun,gun:o.gun,skor:s,adim,kayit});
+  if(s>0&&oyunSoz)gunlukKayit=oyunSoz.then(o=>o&&{oyun:o.oyun,gun:o.gun,skor:s,adim,kayit});
   if(!TABLO.ad()){adSor();return;}
   gunlukGonder(j);
 }
 async function gunlukGonder(j){
-  const g=oyunGunu,s=best;
+  const g=oyunGunu;
   rankEl.textContent=L('Sıralamaya gönderiliyor…','Sending to the ranking…');
   let not='';
   if(gunlukKayit){
@@ -1639,19 +1644,34 @@ async function gunlukGonder(j){
     catch(e){
       if(j!==gunlukJeton)return;
       if(e instanceof TABLO.Hata&&e.durum===422){adSor(L('Bu ad kullanılamıyor, başka bir ad yaz','That name can’t be used; try another'));return;}
+      gunlukKayit=null;
       not=e instanceof TABLO.Hata&&e.durum<500
         ?L(' · skor sunucuda doğrulanamadı',' · the server couldn’t verify this score')
         :L(' · skor sonra gönderilecek',' · score will be sent later');
     }
   }
-  try{const r=await TABLO.sira(g,s);if(j!==gunlukJeton)return;rankYaz(r);if(not)rankEl.append(not);}
+  // Sıra sunucudaki kendi satırından gelir (yerel rekor sunucuya hiç ulaşmamış olabilir).
+  try{const r=await TABLO.sira(g,null);if(j!==gunlukJeton)return;
+    if(r.skor>0)rankYaz(r);else rankEl.textContent=L('Bugün henüz sıralamada değilsin','You’re not on today’s ranking yet');if(not)rankEl.append(not);nameEdit.hidden=!TABLO.ad();}
   catch(e){if(j===gunlukJeton)rankEl.textContent=L('Sıralamaya ulaşılamadı, skor sonra gönderilecek','Couldn’t reach the ranking; your score will be sent later');}
 }
-nameForm.addEventListener('submit',e=>{
+nameForm.addEventListener('submit',async e=>{
   e.preventDefault();
-  if(!TABLO.adKoy(nameIn.value)){nameIn.focus();return;}
-  nameIn.blur();nameForm.hidden=true;gunlukGonder(gunlukJeton);
+  // Gönderilmeyi bekleyen oyun varsa ad onunla birlikte gider; yoksa yalnızca ad değişir.
+  if(!adDuzenle||gunlukKayit){
+    if(!TABLO.adKoy(nameIn.value)){nameIn.focus();return;}
+    nameIn.blur();nameForm.hidden=true;gunlukGonder(gunlukJeton);return;
+  }
+  const j=gunlukJeton;
+  try{await TABLO.adDegistir(nameIn.value);}
+  catch(err){if(j!==gunlukJeton)return;
+    if(err instanceof TABLO.Hata&&err.durum===422){adSor(L('Bu ad kullanılamıyor, başka bir ad yaz','That name can’t be used; try another'),true);nameIn.focus();}
+    else rankEl.textContent=L('Sıralamaya ulaşılamadı, ad değişmedi','Couldn’t reach the ranking; name not changed');
+    return;}
+  if(j!==gunlukJeton)return;
+  nameIn.blur();nameForm.hidden=true;gunlukGonder(j);
 });
+nameEdit.onclick=()=>{adSor(L('Sıralamada görünecek adın','Your name on the ranking'),true);nameIn.focus();};
 async function openBoard(){
   const g=mode==='gunluk'&&oyunGunu?oyunGunu:TABLO.gun(),j=++tabloJeton;
   const list=document.getElementById('board-list'),me=document.getElementById('board-me');
@@ -1670,9 +1690,8 @@ async function openBoard(){
       const sk=document.createElement('span');sk.className='s';sk.textContent=(+r.skor||0).toLocaleString(LOC);
       li.append(n,a,sk);list.append(li);
     });
-    const mb=parseInt(Store.get('best_gunluk_'+g)||'0',10);
-    if(!bende&&mb>0&&TABLO.ad()){const r=await TABLO.sira(g,mb);if(j!==tabloJeton)return;
-      me.textContent=L('Sen '+r.sira.toLocaleString(LOC)+'. · ','You #'+r.sira.toLocaleString(LOC)+' · ')+mb.toLocaleString(LOC);}
+    if(!bende&&TABLO.ad()){const r=await TABLO.sira(g,null);if(j!==tabloJeton)return;
+      if(r.skor>0)me.textContent=L('Sen '+r.sira.toLocaleString(LOC)+'. · ','You #'+r.sira.toLocaleString(LOC)+' · ')+r.skor.toLocaleString(LOC);}
   }catch(e){if(j===tabloJeton)bos(L('Sıralamaya ulaşılamadı. Bağlantını kontrol et.','Couldn’t reach the ranking. Check your connection.'));}
 }
 sBoard.onclick=openBoard;oBoard.onclick=openBoard;
