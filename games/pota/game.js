@@ -1124,20 +1124,20 @@ const DOKUM_GUIDE={
   rules:[
     ['◉','Birleşme','Aynı iki metal değince bir üst metal olur: Kum → Cevher → Kurşun → Bakır → Bronz → Kobalt → Demir → Gümüş → Altın → Platin → Yıldız Çeliği.'],
     ['▬','Taşma','Yerleşmiş bir metal üstteki çizginin üzerinde yaklaşık 1,8 saniye kalırsa oyun biter.'],
-    ['×','Kızgın zincir','Yeni birleşen metal 2,6 saniye kızgın kalır. Kızgın metal yeniden birleşirse zincir uzar ve çarpan 0,5 artar, en çok ×3. Soğuk birleşme zinciri sıfırlar; hızlı dökmek tek başına yetmez.'],
-    ['◍','Cüruf','14. dökümden sonra her 11 dökümde bir uyarıyla cüruf düşer. Birleşmez; zamanla ve yakındaki birleşmelerle erir.'],
-    ['⇥','Daralan pota','Puan 1.800\'ün katlarına ulaştıkça duvarlar içeri gelir.'],
-    ['≈','Lav havuzu','Ergit açıldıktan sonra ısı 100\'deyken taşan ısı dipte lav olur. Kum\'dan Bronz\'a hafif metaller lavda yüzer ve yığını yukarı taşır, Kobalt ve üstü dibe çöker, cüruf yüzer. Isı harcadıkça lav çekilir.'],
+    ['×','Kızgın zincir','Yeni birleşen metal 2,6 saniye kızgın kalır. Kızgın metal yeniden birleşirse zincir uzar ve çarpan 0,5 artar, en çok ×3. Soğuk birleşme zinciri sıfırlar; hızlı dökmek tek başına yetmez.','tip_combo'],
+    ['◍','Cüruf','14. dökümden sonra her 11 dökümde bir uyarıyla cüruf düşer. Birleşmez; zamanla ve yakındaki birleşmelerle erir.','tip_slag'],
+    ['⇥','Daralan pota','Puan 1.800\'ün katlarına ulaştıkça duvarlar içeri gelir.','tip_narrow'],
+    ['≈','Lav havuzu','Ergit açıldıktan sonra ısı 100\'deyken taşan ısı dipte lav olur. Kum\'dan Bronz\'a hafif metaller lavda yüzer ve yığını yukarı taşır, Kobalt ve üstü dibe çöker, cüruf yüzer. Isı harcadıkça lav çekilir.','tip_lava'],
   ],
   tools:[
-    ['ATEŞLE','30 ısı','Seçtiğin metali yakar; puan keser, yerine cüruf bırakır.'],
-    ['ÇEKİÇLE','50 ısı','Bekleyen birleşmeleri iptal eder, potayı sarsar.'],
-    ['ERGİT','75 ısı','Aynı türden metalleri çiftler hâlinde birleştirir.'],
+    ['ATEŞLE','30 ısı','Seçtiğin metali yakar; puan keser, yerine cüruf bırakır.','unlock_burn'],
+    ['ÇEKİÇLE','50 ısı','Bekleyen birleşmeleri iptal eder, potayı sarsar.','unlock_ham'],
+    ['ERGİT','75 ısı','Aynı türden metalleri çiftler hâlinde birleştirir.','unlock_melt'],
   ],
   card:()=>({html:`<div class="el-chain">${[...Array(MAXT+1).keys()].map(elName).join('<b aria-hidden="true">→</b>')}</div>`,
-    rules:['Aynı iki metal birleşince bir üst metal olur.','Yeni birleşen metal kızgındır: hemen bir daha birleşirse çarpan artar.']}),
+    rules:['Aynı iki metal birleşince bir üst metal olur.',['Yeni birleşen metal kızgındır: hemen bir daha birleşirse çarpan artar.','tip_combo']]}),
   nextTitle:'Isı',
-  next:[['♨','Yetenek ısısı','Birleşmeler ısı üretir; sağdaki tüp 100\'de durur, fazlası havuza taşar. Yetenekler oyun içinde sırayla açılır.']],
+  next:[['♨','Yetenek ısısı','Birleşmeler ısı üretir; sağdaki tüp 100\'de durur, fazlası havuza taşar. Yetenekler oyun içinde sırayla açılır.','unlock_burn']],
 };
 const guideEl=document.getElementById('guide');
 // Element rozetleri: metalin rengi ve simgesi (gök metalleri ve kristal cam görünür)
@@ -1145,17 +1145,25 @@ const elChip=t=>{const T=TIERS[t],g=isGok(t)||t===KRISTAL||t===GOKTASI;
   return `<span class="el${g?' glass':''}" style="--c:${T.c}" title="${T.n}"><i>${T.s}</i></span>`;};
 const elName=t=>`<span class="eln">${elChip(t)}<em>${TIERS[t].n}</em></span>`;
 const elEq=(a,b,out,outTxt)=>`<div class="el-eq">${elName(a)}<b>+</b>${elName(b)}<b>=</b>${out==null?`<em class="el-out">${outTxt}</em>`:elName(out)}</div>`;
+/* Kurallar oyunda karşılaşıldıkça görünür: satırın son öğesi bir Store anahtarıysa
+   (tip_* ipucu gösterildi, unlock_* yetenek açıldı) o kayıt yokken gizlenir.
+   Buzul'a ulaşmış oyuncu Döküm'ün hepsini görmüştür.                          */
+const guideSeen=k=>!k||Store.get('cag_buzul')==='1'||!!Store.get(k);
+const guideOpen=list=>list.filter(r=>guideSeen(r[3]));
+const guideHidden=d=>[...d.rules,...d.tools,...d.next].filter(r=>!guideSeen(r[3])).length;
 function guideSection(d){
   const li=r=>`<li><i class="ig" aria-hidden="true">${r[0]}</i><div><b>${r[1]}</b><span>${r[2]}</span></div></li>`;
+  const rules=guideOpen(d.rules),tools=guideOpen(d.tools),next=guideOpen(d.next),hid=guideHidden(d);
   return `<section class="guide-era" style="--accent:${d.accent}">
     <div class="eyebrow">${d.eyebrow}</div><h3>${d.title}</h3>
     <p class="intro-lead">${d.lead}</p>
     <div class="intro-goal">${d.goal}</div>
     <div class="intro-h" id="g-el-${d.key}">Elementler</div>${d.elements()}
-    <div class="intro-h">Kurallar</div><ul class="intro-list">${d.rules.map(li).join('')}</ul>
-    <div class="intro-h">Yetenekler</div>
-    <div class="intro-tools">${d.tools.map(t=>`<div class="intro-tool"><b>${t[0]}</b><i>${t[1]}</i><span>${t[2]}</span></div>`).join('')}</div>
-    <div class="intro-h">${d.nextTitle}</div><ul class="intro-list">${d.next.map(li).join('')}</ul>
+    <div class="intro-h">Kurallar</div><ul class="intro-list">${rules.map(li).join('')}</ul>
+    ${tools.length?`<div class="intro-h">Yetenekler</div>
+    <div class="intro-tools">${tools.map(t=>`<div class="intro-tool"><b>${t[0]}</b><i>${t[1]}</i><span>${t[2]}</span></div>`).join('')}</div>`:''}
+    ${next.length?`<div class="intro-h">${d.nextTitle}</div><ul class="intro-list">${next.map(li).join('')}</ul>`:''}
+    ${hid?`<p class="guide-more">◌ ${hid} kural daha var · oynadıkça açılır</p>`:''}
   </section>`;
 }
 const guideLock=(name,how)=>`<div class="guide-lock"><b>${name} · KİLİTLİ</b><span>${how}</span></div>`;
@@ -1183,7 +1191,7 @@ function openGuideFromGame(){
   const d=evolvedShown()?GOK_GUIDE:buzulOn?BUZ_GUIDE:DOKUM_GUIDE,c=d.card();
   elcardEl.style.setProperty('--accent',d.accent);
   document.getElementById('elcard-era').textContent=d.eyebrow+' · '+d.title.toLocaleLowerCase('tr-TR');
-  document.getElementById('elcard-body').innerHTML=c.html+`<ul class="elcard-rules">${c.rules.map(r=>`<li>${r}</li>`).join('')}</ul>`;
+  document.getElementById('elcard-body').innerHTML=c.html+`<ul class="elcard-rules">${c.rules.filter(r=>typeof r==='string'||guideSeen(r[1])).map(r=>`<li>${typeof r==='string'?r:r[0]}</li>`).join('')}</ul>`;
   elcardEl.dataset.era=d.key;
   elcardEl.classList.add('show');
   document.getElementById('elcard-go').focus({preventScroll:true});
