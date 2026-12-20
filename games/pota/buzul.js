@@ -54,7 +54,7 @@ const BUZ_GUIDE={
 
 /* ── Giriş / çıkış ───────────────────────────────────────────────────── */
 function enterBuzul(x,y){
-  score+=1000;scorePunch=1;floats.push({x,y,txt:'+1000',t:0,c:'#CFE4FF'});
+  score+=1000*tur;scorePunch=1;floats.push({x,y,txt:'+'+1000*tur,t:0,c:'#CFE4FF'});
   for(const o of Composite.allBodies(engine.world))if(!o.isStatic&&o.plugin&&o.plugin.tier<0)burnOff(o);
   buzCine={kind:'enter',t0:performance.now(),apply:650,resume:2900,end:4300,applied:false,x,y};
   flash=1;shakeMag=14;blooms.push({x,y,r:180,t:0});armed=null;
@@ -323,7 +323,7 @@ const BUZ_CRACKS=[
   [[285,0],[292,8],[280,18],[289,27],[284,34]],
 ];
 function drawBuzulGauge(now){                            // termometrenin üstü buz tutar
-  const gx=W-inset/2,y0=TOP+66,y1=FLOOR_Y-64;
+  const gx=W-inset/2,y0=TOP+66,y1=FLOOR_Y0-64;
   ctx.save();
   const g=ctx.createLinearGradient(0,y0-6,0,y0+26);
   g.addColorStop(0,'rgba(240,252,255,.95)');g.addColorStop(1,'rgba(170,220,245,0)');
