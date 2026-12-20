@@ -30,6 +30,9 @@ const GOK_GUIDE={
     <p class="el-note">4 · Klasik metaller kendi aralarında eskisi gibi birleşir. Gök metali başka bir klasik metalle birleşmez (Tektit + Cevher olmaz).</p>
     <p class="el-note">5 · İki Meteor Kalbi patlar:</p>
     ${elEq(GOK0+10,GOK0+10,null,'patlama · cüruf erir · +1.000')}`,
+  card:()=>({html:`<p class="el-note">Göktaşı değdiği metali gök karşılığına çevirir:</p>
+    <div class="el-pairs">${[...Array(MAXT+1).keys()].map(t=>`<span>${elChip(t)}<b aria-label="göktaşıyla">→</b>${elChip(GOK0+t)}<em>${TIERS[GOK0+t].n}</em></span>`).join('')}</div>`,
+    rules:['Gök metali + kendi klasik eşi = bir üst gök metali.','Aynı iki gök metali = bir üst gök metali.','Gök metali başka klasik metalle birleşmez. İki Meteor Kalbi patlar.']}),
   lead:'Buzul çöktü ve gök yarıldı. Artık tepeden göktaşları düşüyor; değdikleri metalleri camdan gök metallerine çeviriyorlar. Yerçekimi azaldı, metaller daha yavaş düşüyor.',
   goal:'Hedef: gök metallerini büyüt ve zirveye, <b>METEOR KALBİ</b>\'ne ulaş. Soldaki merdiven artık gök metallerini gösteriyor.',
   rules:[
@@ -83,13 +86,12 @@ function rescueX(){
 }
 function tickStar(dt,spill){
   // Göktaşı oluğu 100'e ulaşınca tek bir göktaşı düşer.
-  if(!starTimer&&starHeat<100&&!(gokTut&&gokTut.step<4)){
+  if(!starTimer&&starHeat<100&&!gokTut){
     starDanger=furnaceDanger();
-    const tutBoost=gokTut&&gokTut.step===4?3:1;      // öğretici: oluk hızlı dolsun
-    starHeat=Math.min(100,starHeat+dt/1000*(100/75)*(1+5*starDanger)*tutBoost);
+    starHeat=Math.min(100,starHeat+dt/1000*(100/75)*(1+5*starDanger));
   }
   if(starHeat<100)return;
-  if(gokTut&&gokTut.step<4)return;                 // öğretici 1–3: oluk dolu olsa da göktaşı bekler
+  if(gokTut)return;                                // öğretici sürerken oluk dolu olsa da göktaşı bekler
   if(!starTimer){
     starTimer=STAR_WARNING;slagWarn=performance.now()+STAR_WARNING-SLAG_WARN;
     slagX=starDanger>.35?rescueX():pickColumns(1)[0];
@@ -271,10 +273,10 @@ function drawCine(now){
    Ocak ilk kez açıldığında oynatarak öğretir; bir kez gösterilir (tut_gok).
    1 göktaşı işaretli metale düşer, onu gök metaline çevirir
    2 oyuncu klasik eşini bırakıp gök metalini büyütür
-   3 oyuncu GÖKTAŞI butonuyla göktaşını kendisi düşürür
-   4 oyuncu birleşme yapar, oluk dolar, göktaşı kendiliğinden gelir
-   5 hedef: Meteor Kalbi (dokun ya da 7 sn)
-   1–3 boyunca oluk kendiliğinden dolmaz; 4'te hızlı dolar.              */
+   3 oyuncu GÖKTAŞI butonuyla göktaşını kendisi düşürür → biter
+   Öğretici boyunca oluk kendiliğinden dolmaz. Yazılar tek satıra yakın
+   tutulur; panel potanın üstünde sabit durur ve altında metal varken
+   ya da oyuncu nişan alırken saydamlaşır (drawTutPanel).              */
 let gokTut=null;
 function tutTarget(){                               // öğretici için bırakılabilen en yüksek klasik metal
   const max=unlockedDropMax(peak);let best=null;
@@ -298,17 +300,16 @@ function tutStep(n){
   gokTut.step=n;gokTut.t=performance.now();
   bMelt.classList.toggle('tut-glow',n===3);
   if(n===3){heat=Math.max(heat,COST.melt+5);syncTools();}   // GÖKTAŞI denenebilsin
-  if(n===4){coolStar();starHeat=55;}                         // oluk yarıdan başlar
 }
 function tutEnd(){gokTut=null;bMelt.classList.remove('tut-glow');Store.set('tut_gok','1');}
 function tutOnConvert(src){                         // flush'tan: göktaşı bir metali çevirdi
-  if(gokTut&&gokTut.step===3&&gokTut.called){tutStep(4);return;}
+  if(gokTut&&gokTut.step===3&&gokTut.called){tutEnd();return;}
   if(!gokTut||gokTut.step!==1)return;
   gokTut.src=src;queue[0]=src;tutStep(2);
 }
 function tutOnGrow(){if(gokTut&&gokTut.step===2)tutStep(3);}
 function tutOnMiss(){
-  if(gokTut&&gokTut.step===3&&gokTut.called){tutStep(4);return;}   // ufalansa da göktaşını kendisi düşürdü
+  if(gokTut&&gokTut.step===3&&gokTut.called){tutEnd();return;}     // ufalansa da göktaşını kendisi düşürdü
   if(gokTut&&gokTut.step===1)setTimeout(()=>{if(gokTut&&gokTut.step===1)tutMeteor();},700);
 }
 function tutTick(now){
@@ -316,15 +317,12 @@ function tutTick(now){
   const age=now-gokTut.t;
   if(gokTut.step===2&&!Composite.allBodies(engine.world).some(b=>b.plugin?.tier===GOK0+gokTut.src))tutStep(3);
   else if(gokTut.step===2&&age>25000)tutStep(3);     // gök metaline ulaşılamıyorsa (iri metalin altında) ilerle
-  if(gokTut.step===4&&starTimer)tutStep(5);          // oluk doldu: göktaşı kendiliğinden geliyor
-  if(gokTut.step===5&&age>7000)tutEnd();
 }
 function tutTap(p){
   if(!gokTut)return false;
   if(!tutPanelHit(p))return false;
   if(tutSkipHit(p)){tutEnd();return true;}          // sağ üstteki "GEÇ"
-  if(gokTut.step===5){tutEnd();return true;}
-  return false;                                     // 1–4: panel dokunuşu engellemez, oyuncu oynamaya devam eder
+  return false;                                     // 1–3: panel dokunuşu engellemez, oyuncu oynamaya devam eder
 }
 function drawGokTut(now){
   if(!gokTut||cine)return;
@@ -332,11 +330,9 @@ function drawGokTut(now){
   let title='',body='';
   const src=gokTut.src>=0?TIERS[gokTut.src].n:'';
   const gok=gokTut.src>=0?TIERS[GOK0+gokTut.src].n:'';
-  if(st===1){title='GÖKTAŞI GELİYOR';body='İşaretli metale düşecek. Göktaşı değdiği metali gök metaline çevirir.';}
-  if(st===2){title=gok.toLocaleUpperCase('tr-TR')+' DOĞDU';body=`Bu bir gök metali. Şimdi bir ${src} bırak ve ona değdir: gök metali kendi klasik eşini yiyerek büyür.`;}
-  if(st===3){title='GÖKTAŞINI SEN DÜŞÜR';body=gokTut.called?'Göktaşı düşüyor… dokunduğun yerdeki metali çevirecek.':'Parlayan GÖKTAŞI butonuna bas, sonra çevirmek istediğin bir klasik metale dokun. Bedeli 75 ısı.';}
-  if(st===4){title='GÖKTAŞI OLUĞU';body='Skorun altındaki oluk birleşmelerle ve zamanla dolar; dolunca göktaşı kendiliğinden düşer. Birkaç birleşme yap ve oluğu doldur.';}
-  if(st===5){title='HAZIRSIN';body='Gök metallerini büyütüp Meteor Kalbi\'ne ulaş. Hangi metal neyle birleşir: soldaki element merdivenine dokun.';}
+  if(st===1){title='GÖKTAŞI GELİYOR';body='Değdiği metali gök metaline çevirir.';}
+  if(st===2){title=gok.toLocaleUpperCase('tr-TR')+' DOĞDU';body=`Üstüne bir ${src} bırak, büyüsün.`;}
+  if(st===3){title='GÖKTAŞINI SEN DÜŞÜR';body=gokTut.called?'Dokunduğun metale düşüyor.':'GÖKTAŞI\'na bas, sonra bir metale dokun.';}
   // hedef vurgusu
   if(st===2){
     const g=Composite.allBodies(engine.world).find(b=>b.plugin?.tier===GOK0+gokTut.src);
@@ -350,16 +346,7 @@ function drawGokTut(now){
       ctx.restore();
     }
   }
-  if(st===4){                                       // oluğu çerçevele
-    ctx.save();ctx.strokeStyle=`rgba(255,200,120,${.5+.5*pulse})`;ctx.lineWidth=2;
-    roundRect(ctx,12,77,196,36,6);ctx.stroke();ctx.restore();
-  }
-  let py=null;
-  if(st===2){                                       // panel hedefi kapatmasın: hedef üstteyse alta
-    const g=Composite.allBodies(engine.world).find(b=>b.plugin?.tier===GOK0+gokTut.src);
-    py=g&&g.position.y<(LINE_Y+FLOOR_Y)/2?'bottom':LINE_Y+40;
-  }
-  drawTutPanel(title,body,`${st}/5`,st===5,py);
+  drawTutPanel(title,body,`${st}/3`,false,LINE_Y+34);   // sabit yer: zıplayan panel göz yoruyordu
 }
 function meteorHeart(x,y){
   score+=1000;scorePunch=1;
@@ -370,12 +357,12 @@ function meteorHeart(x,y){
   if(score>best){best=score;saveBest(best);}
 }
 
-/* ══════════ OYNARKEN ÖĞRETME: eş işaretleri ve keşif balonu ══════════
+/* ══════════ OYNARKEN ÖĞRETME: eş işaretleri ══════════
    · drawMergeHints: elindeki metalin potada birleşebileceği her cisim
      kesik halkayla parlar (Gök: aynı klasik + kendi gök karşılığı;
      Buzul: donmamış aynı metal, kristal için işleyebileceği metaller).
-   · drawGokDiscover: bir gök metali ilk kez potada görününce yanında
-     balon açılır: neyle birleşir, neye dönüşür. Her tür bir kez (gok_seen). */
+   Yeni gök metali balonu (1.3.1'e kadar) kaldırıldı: metallerin üstüne
+   açılıp oyunu kapatıyordu. Neyle birleşir: sol merdiven → element kartı. */
 function mergePartners(t,b){
   const bt=b.plugin.tier;
   if(b.isStatic||b.plugin.dead||b.plugin.frozen||bt===undefined||bt<0)return false;
@@ -398,55 +385,4 @@ function drawMergeHints(now){
     ctx.beginPath();ctx.arc(x,y,r+5,0,7);ctx.stroke();
   }
   ctx.restore();
-}
-let gokDisc=null;
-const gokSeen=()=>new Set((Store.get('gok_seen')||'').split(',').filter(Boolean).map(Number));
-function drawChip(x,y,t,r=8){
-  const T=TIERS[t];
-  const g=ctx.createRadialGradient(x-r*.35,y-r*.4,1,x,y,r);
-  g.addColorStop(0,'#ffffff');g.addColorStop(.45,T.c);g.addColorStop(1,'#0b0a16');
-  ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();
-  ctx.font=`600 ${Math.round(r*.95)}px ${F_M}`;ctx.textAlign='center';ctx.textBaseline='middle';
-  ctx.fillStyle='#fff';ctx.fillText(T.s,x,y+.5);ctx.textBaseline='alphabetic';ctx.textAlign='left';
-}
-function drawGokDiscover(now){
-  if(!evolvedShown()||gameOver||cineFrozen()||gokTut)return;
-  if(gokDisc){
-    const b=gokDisc.b,age=now-gokDisc.t0;
-    if(age>6000||!Composite.allBodies(engine.world).includes(b)){gokDisc=null;return;}
-    const t=gokDisc.t,top=t===GOK0+10,cls=t-GOK0;
-    const a=Math.min(1,age/250)*Math.min(1,(6000-age)/400);
-    const bw=W-2*inset-12,bh=78,r=bodyRadius(b);
-    const bx=(W-bw)/2;
-    let by=b.position.y-r-bh-14,below=false;
-    if(by<LINE_Y+6){by=b.position.y+r+14;below=true;}
-    ctx.save();ctx.globalAlpha=a;
-    roundRect(ctx,bx,by,bw,bh,4);ctx.fillStyle='rgba(20,16,30,.94)';ctx.fill();
-    ctx.strokeStyle=TIERS[t].c;ctx.lineWidth=1.5;ctx.stroke();
-    const px=Math.max(bx+14,Math.min(bx+bw-14,b.position.x));   // balon kuyruğu cisme bakar
-    ctx.fillStyle='rgba(20,16,30,.94)';ctx.beginPath();
-    if(below){ctx.moveTo(px-7,by+1);ctx.lineTo(px+7,by+1);ctx.lineTo(px,by-8);}else{ctx.moveTo(px-7,by+bh-1);ctx.lineTo(px+7,by+bh-1);ctx.lineTo(px,by+bh+8);}
-    ctx.fill();
-    ctx.font=`400 12px ${F_S}`;ctx.letterSpacing='1.5px';
-    dropText('YENİ GÖK METALİ · '+TIERS[t].n.toLocaleUpperCase('tr-TR'),bx+12,by+19,'#FFD9A8');ctx.letterSpacing='0px';
-    // satırlar soldan sağa akar: metin ve rozetler sırayla yerleşir
-    const row=(y,parts)=>{let x=bx+12;ctx.font=`500 11px ${F_M}`;
-      for(const q of parts){
-        if(typeof q==='number'){x+=9;drawChip(x,y,q,9);x+=9+5;ctx.font=`500 11px ${F_M}`;}
-        else{const c=q[1]||'#cbbda6';dropText(q[0],x,y+4,c);x+=ctx.measureText(q[0]).width+6;}
-      }};
-    row(by+40,[['Eşi:'],t,[TIERS[t].n,'#e9dcc6'],['veya'],cls,[TIERS[cls].n,'#e9dcc6']]);
-    if(top)row(by+62,[['Birleşince:'],['patlama · +1.000','#ffb27a']]);
-    else row(by+62,[['Birleşince:'],t+1,[TIERS[t+1].n,'#ffd9a8']]);
-    ctx.restore();
-    return;
-  }
-  const seen=gokSeen();
-  for(const b of Composite.allBodies(engine.world)){
-    const t=b.plugin?.tier;
-    if(!isGok(t)||seen.has(t)||b.plugin.dead)continue;
-    gokDisc={b,t,t0:now};seen.add(t);Store.set('gok_seen',[...seen].join(','));
-    beep(880,.18,'sine',.05);
-    break;
-  }
 }

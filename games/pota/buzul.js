@@ -29,6 +29,8 @@ const BUZ_GUIDE={
     <p class="el-note">Buz Kristali hiçbir şeyle birleşmez. Değdiği metali bir üst metale çevirir ama dondurur:</p>
     ${elEq(KRISTAL,3,4)}
     <p class="el-note">Donmuş metal çözülene kadar birleşmez. Platin'e etki etmez: Yıldız Çeliği kristalle yapılamaz.</p>`,
+  card:()=>({html:`${elEq(KRISTAL,3,4)}`,
+    rules:['Döküm\'ün birleşmeleri aynen geçerli: aynı iki metal bir üst metal olur.','Buz Kristali birleşmez; değdiği metali bir üst metale çevirir ama dondurur. Platin\'e işlemez.','Donmuş metal, yakındaki bir birleşmenin ısısıyla çözülür.']}),
   lead:'İlk Yıldız Çeliği ocağın son ateşini yutar; ocak söner, pota bir buz mağarasına döner. Bu çağda acele etmek gerekir: bekleyen metal donar.',
   goal:'Hedef: tepedeki buzulu üç çatlakla kır. <b>GÜMÜŞ → ALTIN → YILDIZ ÇELİĞİ</b>. Üçüncü çatlakta buzul çöker ve gök yarılır.',
   rules:[
