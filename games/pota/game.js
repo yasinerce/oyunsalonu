@@ -1513,13 +1513,30 @@ document.getElementById('resume').onclick=()=>{
 };
 /* Yeniden başlat: skoru silen bir eylem yanlış dokunuşla tetiklenmemeli,
    o yüzden tek onay adımı var. Onay, perde her açıldığında sıfırlanır. */
-document.getElementById('p-restart').onclick=()=>{
+/* Ana menü: oyunu bırakıp başlangıç perdesine (tür seçimi) döner. Oyun
+   ortasındaysa aynı onay adımı sorulur; oyun bitmişse doğrudan döner. */
+let onayIs='restart';
+function onaySor(is){
+  onayIs=is;
+  const y=document.getElementById('p-yes');
+  y.textContent=is==='menu'?L('Evet, menüye dön','Yes, go to menu'):L('Evet, yeniden başlat','Yes, restart');
   document.getElementById('p-confirm').style.display='block';
-};
+}
+function anaMenu(){
+  ++gunlukJeton;++tabloJeton;
+  paused=true;started=false;gameOver=false;ending=0;
+  pausedEl.classList.remove('show');over.classList.remove('show');boardEl.classList.remove('show');
+  setMode(mode);
+  startEl.classList.add('show');
+  document.getElementById('begin').focus({preventScroll:true});
+}
+document.getElementById('p-restart').onclick=()=>onaySor('restart');
+document.getElementById('p-menu').onclick=()=>onaySor('menu');
+document.getElementById('o-menu').onclick=anaMenu;
 document.getElementById('p-yes').onclick=()=>{
   document.getElementById('p-confirm').style.display='none';
   pausedEl.classList.remove('show');
-  reset();
+  if(onayIs==='menu')anaMenu();else reset();
 };
 /* Mobil tarayıcılar (özellikle iOS/WebKit) arka plandaki sekmenin ekran dışı tuvallerini
    bellekten atabiliyor: geri dönünce küreler, pota içi ve paneller boş çiziliyordu.
