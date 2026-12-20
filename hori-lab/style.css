@@ -98,3 +98,6 @@ body.compact-landscape{--hud-tools:128px}body.compact-landscape.hub-mode{--hud-t
 
 /* v20 · Okunmaz ol: okunma göstergesi ve şaşkınlık */
 .shell{flex-wrap:wrap}#read-label{flex-basis:100%;margin-left:16px;color:#c7b5ed;opacity:.85;white-space:nowrap}#read-label.hot{color:#ff8a8a;opacity:1}
+
+/* Dil düğmesi yalnızca menüde; portal modunda salon izleri gizli. */
+#lang{padding:6px 4px;font-size:10px;letter-spacing:.14em}body.playing #lang,body.hub-mode #lang{display:none}body.portal .wordmark span{display:none}
