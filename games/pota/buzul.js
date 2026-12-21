@@ -11,7 +11,7 @@
    · Birleşme ısısı çevredeki buzu çözer; çözülen metal 1 sn içinde
      birleşirse "Çözülme zinciri" ×2 puan verir.
    · 1. çatlak: buz sarkıtı + kaygan buz. 2. çatlak: tipi.
-   · Buz Kristali (KRISTAL): değdiği metali dondurur (1.4.6'dan beri yükseltmez).
+   · Buz Kristali (KRISTAL): değdiği metali dondurur (1.5.1'den beri yükseltmez).
    · Yetenekler: ERİT (buzu çözer), KIR (buzu/sarkıtı kırar), KOR (köz).
    · Düşme: kayan pencere (BUZ_WINDOW), çatlak başına bir basamak yukarı.
 
@@ -243,7 +243,7 @@ function buzKorAt(p){
   Composite.add(engine.world,b);buzKor=b;
   blooms.push({x,y,r:30,t:0});beep(160,.4,'sawtooth',.08);toast(L('KOR','EMBER'));syncTools();
 }
-/* Buz Kristali (1.4.6): değdiği metali olduğu yerde dondurur, metali
+/* Buz Kristali (1.5.1): değdiği metali olduğu yerde dondurur, metali
    değiştirmez, puan vermez, çatlak açmaz. Eskiden bir üst metale çeviriyordu;
    bu, buzulu kristalle kolayca kırdırıyordu. Artık bir araç: kayan metali
    sabitlemek ya da çözülme zinciri (×2) kurmak için.                       */
