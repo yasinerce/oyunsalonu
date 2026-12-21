@@ -11,7 +11,7 @@
    · Birleşme ısısı çevredeki buzu çözer; çözülen metal 1 sn içinde
      birleşirse "Çözülme zinciri" ×2 puan verir.
    · 1. çatlak: buz sarkıtı + kaygan buz. 2. çatlak: tipi.
-   · Buz Kristali (KRISTAL): değdiği metali bir üste çıkarır ve dondurur.
+   · Buz Kristali (KRISTAL): değdiği metali dondurur (1.5.1'den beri yükseltmez).
    · Yetenekler: ERİT (buzu çözer), KIR (buzu/sarkıtı kırar), KOR (köz).
    · Düşme: kayan pencere (BUZ_WINDOW), çatlak başına bir basamak yukarı.
 
@@ -24,31 +24,29 @@ let buzulOn=false,buzCine=null,snow=[];
 /* ── Oynanış rehberindeki bölüm (openGuide, game.js) ──────────────── */
 const BUZ_GUIDE={
   key:'buzul',accent:'#9fd8f0',eyebrow:L('2. çağ','2nd age'),title:L('BUZUL ÇAĞI','ICE AGE'),
-  elements:()=>`<p class="el-note">${L('Döküm\'ün metalleri ve birleşme kuralı aynen geçerli. Bu çağa özel tek yeni element var:','Foundry metals and merging still apply. This age adds a single new element:')}</p>
+  elements:()=>`<p class="el-note">${L('Döküm\'ün metalleri ve birleşme kuralı aynen geçerli. Tek yeni parça:','Foundry metals and merging still apply. One new piece:')}</p>
     <div class="el-chain">${elName(KRISTAL)}</div>
-    <p class="el-note">${L('Buz Kristali hiçbir şeyle birleşmez. Değdiği metali bir üst metale çevirir ama dondurur:','Ice Crystal never merges with anything. It upgrades the metal it touches but freezes it:')}</p>
-    ${elEq(KRISTAL,3,4)}
-    <p class="el-note">${L('Donmuş metal çözülene kadar birleşmez. Platin\'e etki etmez: Yıldız Çeliği kristalle yapılamaz.','Frozen metal won’t merge until it thaws. It has no effect on Platinum: Star Steel can’t be made with a crystal.')}</p>`,
-  card:()=>({html:`${elEq(KRISTAL,3,4)}`,
-    rules:[L('Döküm\'ün birleşmeleri aynen geçerli: aynı iki metal bir üst metal olur.','Foundry merging still applies: two identical metals become the next metal.'),L('Buz Kristali birleşmez; değdiği metali bir üst metale çevirir ama dondurur. Platin\'e işlemez.','Ice Crystal never merges; it upgrades the metal it touches but freezes it. It does not work on Platinum.'),L('Donmuş metal, yakındaki bir birleşmenin ısısıyla çözülür.','A frozen metal thaws from the heat of a nearby merge.')]}),
-  lead:L('İlk Yıldız Çeliği ocağın son ateşini yutar; ocak söner, pota bir buz mağarasına döner. Bu çağda acele etmek gerekir: bekleyen metal donar.','The first Star Steel swallows the furnace’s last fire; it goes out and the crucible turns into an ice cave. Hurry in this age: idle metal freezes.'),
-  goal:L('Hedef: tepedeki buzulu üç çatlakla kır. <b>GÜMÜŞ → ALTIN → YILDIZ ÇELİĞİ</b>. Üçüncü çatlakta buzul çöker ve gök yarılır.','Goal: break the glacier above with three cracks. <b>SILVER → GOLD → STAR STEEL</b>. On the third crack the glacier collapses and the sky splits.'),
+    <p class="el-note">${L('Buz Kristali birleşmez, metali değiştirmez. Değdiği metali olduğu yerde dondurur. Donan metal yanında bir birleşme olunca çözülür.','Ice Crystal never merges and doesn’t change a metal. It freezes the metal it touches in place. The metal thaws when a merge happens next to it.')}</p>`,
+  card:()=>({html:`<div class="el-chain">${elName(KRISTAL)}</div>`,
+    rules:[L('Aynı iki metal yine bir üst metal olur.','Two identical metals still become the next metal.'),L('Buz Kristali değdiği metali dondurur, başka bir şey yapmaz.','Ice Crystal freezes the metal it touches, nothing else.'),L('Donmuş metal, yanındaki bir birleşmeyle çözülür.','A frozen metal thaws when a merge happens next to it.')]}),
+  lead:L('Ocak söndü, pota buz tuttu. Bu çağda acele et: bekleyen metal donar.','The furnace is out and the crucible has iced over. Hurry: idle metal freezes.'),
+  goal:L('Hedef: buzulu üç çatlakla kır. <b>GÜMÜŞ → ALTIN → YILDIZ ÇELİĞİ</b>. Üçüncüsünde buzul çöker, gök yarılır.','Goal: break the glacier with three cracks. <b>SILVER → GOLD → STAR STEEL</b>. On the third it collapses and the sky splits.'),
   rules:[
-    ['❄',L('Donma','Freezing'),L('Yerleşip kıpırdamayan metal 16 saniyede donar. Üstündeki buz halkası dolarak uyarır. Donmuş metal birleşmez ama taşma çizgisinde sayılır.','A settled metal that stays still freezes in 16 seconds. The ice ring on it fills up as a warning. Frozen metal never merges but still counts at the overflow line.')],
-    ['♨',L('Çözülme','Thawing'),L('Bir birleşmenin ısısı yakınındaki buzu çözer. Çözülen metal hemen eşiyle birleşirse puan ×2 (çözülme zinciri).','A merge’s heat thaws nearby ice. If a thawed metal merges with its twin right away, points are ×2 (thaw chain).')],
-    ['°',L('Soğuk','Cold'),L('Isı saniyede 1 düşer, birleşmeler doldurur. Isı sıfıra inerse metaller daha hızlı (yaklaşık 11 sn) donar.','Heat drops by 1 per second and merges refill it. At zero heat metals freeze faster (about 11 s).')],
-    ['◆',L('Buz Kristali','Ice Crystal'),L('Her 9 dökümde bir sıraya gelir. Değdiği metali bir üst metale çevirir ama dondurur. Platin\'e işlemez.','Comes up every 9 drops. Upgrades the metal it touches but freezes it. It does not work on Platinum.')],
-    ['▤',L('Düşme sırası','Drop order'),L('Her an yalnızca 4 metal gelir: başta Kum, Cevher, Kurşun, Bakır. Her çatlakta sıra bir basamak büyür.','Only 4 metals drop at a time: Sand, Ore, Lead, Copper at first. Each crack shifts the set one step up.')],
+    ['❄',L('Donma','Freezing'),L('Kıpırdamayan metal 16 saniyede donar; buz halkası dolarak uyarır. Donmuş metal birleşmez ama taşma çizgisinde sayılır.','Metal that stays still freezes in 16 seconds; its ice ring fills as a warning. Frozen metal never merges but counts at the overflow line.')],
+    ['♨',L('Çözülme','Thawing'),L('Birleşmenin ısısı yanındaki buzu çözer. Çözülen metal hemen eşiyle birleşirse puan ×2.','A merge’s heat thaws the ice next to it. If a thawed metal merges with its twin right away, points are ×2.')],
+    ['°',L('Soğuk','Cold'),L('Isı saniyede 1 düşer, birleşmeler doldurur. Isı biterse metaller daha hızlı donar (11 sn).','Heat drops 1 per second; merges refill it. With no heat, metals freeze faster (11 s).')],
+    ['◆',L('Buz Kristali','Ice Crystal'),L('9 dökümde bir gelir. Değdiği metali olduğu yerde dondurur. Kayan bir metali sabitlemek ya da ×2 çözülme zinciri kurmak için kullan.','Comes every 9 drops. Freezes the metal it touches in place. Use it to pin a rolling metal or set up a ×2 thaw chain.')],
+    ['▤',L('Düşme sırası','Drop order'),L('Aynı anda 4 metal gelir: başta Kum, Cevher, Kurşun, Bakır. Her çatlakta bir basamak büyür.','4 metals drop at a time: Sand, Ore, Lead, Copper at first. Each crack shifts them one step up.')],
   ],
   tools:[
-    [L('ERİT','MELT'),L('30 ısı','30 heat'),L('Dokunduğun buzu ve çevresini çözer.','Thaws the ice you tap and its surroundings.')],
-    [L('KIR','BREAK'),L('40 ısı','40 heat'),L('Buzu ya da sarkıtı parçalar; donmuş metal bir alt metale düşer.','Shatters ice or an icicle; a frozen metal drops one tier.')],
-    [L('KOR','EMBER'),L('60 ısı','60 heat'),L('12 sn yanan köz bırakır; çevresinde hiçbir şey donmaz.','Leaves an ember that burns for 12 s; nothing freezes around it.')],
+    [L('ERİT','MELT'),L('30 ısı','30 heat'),L('Dokunduğun buzu ve çevresini çözer.','Thaws the ice you tap and around it.')],
+    [L('KIR','BREAK'),L('40 ısı','40 heat'),L('Buzu ya da sarkıtı kırar. Donmuş metal bir alt metale iner.','Breaks ice or an icicle. A frozen metal drops one tier.')],
+    [L('KOR','EMBER'),L('60 ısı','60 heat'),L('12 sn yanan bir köz bırakır. Çevresinde hiçbir şey donmaz.','Leaves an ember for 12 s. Nothing freezes around it.')],
   ],
   nextTitle:L('Buzul çatladıkça','As the glacier cracks'),
   next:[
-    ['1',L('Gümüş · buz sarkıtı','Silver · icicles'),L('Tavandan sarkıt düşer; tam bir metalin üstüne gelirse onu dondurur. Donmuş metallerin üstü kayganlaşır.','Icicles fall from the ceiling; one landing right on a metal freezes it. Frozen metals get slippery on top.')],
-    ['2',L('Altın · tipi','Gold · blizzard'),L('Rüzgâr havadaki metali yana savurur. Yönü 2 saniye önceden rozetle görünür.','Wind pushes falling metal sideways. A badge shows its direction 2 seconds ahead.')],
+    ['1',L('Gümüş · buz sarkıtı','Silver · icicles'),L('Tavandan sarkıt düşer, değdiği metali dondurur. Donmuş metallerin üstü kayganlaşır.','Icicles fall and freeze the metal they hit. Frozen metals turn slippery on top.')],
+    ['2',L('Altın · tipi','Gold · blizzard'),L('Rüzgâr düşen metali yana savurur. Yönü 2 saniye önce rozette görünür.','Wind pushes falling metal sideways. A badge shows its direction 2 seconds ahead.')],
   ],
 };
 
@@ -193,9 +191,11 @@ function spawnIcicle(x){
   noise(.3,.08,3000);
 }
 function buzHit(a,b){
-  for(const [k,o] of [[a,b],[b,a]]){                 // Buz Kristali: değdiği metali bir üste çıkarır, dondurur
+  for(const [k,o] of [[a,b],[b,a]]){                 // Buz Kristali: değdiği metali dondurur (yükseltmez)
     if(k.plugin?.tier!==KRISTAL||k.plugin.used||!buzLive())continue;
-    if(!o.plugin||!(o.plugin.tier>=0&&o.plugin.tier<MAXT-1)||o.plugin.dead)continue;   // duvar/zemin: tier yok
+    if(!o.plugin||!(o.plugin.tier>=0)||o.plugin.tier===KRISTAL||o.plugin.dead||o.plugin.frozen||o.isStatic)continue;   // duvar/zemin: tier yok
+    // Sarkıttaki gibi: çizginin üstünde dondurmak kaçışı olmayan oyun sonu olur.
+    if(o.position.y-bodyRadius(o)<=LINE_Y+8)continue;
     k.plugin.used=true;buzQ.push(['kristal',k,o]);
   }
   for(const [m,o] of [[a,b],[b,a]]){
@@ -243,20 +243,20 @@ function buzKorAt(p){
   Composite.add(engine.world,b);buzKor=b;
   blooms.push({x,y,r:30,t:0});beep(160,.4,'sawtooth',.08);toast(L('KOR','EMBER'));syncTools();
 }
+/* Buz Kristali (1.5.1): değdiği metali olduğu yerde dondurur, metali
+   değiştirmez, puan vermez, çatlak açmaz. Eskiden bir üst metale çeviriyordu;
+   bu, buzulu kristalle kolayca kırdırıyordu. Artık bir araç: kayan metali
+   sabitlemek ya da çözülme zinciri (×2) kurmak için.                       */
 function kristalApply(k,o){
   const W_=Composite.allBodies(engine.world);
   if(!W_.includes(k)||!W_.includes(o)||o.plugin.dead)return;
-  const{x,y}=o.position,nt=o.plugin.tier+1;
   iceShards(k.position.x,k.position.y,15,10);
-  Composite.remove(engine.world,[k,o]);
-  const nb=orb(x,y,nt);nb.plugin.settled=true;
-  freezeBody(nb);
-  if(nt>peak)peak=nt;
-  score+=nt*10;scorePunch=1;
-  floats.push({x,y:y-TIERS[nt].r-6,txt:L('KRİSTAL ▸ ','CRYSTAL ▸ ')+TIERS[nt].n.toLocaleUpperCase(LOC),t:0,c:'#BFEFFF'});
-  blooms.push({x,y,r:TIERS[nt].r,t:0});beep(1200,.25,'sine',.08);beep(1800,.3,'sine',.05);
+  Composite.remove(engine.world,k);
+  if(!o.plugin.frozen&&!o.isStatic)freezeBody(o);
+  const{x,y}=o.position;
+  floats.push({x,y:y-bodyRadius(o)-6,txt:L('DONDU','FROZEN'),t:0,c:'#BFEFFF'});
+  beep(1200,.25,'sine',.08);beep(1800,.3,'sine',.05);
   buzTutOn('kristal');
-  if(buzGoal()>=0&&nt>=buzGoal())buzCrack(x,y);
 }
 function stepBuzul(){
   while(buzQ.length){                                   // çarpışma olayında değil, adım bitince uygula
@@ -440,7 +440,7 @@ function buzTutTap(p){
 function buzTutTarget(){                                // vurgulanacak cisim
   const bs=Composite.allBodies(engine.world).filter(b=>b.plugin&&b.plugin.tier>=0&&b.plugin.tier!==KRISTAL&&!b.plugin.dead);
   if(buzTut.step===2)return bs.find(b=>b.plugin.frozen);
-  if(buzTut.step===3)return bs.filter(b=>!b.plugin.frozen&&b.plugin.tier<MAXT-1).sort((a,b)=>a.position.y-b.position.y)[0];
+  if(buzTut.step===3)return bs.filter(b=>!b.plugin.frozen).sort((a,b)=>a.position.y-b.position.y)[0];
   if(buzTut.step===1)return bs.filter(b=>!b.plugin.frozen&&(b.plugin.cold||0)>.05).sort((a,b)=>(b.plugin.cold||0)-(a.plugin.cold||0))[0];
   return null;
 }
@@ -448,10 +448,10 @@ function drawBuzTut(now){
   if(!buzTut||buzCineFrozen())return;
   const st=buzTut.step,pulse=.5+.5*Math.sin(now*.008);
   const T=[null,
-    [L('DONMA','FREEZING'),L('Bir metal bırak ve bekle. Kıpırdamayan metal soğur: üstündeki buz halkası dolunca donar.','Drop a metal and wait. Metal that stays still cools down: it freezes when its ice ring fills.')],
-    [L('BUZU ÇÖZ','THAW THE ICE'),L('Donmuş metal birleşmez. Yanında bir birleşme yap ya da ERİT\'e basıp buza dokun.','Frozen metal never merges. Make a merge next to it, or press MELT and tap the ice.')],
-    [L('BUZ KRİSTALİ','ICE CRYSTAL'),L('Sıradaki parça Buz Kristali. Bir metalin üstüne bırak: onu bir üst metale çevirir ama dondurur.','The next piece is an Ice Crystal. Drop it on a metal: it upgrades it but freezes it.')],
-    [L('HEDEF','GOAL'),L('Buzulu üç çatlakla kır: Gümüş, Altın, Yıldız Çeliği. Çatlaklar yeni kurallar açar. Elementler ve kurallar: soldaki merdivene dokun.','Break the glacier with three cracks: Silver, Gold, Star Steel. Cracks bring new rules. For elements and rules, tap the ladder on the left.')],
+    [L('DONMA','FREEZING'),L('Bir metal bırak, bekle. Buz halkası dolunca donar.','Drop a metal and wait. It freezes when its ice ring fills.')],
+    [L('BUZU ÇÖZ','THAW THE ICE'),L('Donmuş metal birleşmez. Yanında birleştir ya da ERİT ile buza dokun.','Frozen metal won’t merge. Merge next to it, or use MELT on the ice.')],
+    [L('BUZ KRİSTALİ','ICE CRYSTAL'),L('Kristali bir metalin üstüne bırak: o metali yerinde dondurur.','Drop the crystal on a metal: it freezes that metal in place.')],
+    [L('HEDEF','GOAL'),L('Buzulu kır: Gümüş, Altın, Yıldız Çeliği. Kurallar için soldaki merdiven.','Break the glacier: Silver, Gold, Star Steel. Rules: the ladder on the left.')],
   ][st];
   const tg=buzTutTarget();
   if(tg){
@@ -525,9 +525,9 @@ function eraCard(a,cy,title,l1,l2){
   ctx.textAlign='left';ctx.restore();
 }
 const BUZ_CARDS=[
-  [L('BUZUL ÇAĞI','ICE AGE'),L('ocak söndü · bekleyen metal donar','the furnace is out · idle metal freezes'),L('hedef GÜMÜŞ · şimdi oynayarak öğren','goal SILVER · learn by playing')],
-  [L('BUZUL ÇATLADI 1/3','GLACIER CRACKED 1/3'),L('buz sarkıtları düşmeye başladı','icicles have started falling'),L('donmuş metalin üstü kaygan · döküm bir basamak büyüdü · hedef ALTIN','frozen metal is slippery · drops grew one step · goal GOLD')],
-  [L('BUZUL ÇATLADI 2/3','GLACIER CRACKED 2/3'),L('tipi başladı: rüzgâr düşen metali savurur','the blizzard began: wind pushes falling metal'),L('döküm bir basamak daha büyüdü · hedef YILDIZ ÇELİĞİ','drops grew one more step · goal STAR STEEL')],
+  [L('BUZUL ÇAĞI','ICE AGE'),L('ocak söndü · bekleyen metal donar','the furnace is out · idle metal freezes'),L('hedef GÜMÜŞ','goal SILVER')],
+  [L('BUZUL ÇATLADI 1/3','GLACIER CRACKED 1/3'),L('tavandan sarkıt düşüyor','icicles are falling'),L('donmuş metal kaygan · gelen metaller büyüdü · hedef ALTIN','frozen metal is slippery · bigger metals drop · goal GOLD')],
+  [L('BUZUL ÇATLADI 2/3','GLACIER CRACKED 2/3'),L('tipi: rüzgâr düşen metali savurur','blizzard: wind pushes falling metal'),L('gelen metaller yine büyüdü · hedef YILDIZ ÇELİĞİ','bigger metals again · goal STAR STEEL')],
   [L('BUZUL KIRILDI','GLACIER BROKEN'),L('bütün buzlar parçalandı','all the ice shattered'),L('gök yarılıyor…','the sky is splitting…')],
 ];
 function drawBuzulCine(now){
