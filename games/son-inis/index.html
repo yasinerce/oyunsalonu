@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><title>Son İniş</title>
+<meta name="claude:search" content="Son İniş, tarayıcıda oynanan Türkçe 3D korku asansör oyunu. On bir gece ve sonsuz mod var; dedektif gecelerinde oyuncu soru sorar, kamerayla ve kayıtla sahtekârı bulur. Oyuncu 40. kattan zemine iner, koridordan gelenin insan olup olmadığına bakar ve kapıyı kapatır. Last Elevator tarzı, kapı kapatma ve anomali bulma oyunu; gerçekçi karakterler, karanlık koridorlar, fener.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#efe6d2;--red:#d8361f;--lamp:#ffcf8a}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#050505;color:var(--ink);font:600 18px/1.4 "Saira Condensed","Arial Narrow",sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:none}
+button:focus-visible{outline:3px solid var(--lamp);outline-offset:3px}
+.pad{position:fixed;inset:0;padding:max(18px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+[id=title],#hud,#end,#brief{display:none}[data-s=brief] #brief{display:grid}
+[data-s=title] #title,[data-s=load] #title{display:flex}[data-s=play] #hud{display:block}[data-s=end] #end{display:flex}
+#title{flex-direction:column;justify-content:flex-end;gap:16px;background:linear-gradient(#0000 35%,#050505d9 88%)}
+h1{font-size:clamp(64px,15vw,168px);font-weight:800;line-height:.84;letter-spacing:-.015em;text-transform:uppercase;text-shadow:0 4px 40px #000a}
+#title p{max-width:34em;font-size:clamp(17px,2.2vw,21px);text-shadow:0 1px 8px #000}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.go{background:var(--red);color:#fff;font-weight:700;font-size:23px;padding:12px 30px;min-height:54px;border-radius:4px}
+.go:hover{background:#ee452c}.go:disabled{background:#3a3532;color:#a59c8c;cursor:default}
+.seg{display:flex;border-radius:4px;overflow:hidden;background:#0009}.seg button{background:none;padding:12px 18px;min-height:54px;color:#c4baa6}.seg [aria-pressed=true]{background:var(--ink);color:#17130c}
+#load{position:relative;height:4px;width:min(340px,80vw);background:#fff2;overflow:hidden;font-size:17px}#load:not(:has(#bar)){height:auto;background:none;width:auto}#bar{height:100%;background:var(--red);transform:scaleX(0);transform-origin:0 0;transition:transform .2s}[data-s=title] #load{visibility:hidden}
+.keys{font-weight:500;color:#cfc5b0;font-size:16px!important}
+#hud{pointer-events:none}#hud button{pointer-events:auto}
+#top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+#fl{font-size:17px;line-height:1;text-shadow:0 1px 6px #000}#floor{display:block;font-size:62px;font-weight:800;line-height:.9;font-variant-numeric:tabular-nums}
+#who{text-align:right;text-shadow:0 1px 6px #000}#faces{display:grid;grid-template-columns:repeat(5,38px);gap:4px;margin-top:5px;justify-content:end}
+#faces i{width:38px;height:38px;border-radius:3px;background:#111 center/cover;filter:grayscale(1) brightness(.33);transition:filter .5s}#faces .in{filter:none;box-shadow:0 0 0 2px var(--lamp)}#faces .out{filter:grayscale(1) brightness(.4) sepia(1) hue-rotate(-50deg) saturate(5)}
+#msg{position:absolute;left:0;right:0;top:27%;text-align:center;font-size:clamp(24px,4.4vw,36px);font-weight:700;opacity:0;text-shadow:0 2px 14px #000,0 0 3px #000}#msg.show{animation:m 2.4s}#msg.bad{color:#ff7a62}
+@keyframes m{0%{opacity:0;transform:translateY(8px)}10%,70%{opacity:1;transform:none}100%{opacity:0}}
+#tip{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(max(20px,env(safe-area-inset-bottom)) + 118px);width:max-content;max-width:86vw;text-align:center;font-size:20px;text-shadow:0 1px 8px #000,0 0 3px #000}
+#ctl{position:absolute;left:20px;right:20px;bottom:max(20px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:flex-end}
+#close,#bat{border-radius:50%;display:grid;place-content:center;justify-items:center;line-height:1.05;font-weight:700}
+#close{width:108px;height:108px;font-size:21px;color:#fff;background:radial-gradient(circle at 40% 32%,#ef5a3f,#b52613 62%,#7c150a);box-shadow:0 0 0 5px #8d8a84,0 0 0 8px #2b2a28,0 10px 26px #000b,inset 0 3px 6px #ffffff50;transition:transform .08s,filter .2s}
+#close:disabled{filter:grayscale(.85) brightness(.55)}#close.hit,#close:active{transform:scale(.93)}#close.no{transform:translateX(4px)}
+#close svg{width:40px;height:24px}
+#bat{width:84px;height:84px;font-size:18px;background:radial-gradient(circle,#1c1b19 60%,#0000 61%),conic-gradient(var(--lamp) calc(var(--b,1)*360deg),#4a4640 0);box-shadow:0 8px 20px #000a}#bat:active{color:var(--lamp)}
+#snd{position:fixed;right:20px;top:max(16px,env(safe-area-inset-top));background:#0007;border-radius:4px;padding:10px 14px;min-height:44px;font-size:16px;color:#d9cfba;z-index:3}
+[data-s=play] #snd{right:auto;left:120px;top:auto;bottom:max(38px,calc(env(safe-area-inset-bottom) + 18px))}
+#end{flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:16px;overflow:auto}#end.dead{background:#060202}#end.won{justify-content:flex-end;background:linear-gradient(#0000 20%,#120d07e6 72%)}
+#end h2{font-size:clamp(44px,9vw,92px);font-weight:800;line-height:.95}#end.dead h2{color:#ff5a3d}#etext{font-size:22px;max-width:30em}
+#efaces{display:grid;grid-template-columns:repeat(5,minmax(0,84px));gap:10px}#efaces figure{font-size:15px;line-height:1.1;color:#a79d8a}#efaces i{display:block;aspect-ratio:1;border-radius:4px;background:#111 center/cover;filter:grayscale(1) brightness(.35);margin-bottom:4px}#efaces .in{color:var(--ink)}#efaces .in i{filter:none}
+#ebest{color:#cfc5b0}
+@media(max-width:560px){h1{font-size:25vw}}
+@media(min-width:900px){#title{padding:44px 56px}#faces{grid-template-columns:repeat(12,40px)}#faces i{width:40px;height:40px}}
+@media(max-height:520px){#efaces{grid-template-columns:repeat(10,minmax(0,54px))}#efaces figcaption{display:none}h1{font-size:64px}#tip{bottom:24px;max-width:50vw}}
+@media(prefers-reduced-motion:reduce){#msg.show{animation-timing-function:steps(1)}}
+.alt{background:#0009;padding:12px 18px;min-height:54px;border-radius:4px;color:var(--ink)}[hidden]{display:none!important}
+#nights{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;max-width:1080px}#nights button{background:#000a;border-radius:4px;padding:12px 14px;min-height:104px;text-align:left;font-size:20px;line-height:1.15;display:flex;flex-direction:column;gap:3px;color:var(--ink)}#nights button:not(:disabled):hover{background:var(--red);color:#fff}#nights span{font-size:16px;font-weight:500;opacity:.8}#nights :disabled{color:#8d8576;cursor:default}#nights small{font-size:15px;font-weight:500;margin-top:auto}
+.st{display:flex;gap:3px;margin-top:auto}.st svg{width:18px;height:18px;fill:#ffffff2e}.st .on{fill:var(--lamp)}#estars .st svg{width:44px;height:44px}
+#brief{place-items:center;background:#030303b8;overflow:auto;touch-action:pan-y}#note{background:#d9cfb4;color:#241c10;width:min(560px,100%);padding:26px 28px 24px;border-radius:2px;transform:rotate(-.7deg);box-shadow:0 20px 60px #000c;display:grid;gap:14px}#bn{font-size:19px;color:#9a2413}#note h2{font-size:clamp(34px,7vw,50px);font-weight:800;line-height:.95}#note ul{padding-left:20px;font-size:20px;line-height:1.3;display:grid;gap:7px}
+#ba{display:flex;gap:14px}#ba:empty{display:none}#ba figure{background:#f3ecd9;padding:7px 7px 5px;font-size:16px;line-height:1.1;text-align:center;box-shadow:0 3px 8px #0005;transform:rotate(1.6deg)}#ba figure+figure{transform:rotate(-2deg)}#ba i{display:block;width:104px;height:104px;background:#333 center/cover;margin-bottom:5px}
+#bload{height:4px;background:#0002}#bbar{height:100%;background:#9a2413;transform:scaleX(0);transform-origin:0 0;transition:transform .2s}#back{background:none;padding:12px 14px;min-height:54px;color:#4d412d}#note .go:disabled{background:#b3a88c;color:#5b5039}
+#off{margin-top:6px;font-size:16px;color:#ff9a86;display:flex;gap:5px;justify-content:flex-end;align-items:center}#off i{width:38px;height:38px;border-radius:3px;background:#111 center/cover;box-shadow:0 0 0 2px var(--red)}
+@media(max-width:860px){#nights{grid-template-columns:repeat(3,minmax(0,1fr))}#nights button{min-height:88px;padding:9px 10px;font-size:18px}}
+@media(max-height:520px){#nights button{min-height:64px;padding:7px 10px;font-size:17px}#title{gap:9px}#title p:not(.keys){display:none}#nights{grid-template-columns:repeat(6,minmax(0,1fr))}#note{padding:14px 18px;gap:8px;width:min(680px,100%)}#ba i{width:58px;height:58px}#note ul{font-size:17px}}
+#file{position:absolute;left:20px;top:112px;width:238px;background:#d9cfb4;color:#241c10;padding:12px 14px;border-radius:2px;transform:rotate(-.8deg);box-shadow:0 12px 30px #000a;font-size:17px;line-height:1.2;display:grid;grid-template-columns:auto 1fr;gap:4px 12px}
+#nights em{font-style:normal}#fp{width:84px;height:84px;background:#333 center/cover;border:4px solid #f3ecd9;box-shadow:0 2px 6px #0005}#fn{font-size:21px;font-weight:700}#fr{display:grid;grid-template-columns:auto 1fr;gap:3px 8px;margin-top:5px}#fr dt{color:#7a6a4c;font-weight:500}#fr dd{margin:0;font-weight:700}
+#fc{grid-column:1/-1;list-style:none;padding:0;display:grid;gap:3px}#fc b{color:#9a2413}#fc li{border-top:1px solid #0002;padding-top:3px}#fc .new{background:#f6e08a}
+#cctv{position:absolute;left:20px;top:300px;width:238px;border:3px solid #1b1c1c;border-radius:4px;box-shadow:0 10px 26px #000b}#feed{aspect-ratio:1.5;background:repeating-linear-gradient(#0000 0 2px,#0003 2px 3px),#12303040}#cctv span{position:absolute;left:8px;top:5px;font-size:15px;color:#d5ffe6;text-shadow:0 0 4px #000}
+#desk{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(max(20px,env(safe-area-inset-bottom)) + 6px);width:min(560px,calc(100vw - 520px));text-align:center;display:grid;gap:10px}
+#says{font-size:28px;font-weight:700;line-height:1.15;text-shadow:0 2px 12px #000,0 0 3px #000}#says small{display:block;font-size:17px;font-weight:500;color:#cfc5b0}
+#qs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}#qs button,#camb{background:#000b;border-radius:4px;padding:10px 14px;min-height:48px;font-size:18px}#qs button:hover:not(:disabled),#camb:hover{background:#2c2822}#qs :disabled{opacity:.4;cursor:default}kbd{font:inherit;font-weight:500;color:var(--lamp);margin-right:7px}
+#pw{height:4px;background:#fff3;margin:0 auto 10px;width:min(320px,100%);overflow:hidden}#pat{height:100%;background:var(--lamp);transform-origin:0 0}
+#ctl{gap:12px}#ctl>*{flex-shrink:0}#bat{margin-right:auto}#camb[aria-pressed=true]{background:var(--ink);color:#17130c}
+#let{width:92px;height:92px;border-radius:50%;font-size:24px;font-weight:700;color:#fff;background:radial-gradient(circle at 40% 32%,#6fae62,#2f6d33 62%,#17431c);box-shadow:0 0 0 5px #8d8a84,0 0 0 8px #2b2a28,0 10px 26px #000b,inset 0 3px 6px #ffffff50}#let:active{transform:scale(.93)}
+[data-det][data-s=play] #tip{bottom:auto;top:22%}[data-det] #msg{top:16%}
+@media(max-width:860px){#desk{width:auto;left:0;right:0;transform:none;bottom:calc(max(20px,env(safe-area-inset-bottom)) + 124px)}#file{width:auto;right:0;left:0;top:112px;margin:0 20px;padding:8px 10px;font-size:16px}#fp{width:76px;height:76px}#nights em{display:none}#ctl{gap:14px}[data-det] #bat{width:68px;height:68px;font-size:16px}[data-det] #close{width:92px;height:92px;font-size:18px}#let{width:80px;height:80px}#camb{padding:8px 9px;font-size:16px}#cctv{width:150px;top:auto;left:20px;bottom:calc(max(20px,env(safe-area-inset-bottom)) + 262px)}[data-det][data-s=play] #snd{display:none}#says{font-size:23px}#qs button{padding:9px 10px;font-size:17px}kbd{display:none}[data-det][data-s=play] #tip{top:34%}}
+@media(max-height:520px){#file{width:230px;margin:0;left:20px;right:auto;top:84px;padding:7px 9px;font-size:15px}#fp{width:56px;height:56px}#cctv{width:170px;left:auto;right:20px;top:84px;bottom:auto}#desk{left:120px;right:260px;bottom:20px;width:auto;transform:none}[data-det][data-s=play] #snd{display:none}#says{font-size:21px}}
+#title{overflow-y:auto;touch-action:pan-y}#title h1{margin-top:auto}#title{justify-content:flex-start}
+</style></head>
+<body data-s="load">
+<canvas id="c" aria-label="Asansörün içinden koridora bakış"></canvas>
+<button id="snd" aria-pressed="true">Ses açık</button>
+<main id="title" class="pad"><h1>Son İniş</h1>
+<p>40. kattan zemine in. İnsanları içeri al, insan kılığına giren şeyler girmeden kapıyı kapat.</p>
+<div id="nights"></div>
+<div class="row"><div class="seg" role="group" aria-label="Zorluk"><button data-hard="0" aria-pressed="true">Normal</button><button data-hard="1" aria-pressed="false">Kâbus</button></div><button id="gfx" class="alt">Grafik</button></div>
+<p class="keys">Boşluk: kapat. F: fener. M: ses. Dedektif gecelerinde 1, 2, 3: soru, C: kamera, E: içeri al. Telefonda ekrandaki düğmeler. Ani korkutma ve yanıp sönen ışık içerir.</p>
+<div id="load" role="status"><div id="bar"></div></div></main>
+<section id="brief" class="pad"><div id="note"><p id="bn"></p><h2 id="bt"></h2><div id="ba"></div><ul id="bl"></ul><div id="bload"><div id="bbar"></div></div><div class="row"><button id="go" class="go" disabled></button><button id="back">Geri</button></div></div></section>
+<section id="hud" class="pad"><div id="top"><div id="fl">KAT<span id="floor">40</span></div><div id="who"><span><b id="n">0</b><span id="of"></span></span><div id="faces"></div><div id="off"></div></div></div>
+<div id="msg" role="status"></div><div id="tip"></div>
+<aside id="file" hidden><i id="fp" hidden></i><div id="ft"><b id="fn"></b><dl id="fr"></dl></div><ul id="fc"></ul></aside>
+<div id="cctv" hidden><div id="feed"></div><span>KAMERA</span></div>
+<div id="desk"><div id="says" role="status"></div><div id="ask" hidden><div id="pw"><div id="pat"></div></div><div id="qs"></div></div></div>
+<div id="ctl"><button id="bat" aria-label="Fener, basılı tut">Fener</button><button id="camb" aria-pressed="false" hidden>Kamera</button><button id="let" hidden>AL</button><button id="close"><svg viewBox="0 0 40 24" aria-hidden="true"><path d="M2 3l12 9-12 9zM38 3L26 12l12 9z" fill="#fff"/><path d="M20 1v22" stroke="#fff" stroke-width="3"/></svg>KAPAT</button></div></section>
+<section id="end" class="pad"><h2 id="etitle"></h2><div id="estars"></div><p id="etext"></p><div id="efaces"></div><p id="ebest"></p><div class="row"><button id="next" class="go">Sonraki gece</button><button id="again" class="go">Yeniden dene</button><button id="menu" class="alt">Geceler</button></div></section>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/"}}</script>
+<script type="module" src="js/main.js?v=1" onerror="document.getElementById('load').textContent='Oyun yüklenemedi. Sayfayı yenile.'"></script>
+</body></html>

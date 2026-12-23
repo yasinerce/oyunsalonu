@@ -10,8 +10,8 @@
    - Her oyunun index.html dosyasındaki yerel .js/.css bağlantıları. Oyunun kendi
      dosyaları oyunun sürümünü, ../ ile başlayan ortak dosyalar (game-theme,
      hub-bridge) salon sürümünü alır.
-   - <script type="module"> kullanan oyunlarda (Dehliz) .js dosyalarındaki göreli
-     import yolları; vendor/ klasörü hariç.
+   - <script type="module"> kullanan oyunlarda (Dehliz, Son İniş) .js dosyalarındaki göreli
+     import yolları (kökte ve js/ içinde); vendor/ klasörü hariç.
    - Kök index.html: salon sürümü.
    - catalog.js: her oyunun path değerindeki ?v=.
    - games/pota/sw.js: SURUM adı ve önbellek listesi (index.html'den üretilir). */
@@ -73,7 +73,8 @@ for (const [id, o] of Object.entries(ayar.oyunlar)) {
   if (!existsSync(join(KOK, sayfa))) { console.error(`Bulunamadı: ${sayfa} (${id})`); process.exit(2); }
   const html = htmlDamgala(sayfa, url => url.startsWith('../') && !url.startsWith('../pota/') ? ayar.salon : o.surum);
   if (/<script[^>]*type="module"/.test(html)) {
-    for (const ad of readdirSync(join(KOK, o.klasor))) {
+    const alt = existsSync(join(KOK, o.klasor, 'js')) ? readdirSync(join(KOK, o.klasor, 'js')).map(ad => 'js/' + ad) : [];
+    for (const ad of [...readdirSync(join(KOK, o.klasor)), ...alt]) {
       if (!ad.endsWith('.js')) continue;
       const yol = join(o.klasor, ad);
       yaz(yol, guncel(yol).replace(/(\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)(['"])(\.{1,2}\/[^'"]+?\.js)(\?[^'"]*)?\2/g,
