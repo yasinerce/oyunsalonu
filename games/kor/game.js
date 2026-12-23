@@ -20,7 +20,7 @@ const kaydet = () => depo.yaz('ilerleme', JSON.stringify(kayit));
 let kalite = 1, yavas = 0;
 function boyutla() { if (!gl) return; const w = innerWidth, h = innerHeight, p = Math.min(devicePixelRatio || 1, 2, Math.sqrt((dokunmatik ? 1.35e6 : 2.3e6) / (w * h))) * kalite; gl.boyut(Math.max(2, Math.round(w * p)), Math.max(2, Math.round(h * p))); }
 addEventListener('resize', boyutla);
-function kaliteAyar(dt) { if (dt > .12) return; yavas = clamp(yavas + (dt > .0215 ? 1 : -1.6), 0, 100); if (yavas > 70 && kalite > .45) { kalite *= .82; yavas = 0; sahne.kalite = kalite; boyutla(); } }
+function kaliteAyar(dt) { if (dt > .25) return; yavas = clamp(yavas + (dt > .0215 ? 1 : -1.6), 0, 100); if (yavas > 70 && kalite > .45) { kalite *= .82; yavas = 0; sahne.kalite = kalite; boyutla(); } }
 
 /* ---------- olayların sesi ve yazısı ---------- */
 let bitisSaat = 0, mesajSon = 0, odenen = 0, kartZamani = 0;
