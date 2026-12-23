@@ -13,6 +13,7 @@ Tarayıcıda çalışan, kurulum gerektirmeyen küçük bir oyun salonu. Konsol 
 | Sıçra | `games/sicra` | Basılı tutup güç biriktir, bırakıp enerji adaları arasında atla. |
 | Dehliz | `games/dehliz` | Birinci şahıs 3B korku labirenti; anahtarı bul, çıkışa ulaş. |
 | Açık Deniz | `games/acik-deniz` | Gerçekçi okyanusta 3B avcılık ve hayatta kalma; avla, silahını yükselt, köpekbalığından sakın. |
+| Kor | `games/kor` | Sürüye karşı hayatta kalma; güç topla, silahını ustalaştır, üç patronu devir. |
 | HORI | `hori-lab` | Gölgeyi Ye: dash ile hücumu kes, özleri sunağa taşı. |
 
 ## Deneyler
@@ -74,9 +75,11 @@ Ayrıntılı Türkçe notlar `README.txt` içinde.
 
 ## Telif
 
-Oyun Salonu ve içindeki oyunların (POTA, HORI, Yörünge, Kule Dengesi, Tek Atış, Sıçra, Dehliz, Açık Deniz) kodu, tasarımı ve görselleri © 2026 Yasin Erce. Tüm hakları saklıdır. Ayrıntı: `LICENSE`.
+Oyun Salonu ve içindeki oyunların (POTA, HORI, Yörünge, Kule Dengesi, Tek Atış, Sıçra, Dehliz, Açık Deniz, Kor) kodu, tasarımı ve görselleri © 2026 Yasin Erce. Tüm hakları saklıdır. Ayrıntı: `LICENSE`.
 
 ## Üçüncü taraf lisansları
+
+Kor'un fontları (Grenze Gotisch, Alegreya Sans) SIL OFL 1.1 ile dağıtılır; lisansları `games/kor/fonts` içindedir.
 
 Açık Deniz derlenmiş haliyle (`games/acik-deniz/assets`) three.js içerir; lisansı `games/acik-deniz/vendor/three-LICENSE.txt` içindedir (MIT). Oyunun kaynak kodu ayrı tutulur (Vite + TypeScript); bu klasör `npm run build` çıktısıdır.
 

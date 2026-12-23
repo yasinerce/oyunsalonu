@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b0e0d">
+<title>Kor</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body data-game="kor">
+<script src="../../game-theme.js?v=menu8"></script>
+<main id="app">
+<canvas id="game" aria-label="Kor oyun alanı"></canvas>
+<div id="yara-kenar" aria-hidden="true"></div>
+
+<div id="hud" hidden>
+  <div id="oz-cubuk"><i id="oz-dolu"></i></div>
+  <div class="ust">
+    <div class="sol"><div id="can-cubuk"><i id="can-iz"></i><i id="can-dolu"></i><span id="can-yazi"></span></div><div id="guc-sira" aria-label="Güçlerin"></div></div>
+    <div class="orta"><strong id="saat">0:00</strong><span id="olum">0</span></div>
+    <div class="sag"><button id="sound" aria-label="Sesi kapat"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="dalga" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg></button><button id="pause" aria-label="Duraklat"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button></div>
+  </div>
+  <div id="patron" hidden><span id="patron-ad"></span><div><i id="patron-iz"></i><i id="patron-dolu"></i></div></div>
+  <div id="message" aria-live="polite"></div>
+  <button id="ofke" class="eylem" aria-label="Öfkeyi patlat"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28"/><circle id="ofke-halka" cx="32" cy="32" r="28" pathLength="100"/><path d="M33 12c2 9 12 12 12 24a13 13 0 0 1-26 0c0-6 4-8 5-14 4 2 5 5 5 8 3-4 5-10 4-18z"/></svg><kbd>E</kbd></button>
+  <button id="atil" class="eylem" aria-label="Atıl"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28"/><circle id="atil-halka" cx="32" cy="32" r="28" pathLength="100"/><path d="M30 18l15 14-15 14M17 22l11 10-11 10"/></svg><kbd>Boşluk</kbd></button>
+</div>
+<div id="cubuk" hidden><i></i></div>
+
+<section id="secim" hidden aria-labelledby="secim-baslik"><h2 id="secim-baslik">Seviye 2</h2><div id="kartlar"></div></section>
+
+<section id="overlay"><div class="panel">
+  <h1 id="title">Kor</h1>
+  <p id="description">Gece sürüyle geliyor ve elinde sönmeyen tek kor var. Altı dakika dayan, Kül Ana’yı devir.</p>
+  <div id="result" hidden></div>
+  <button id="play">Başla</button>
+  <ul id="control"></ul>
+  <p id="rekor" hidden></p>
+</div></section>
+</main>
+<script src="core.js?v=1"></script><script src="cizim.js?v=1"></script><script src="ses.js?v=1"></script><script src="game.js?v=1"></script><script src="../../hub-bridge.js?v=menu8"></script>
+</body>
+</html>
