@@ -13,7 +13,7 @@ Tarayıcıda çalışan, kurulum gerektirmeyen küçük bir oyun salonu. Konsol 
 | Sıçra | `games/sicra` | Basılı tutup güç biriktir, bırakıp enerji adaları arasında atla. |
 | Dehliz | `games/dehliz` | Birinci şahıs 3B korku labirenti; anahtarı bul, çıkışa ulaş. |
 | Açık Deniz | `games/acik-deniz` | Gerçekçi okyanusta 3B avcılık ve hayatta kalma; avla, silahını yükselt, köpekbalığından sakın. |
-| Kor | `games/kor` | Sürüye karşı hayatta kalma; güç topla, silahını ustalaştır, üç patronu devir. |
+| Kor | `games/kor` | Sürüye karşı hayatta kalma (WebGL2); üç bölge, üç kahraman, altı patron. Dokuları `tools/kor-firin` üretir. |
 | HORI | `hori-lab` | Gölgeyi Ye: dash ile hücumu kes, özleri sunağa taşı. |
 
 ## Deneyler

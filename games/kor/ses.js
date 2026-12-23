@@ -2,7 +2,7 @@
    en kısa aralığı var. Müzik: sürü kalabalıklaştıkça katman eklenen basit bir davul döngüsü. */
 (function (root) {
 'use strict';
-let ac = null, ana, muzikK, efektK, gurultu, acik = true, son = {}, calan = false, adim = 0, sonraki = 0, saat = 0, yogun = 0, patron = false;
+let ac = null, ana, muzikK, efektK, gurultu, acik = true, son = {}, calan = false, adim = 0, sonraki = 0, saat = 0, yogun = 0, patron = false, bolge = 0;
 function kur() {
   if (ac) return true; const A = root.AudioContext || root.webkitAudioContext; if (!A) return false;
   try { ac = new A(); } catch { return false; }
@@ -29,6 +29,18 @@ const TARIF = {
   sec: [.05, () => { ton(520, 780, .12, .14, 'triangle'); his(1400, 4200, .16, .1); }],
   usta: [.3, () => { [0, 7, 12, 16, 19].forEach((n, i) => ton(262 * Math.pow(2, n / 12), 262 * Math.pow(2, n / 12), .7, .13, 'triangle', ac.currentTime + i * .06)); his(300, 5000, .7, .3); }],
   patla: [.3, () => { ton(95, 24, 1.3, .95); his(3200, 70, 1.2, .9, 'lowpass', .5); his(500, 7000, .5, .3, 'bandpass', .8); }],
+  ok: [.05, () => { ton(900 * r(), 240, .08, .09, 'triangle'); his(3200, 900, .07, .12); }],
+  cekic: [.1, () => { ton(150 * r(), 38, .34, .7); his(1100, 90, .3, .5, 'lowpass', .6); ton(1250 * r(), 1180, .3, .045, 'triangle'); }],
+  balta: [.1, () => { his(500, 1500, .14, .16, 'bandpass', 2); his(500, 1500, .14, .12, 'bandpass', 2, ac.currentTime + .13); }],
+  ruh: [.12, () => ton(520 * r(), 880, .3, .045)],
+  girdap: [.3, () => { ton(60, 130, .9, .3, 'sawtooth'); his(200, 1600, .8, .2, 'bandpass', 2); }],
+  coktu: [.2, () => { ton(140, 26, .7, .7); his(2200, 80, .6, .5, 'lowpass', .5); }],
+  ufakPatla: [.08, () => { ton(180, 60, .18, .25); his(1400, 200, .18, .26, 'lowpass'); }],
+  zirh: [.07, () => ton(1900 * r(), 1500, .07, .06, 'triangle')],
+  buzKir: [.07, () => { his(6500, 1800, .16, .24, 'highpass', .8); ton(170, 70, .14, .2); }],
+  isin: [.1, () => { ton(1400, 120, .34, .16, 'sawtooth'); his(4200, 500, .3, .34); }],
+  kup: [.08, () => { his(3600, 1400, .16, .3, 'bandpass', 1.5); ton(640 * r(), 300, .08, .08, 'triangle'); }],
+  kivilcim: [.05, () => { ton(1320, 1320, .06, .05, 'triangle'); ton(1760, 1760, .12, .05, 'triangle', ac.currentTime + .05); }],
   yerPatla: [.09, () => { ton(105, 36, .3, .4); his(600, 90, .28, .4, 'lowpass'); }],
   uyari: [.18, () => ton(330, 300, .16, .07, 'square')],
   patron: [1, () => { ton(68, 41, 1.8, .6, 'sawtooth'); ton(72, 43, 1.8, .4, 'sawtooth'); his(200, 90, 1.6, .5, 'lowpass'); }],
@@ -37,22 +49,25 @@ const TARIF = {
 };
 let ozSira = 0;
 function cal(ad) { if (!acik || !ac || ac.state !== 'running') return; const [ara, fn] = TARIF[ad] || []; if (!fn || ac.currentTime - (son[ad] ?? -9) < ara) return; son[ad] = ac.currentTime; try { fn(); } catch {} }
+/* Bölgelerin kökleri, ezgisi ve hızı. */
+const KOK = [[55, 55, 65.4, 49], [49, 58.3, 49, 43.7], [41.2, 41.2, 43.7, 49]], EZGI = [[4, 4.76, 6, 4.24], [8, 9.5, 12, 7.13], [4, 4.24, 5.66, 4.76]], HIZ = [112, 104, 122];
 /* 16'lık adımlarla bir ölçü; yoğunluk 0-1. */
 function dongu() {
   if (!calan || !ac || ac.state !== 'running') return; if (sonraki < ac.currentTime) sonraki = ac.currentTime + .05;
   while (sonraki < ac.currentTime + .22) {
-    const t = sonraki, a = adim % 16, olcu = Math.floor(adim / 16) % 4, kok = [55, 55, 65.4, 49][olcu] * (patron ? .943 : 1);
+    const t = sonraki, a = adim % 16, olcu = Math.floor(adim / 16) % 4, kok = KOK[bolge][olcu] * (patron ? .943 : 1);
     if (a === 0 || a === 6 || (yogun > .45 && a === 10) || (patron && a % 4 === 0)) ton(118, 38, .22, .6, 'sine', t, muzikK);
     if (yogun > .2 && (a === 4 || a === 12)) his(1500, 420, .13, .26, 'bandpass', .8, t, muzikK);
     if (yogun > .35 && a % 2 === 0) his(7000, 6000, .035, a % 4 ? .07 : .12, 'highpass', .7, t, muzikK);
     if (yogun > .7 && a % 2) his(8000, 7000, .025, .05, 'highpass', .7, t, muzikK);
     if ([0, 3, 6, 8, 11, 14].includes(a)) ton(kok, kok * .995, .24, .22, 'triangle', t, muzikK);
-    if ((yogun > .5 || patron) && [0, 3, 7, 10].includes(a)) ton(kok * [4, 4.76, 6, 4.24][(a + olcu) % 4], kok * 4, .18, .045, 'sawtooth', t, muzikK);
-    adim++; sonraki += 60 / (patron ? 128 : 112) / 4;
+    if ((yogun > .5 || patron) && [0, 3, 7, 10].includes(a)) ton(kok * EZGI[bolge][(a + olcu) % 4], kok * 4, .18, .045, 'sawtooth', t, muzikK);
+    adim++; sonraki += 60 / (HIZ[bolge] + (patron ? 16 : 0)) / 4;
   }
 }
 root.KorSes = {
-  baslat() { if (!kur()) return; ac.resume().catch(() => {}); calan = true; clearInterval(saat); saat = setInterval(dongu, 60); },
+  uyandir() { if (kur()) ac.resume().catch(() => {}); },
+  baslat(b) { if (!kur()) return; if (b !== undefined) bolge = b; ac.resume().catch(() => {}); calan = true; clearInterval(saat); saat = setInterval(dongu, 60); },
   sustur() { calan = false; clearInterval(saat); if (ac) ac.suspend().catch(() => {}); },
   muzikDur() { calan = false; },
   acKapa(v) { acik = v; if (ana) ana.gain.value = v ? .8 : 0; },
