@@ -3,6 +3,12 @@
 Sürüm kodu `ANA.ÖZELLİK.DÜZELTME` biçimindedir. Yeni özellik ortadaki, denge ve hata düzeltmesi sondaki sayıyı artırır. 1.0.0 tamamlanmış oyundur.
 Kod, `index.html` içindeki `VER` ile Oyun Salonu'ndaki `surumler.json` değerinde aynı olmalıdır.
 
+## 0.23.0 (2026-12-24)
+- Yeni karınca: Şifacı (Yüzbaşı rütbesi, 35 yiyecek, bölükte bir tane). Dövüşmez; yaralıya koşup beş saniyede ayağa kaldırır, canı azalanı iyileştirir. Üç yükseltmesi var, sonuncusu yanındayken seni de iyileştirir.
+- Yeni düşman: Kızıl Tükürücü. Uzaktan asit atar, asit Kalkan'ın zırhını geçer. Yer değiştirince ıskalar. Koşucu önce ona gider.
+- Kızıl devriyelerine Çavuş rütbesinden sonra Tükürücü katılır. Yükseltmeleri toplam sekiz seviyeyi geçen bölüğe bir tane fazla gelir.
+- Hikâye görevlerinde Şifacı savaşçı sayılmaz.
+
 ## 0.22.1 (2026-12-24)
 - Komut çarkında türü değiştiren G tuşu artık ekranda yazar (bilgisayar). Çark açıkken fare tekerleği de türler arasında geçer.
 - Yüzbaşı olunca çarkın ortasında seçili türün resmi durur ve seçimle değişir. Alarm düğmesi sağ üste geçti.
