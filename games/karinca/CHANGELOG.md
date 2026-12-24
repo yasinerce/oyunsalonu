@@ -3,6 +3,11 @@
 Sürüm kodu `ANA.ÖZELLİK.DÜZELTME` biçimindedir. Yeni özellik ortadaki, denge ve hata düzeltmesi sondaki sayıyı artırır. 1.0.0 tamamlanmış oyundur.
 Kod, `index.html` içindeki `VER` ile Oyun Salonu'ndaki `surumler.json` değerinde aynı olmalıdır.
 
+## 0.14.1 (2026-12-24)
+- Yaralanan bölük karıncalarının üstünde kırmızı işaret çıkar: adı, uzaklığı ve kalan saniyesi yazar. Görüşün dışında kalanlar için işaret ekranın kenarına gelir ve dönmen gereken yönü okla gösterir.
+- İşaretler dövüşte ve uzaktayken de kaybolmaz, son 10 saniyede yanıp söner. Yaralılar haritada da görünür.
+- Dövüşte canı azalan karınca "zorda" diye işaretlenir, böylece ölmeden geri çekebilirsin.
+
 ## 0.14.0 (2026-12-24)
 - Yeni bölge Kızıl topraklar: batıdaki sınır taşlarının ötesinde çatlak toprak, tohum tarlası, kuru dere ve tırmanılan kızıl tepe. Şimdilik ikinci bölüm bitince, serbest bahçede açılır.
 - Kum çukurları: kum ayağının altından dibe kayar, dipte karınca aslanı bekler. Zıplayarak ya da yukarı koşarak çıkılır.
