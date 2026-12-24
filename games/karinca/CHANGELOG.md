@@ -4,7 +4,7 @@ Sürüm kodu `ANA.ÖZELLİK.DÜZELTME` biçimindedir. Yeni özellik ortadaki, de
 Kod, `index.html` içindeki `VER` ile Oyun Salonu'ndaki `surumler.json` değerinde aynı olmalıdır.
 
 ## 0.12.0 (2026-12-24)
-- İkinci bölüm "Koloni" baştan yazıldı: dört görev, yirmi aşama. Eski üç görevin yerini aldı.
+- İkinci bölüm "Bahçenin bekçisi" baştan yazıldı: dört görev, yirmi aşama. Eski üç görevin yerini aldı.
 - Boncuk'un ilk günü: Boncuk'a bahçeyi öğret, kaybolunca izini sür, bulduğu kırıntıyı birlikte taşı.
 - Süt sürüsü: uğur böcekleri iki çiçeğe birden saldırır. Sonunda yavru biti sakin papatyaya taşırsın.
 - Gece nöbeti: Boncuk'la bir ışığın peşinden gidersin, dönüş yolunda yer böceği bekler.
