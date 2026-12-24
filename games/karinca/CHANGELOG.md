@@ -3,6 +3,13 @@
 Sürüm kodu `ANA.ÖZELLİK.DÜZELTME` biçimindedir. Yeni özellik ortadaki, denge ve hata düzeltmesi sondaki sayıyı artırır. 1.0.0 tamamlanmış oyundur.
 Kod, `index.html` içindeki `VER` ile Oyun Salonu'ndaki `surumler.json` değerinde aynı olmalıdır.
 
+## 0.17.0 (2026-12-24)
+- 11. görev "Yabancı koku": çileğin yerindeki kokuyu bul, Kızıl gözcüleri görünmeden izle, sürüyü kurtar, kaçanı sınır taşlarına kadar takip et. Görülürsen iz ileride yeniden başlar.
+- 12. görev "Dal köprü": suyun ötesindeki tohumlar için iki dalgayı durdur, köprüyü dolananları yuvadan önce kes, Boncuk'a yetişip Kızıl öncüyü yen.
+- Dövüş yerlerindeki sık çimler açıldı: köprünün öteki başında ve sürünün dibinde düşman artık çimin ardında kaybolmaz.
+- Düzeltme: dal köprünün altında asılıyken hedef işareti iki yer arasında gidip gelmiyor.
+- Serbest bahçedeki kayıtlar 11. görevden sürer.
+
 ## 0.16.1 (2026-12-24)
 - Yuvadan karakola hızlı geçiş: yuvanın ağzında, salonunda ve çıkışında "Karakola git" düğmesi (bilgisayarda T). Haritayı açmak gerekmez.
 - Karakolda aynı yerde "Yuvaya git" düğmesi. Yük taşırken, dövüşte ve zıplarken gizlenir.
