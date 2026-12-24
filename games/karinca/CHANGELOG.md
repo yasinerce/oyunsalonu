@@ -3,6 +3,14 @@
 Sürüm kodu `ANA.ÖZELLİK.DÜZELTME` biçimindedir. Yeni özellik ortadaki, denge ve hata düzeltmesi sondaki sayıyı artırır. 1.0.0 tamamlanmış oyundur.
 Kod, `index.html` içindeki `VER` ile Oyun Salonu'ndaki `surumler.json` değerinde aynı olmalıdır.
 
+## 0.24.0 (2026-12-24)
+- 15. görev "Kızıl yuva" ve 3. bölümün sonu: bölüğü sınırdan geçir, karakol kur, Kızıl yuvaya gir ve Kızıl Kraliçe'yle konuş.
+- İlk seçimin sonucu: Kor yuvadaysa kuru deredeki gizli girişi gösterir, bırakıldıysa ana kapının nöbetçileri yenilir.
+- İkinci seçim: Kızılları sür ya da barış yap. Sürersen son muhafızla dövüşürsün ve yuvaları boşalır, geride başıboş Kızıllar kalır. Barışta depodan 20 yiyecek gider, aç larvaları beslersin ve devriyeler durur.
+- Bölüm ilk sarı yaprakla biter, sonra bahçeye sonbahar yaprakları düşer.
+- Karakol görevde bedava kurulur; önceden kurmuş olan o adımı atlar.
+- Batıya giden işaret artık sınır taşlarının arasındaki geçidi gösterir, taşlara doğru götürmez.
+
 ## 0.23.0 (2026-12-24)
 - Yeni karınca: Şifacı (Yüzbaşı rütbesi, 35 yiyecek, bölükte bir tane). Dövüşmez; yaralıya koşup beş saniyede ayağa kaldırır, canı azalanı iyileştirir. Üç yükseltmesi var, sonuncusu yanındayken seni de iyileştirir.
 - Yeni düşman: Kızıl Tükürücü. Uzaktan asit atar, asit Kalkan'ın zırhını geçer. Yer değiştirince ıskalar. Koşucu önce ona gider.
