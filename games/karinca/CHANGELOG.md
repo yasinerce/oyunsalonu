@@ -3,6 +3,16 @@
 Sürüm kodu `ANA.ÖZELLİK.DÜZELTME` biçimindedir. Yeni özellik ortadaki, denge ve hata düzeltmesi sondaki sayıyı artırır. 1.0.0 tamamlanmış oyundur.
 Kod, `index.html` içindeki `VER` ile Oyun Salonu'ndaki `surumler.json` değerinde aynı olmalıdır.
 
+## 0.13.0 (2026-12-24)
+- Yeni rütbe Çavuş: 250 onur ister, töreni Gece nöbeti görevinden sonra yapılır. Bölük altı karıncaya çıkar.
+- "Koru" komutu: bölük baktığın yeri, çileği ya da bit sürüsünü bekler, yaklaşan düşmana saldırır. Sen uzaklaşsan ya da yuvaya girsen de yerinde kalır.
+- "Geri çekil" komutu: bölük dövüşü bırakır, hızla yanına koşar ve yolda yarım hasar alır.
+- Komut çarkı: komut düğmesini ya da Q'yu basılı tut. Çark açıkken zaman yavaşlar. Bilgisayarda 1, 2, 3 ve 4 tuşları komutları doğrudan verir.
+- Asitçi: 25 yiyeceğe kuluçkada yetişir, uzaktan vurur, yakında zayıftır. Uğur böceğine yetişebilen tek bölük üyesidir.
+- Kuluçkada yetiştirme ekranı: türü seç, bölüğünü ve bedeli gör.
+- Serbest bahçedeki örümcek Çavuş rütbesine göre güçlenir. Hikâyedeki ilk örümcek aynı kaldı.
+- Altyapı: bölük türleri, düşmanlar ve komutlar tablolardan okunur, böylece ileride başka canlılar da bölüğe eklenebilir.
+
 ## 0.12.0 (2026-12-24)
 - İkinci bölüm "Bahçenin bekçisi" baştan yazıldı: dört görev, yirmi aşama. Eski üç görevin yerini aldı.
 - Boncuk'un ilk günü: Boncuk'a bahçeyi öğret, kaybolunca izini sür, bulduğu kırıntıyı birlikte taşı.
