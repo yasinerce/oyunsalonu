@@ -3,6 +3,13 @@
 Sürüm kodu `ANA.ÖZELLİK.DÜZELTME` biçimindedir. Yeni özellik ortadaki, denge ve hata düzeltmesi sondaki sayıyı artırır. 1.0.0 tamamlanmış oyundur.
 Kod, `index.html` içindeki `VER` ile Oyun Salonu'ndaki `surumler.json` değerinde aynı olmalıdır.
 
+## 0.32.0 (2026-12-24)
+- 19. görev "İlk don" ve 4. bölümün sonu: üşüyen dört işçiyi bul, sırtla, sıcak bir yere ya da yuvaya yetiştir. Dövüş yok.
+- Soğuk göstergesi: canın altında mavi çubuk. Dolunca yavaşlarsın ve can azalır, ama soğuk bayıltmaz. Turuncu ışıklı yerler ısıtır.
+- Birikinti donar. Buzda kayılır, ortası incedir, yükle durunca çatlar.
+- Kırağı, soluk gökyüzü ve nefes buğusu. Görev bitince serbest bahçe geceleri hafif kırağılı olur.
+- Altyapı: donKur, SICAK, BUZ, usuyen.
+
 ## 0.31.0 (2026-12-24)
 - 18. görev "Taş ev": gece mutfağa gir, tezgâhtan balı ve reçeli, raftan ekmeği al, üçünü de eşiğe taşı.
 - Boncuk içeride arkandan gelir, bölük eşikte bekler.
