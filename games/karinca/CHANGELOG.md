@@ -3,6 +3,15 @@
 Sürüm kodu `ANA.ÖZELLİK.DÜZELTME` biçimindedir. Yeni özellik ortadaki, denge ve hata düzeltmesi sondaki sayıyı artırır. 1.0.0 tamamlanmış oyundur.
 Kod, `index.html` içindeki `VER` ile Oyun Salonu'ndaki `surumler.json` değerinde aynı olmalıdır.
 
+## 0.36.0 (2026-12-24)
+- Arayüz cilası. Görev bitince adı, süresi ve kazanılan onur ekranda görünür. Hikâyenin sonunda özet ekranı var.
+- Can ve düşman çubuklarında kaybedilen can kısa süre açık renkte kalır. Hedef değişince kart parlar, yiyecek ve karınca sayısı artınca oynar.
+- Menüler ve paneller yumuşak açılır, düğmeler basınca tepki verir. Bir panel açıkken arkadaki göstergeler gizlenir.
+- Ayarlar başlıklara ayrıldı, denetimler liste oldu. Yatay telefonda Ayarlar iki sütun, harita daha yakından.
+- Görevler ekranı hikâyenin sonunu gösterir. Bilgisayarda kraliçe ekranı ortada açılır.
+- Düzeltme: haritada Yaşlı ağaç, Gölet ya da Mutfak seçiliyken "Tünelle karakola git" yuvaya götürüyordu.
+- Altyapı: oyna(öğe, sınıf), bitti(görev, onur), #bit, #ozet.
+
 ## 0.35.0 (2026-12-24)
 - 22. görev "Kanatlar" ve "İlk Kış" hikâyesinin sonu: kapıyı aç, kar erisin, genç kraliçeleri papatyaya götür ve Filiz'in sırtında bahçenin üzerinde uç.
 - İlkbahar: kar parça parça erir, çimen tazelenir, çiğdemler açar. Hikâye bitince serbest bahçe ilkbaharda kalır.
