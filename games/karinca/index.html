@@ -395,14 +395,98 @@ for(const[x,z,s,r,c]of[[-28,14,13,.5,'#c9762c'],[34,2,11,2.2,'#d99a34'],[-66,40,
  g.setAttribute('color',new T.Float32BufferAttribute(k,3));g.computeVertexNormals();mesh(g,lam({vertexColors:true,side:2}))}
 
 /* ---------- Karıncalar ---------- */
-function antGeo(c='#5a2412',d='#3a160b',c2='#7a341a',skip,big){const m=new Merge();
- if(big>1){m.ball(v(0,.86,-1.5),v(1.02,.86,.62),c,16).ball(v(0,.9,-1.98),v(.8,.68,.2),c2,14);for(const s of[-1,1])m.ball(v(s*.78,1.12,-1.72),v(.12,.14,.14),'#0a0504',8).bone(v(s*.3,.3,-1.9),v(s*.12,.26,-2.25),.1,.05,d)}
- else if(big){m.ball(v(0,.74,-1.38),v(.66,.54,.66),c);for(const s of[-1,1])m.ball(v(s*.55,.86,-1.62),v(.12,.14,.14),'#0a0504',8).bone(v(s*.34,.56,-1.9),v(s*.46,.5,-2.5),.13,.09,d).bone(v(s*.46,.5,-2.5),v(s*.06,.48,-2.95),.09,.02,d)}
- m.ball(v(0,.62,-1.15),v(.42,.36,.46),c).ball(v(0,.62,-.3),v(.3,.3,.5),c2).ball(v(0,.68,.25),v(.13,.2,.13),d).ball(v(0,.72,1.05),v(.5,.46,.74),d,14);
- for(const s of[-1,1]){m.ball(v(s*.34,.72,-1.3),v(.1,.12,.12),'#0a0504',8);m.bone(v(s*.14,.8,-1.5),v(s*.42,1.15,-1.8),.05,.045,c).bone(v(s*.42,1.15,-1.8),v(s*.5,.85,-2.5),.045,.03,c);m.bone(v(s*.2,.5,-1.5),v(s*.08,.45,-1.85),.08,.03,d);
-  [[-.55,-1.1],[-.3,0],[-.05,1.1]].forEach(([z,e],i)=>{if(skip&&s>0&&!i)return;const L=((i+(s>0))%2)*PI+.01,k=v(s*.95,1.05,z+e*.45),f=v(s*1.5,0,z+e);m.bone(v(s*.2,.55,z),k,.075,.06,c,L).bone(k,f,.06,.03,d,L)})}
+/* Tür görünüşleri. Oyundaki her karınca antGeo(tip) ile bu tablodan üretilir; ölçüler ANA'dan gelir, tür yalnızca farkını yazar.
+   g göğüs, b baş, k karın, l bacak, h karın halkası, t tüy rengi. bas [yarı en, yarı boy, uzunluk], arka başın arka genişliği, on ön genişliği.
+   kar [yarı en, yarı boy, uzunluk], egim karnın kalkışı, gog göğüs kalınlığı, bac bacak uzunluğu, ka bacak kalınlığı, yk gövdenin yüksekliği, goz göz, ant anten boyu.
+   cene: kisa, kiskac (dişli), orak (ince, dişsiz), masa (ileri uzun). diken [göğüs dikeni, omuz dikeni, sırt tepeliği]: yalnızca Kızıllarda.
+   ek: kalkan, bal, inci, meme. Bizimkiler toprak renkli ve dikensiz, Kızıllar kırmızı gövdeli, koyu karınlı ve dikenlidir. */
+const ANA={g:'#8a4524',b:'#713519',k:'#4a2010',l:'#7a3b1e',h:'#b98350',t:'#e0b880',bas:[.42,.36,.92],arka:.9,on:.66,kar:[.5,.46,1.5],egim:0,gog:1,bac:1,ka:1,yk:0,goz:.085,ant:1,cene:'kisa',cb:1,diken:[0,0,0]};
+const KZL={g:'#b0331a',b:'#9a2a14',k:'#2e0f0b',l:'#8f2410',h:'#a5492a',t:'#ffb27a'};
+const GOR={koloni:{},
+ isci:{g:'#95502c',b:'#7f3f21',bas:[.4,.35,.9],kar:[.48,.45,1.42]},
+ asker:{g:'#5f2814',b:'#7a3015',k:'#24100a',l:'#4f2010',h:'#8d5230',bas:[.7,.44,1.3],arka:1.12,on:.62,gog:1.22,kar:[.53,.48,1.45],ka:1.25,cene:'kiskac',cb:1.2,goz:.075},
+ asitci:{g:'#554d1c',b:'#443c15',k:'#8a7f1e',l:'#4a4418',h:'#cfd07a',t:'#f4f7b0',kar:[.66,.62,1.62],egim:.62,bas:[.38,.33,.86],ek:'meme'},
+ kalkan:{g:'#4d3a33',b:'#4a3832',k:'#33251f',l:'#3c2c26',h:'#8f7a68',t:'#c9b59c',bas:[.94,.62,1.05],arka:.72,on:1,gog:1.5,kar:[.62,.52,1.35],bac:.94,ka:1.6,ek:'kalkan',goz:.075,ant:.75},
+ kosucu:{g:'#a9782a',b:'#96671f',k:'#553212',l:'#b98534',h:'#c9ac74',t:'#fff0c8',bas:[.35,.32,.95],on:.72,gog:.84,kar:[.36,.34,1.12],egim:.95,bac:1.3,ka:.78,yk:.24,goz:.125,ant:1.25},
+ sifaci:{g:'#bd9d88',b:'#b08c76',k:'#cf8420',l:'#a5826e',h:'#e4cba9',t:'#fff6ea',bas:[.4,.36,.86],kar:[.68,.66,1.5],ek:'bal',goz:.09,ant:1.2},
+ boncuk:{g:'#a04529',b:'#a94a2c',k:'#6e2817',l:'#843620',h:'#d9b088',t:'#ffd9b0',bas:[.6,.41,1.14],arka:1.06,on:.66,gog:1.15,kar:[.55,.5,1.45],ka:1.15,cene:'kiskac',cb:.95,goz:.1,ek:'inci'},
+ topal:{g:'#8d6b49',b:'#a08466',k:'#55402d',l:'#77593c',h:'#cdb596',t:'#efe4d2',kar:[.46,.42,1.4]},
+ kor:{...KZL,g:'#e06a34',b:'#dd5a2c',k:'#9a3316',l:'#c2491f',h:'#f0b070',goz:.11,ant:1.1},
+ kralice:{g:'#6b3218',b:'#5a2412',k:'#7a3a1c',l:'#5e2a14',h:'#eac07a',bas:[.46,.4,.92],gog:1.55,kar:[.82,.78,3.6],ka:1.2},
+ // Kızıllar
+ gozcu:{...KZL,k:'#8f2410',h:'#e07a4a',bas:[.38,.33,.92],kar:[.42,.4,1.3],bac:1.14,ka:.85,yk:.1,goz:.105,ant:1.2,diken:[.28,0,0]},
+ savasci:{...KZL,bas:[.6,.4,1.18],arka:1.06,gog:1.12,ka:1.15,cene:'orak',cb:1.1,diken:[.5,0,0]},
+ oncu:{...KZL,g:'#8a2412',l:'#6e1a0c',b:'#5e150b',bas:[.67,.44,1.26],arka:1.1,gog:1.25,ka:1.25,cene:'orak',cb:1.3,diken:[.6,.42,0]},
+ tukurucu:{...KZL,g:'#a83a1c',b:'#8a2a14',k:'#4f661c',h:'#a9b85a',t:'#f2ffb0',kar:[.62,.6,1.6],egim:.7,ek:'meme',diken:[.36,0,0]},
+ kaciran:{...KZL,g:'#6b1f2a',b:'#7a2230',k:'#3a0f18',l:'#6a1a28',h:'#c0914c',bas:[.44,.38,1],cene:'masa',cb:1,bac:1.1,diken:[.32,0,0]},
+ muhafiz:{...KZL,g:'#8a2412',b:'#6b1a0e',k:'#25100d',h:'#c9743c',bas:[.8,.5,1.14],arka:.95,on:.92,gog:1.5,kar:[.6,.52,1.4],ka:1.5,cene:'kiskac',cb:.8,ant:.85,diken:[.55,.5,0]},
+ komutan:{...KZL,g:'#6b170c',b:'#2c0d0a',k:'#1d0a09',l:'#54140b',h:'#e07a2c',t:'#ffcf8a',bas:[.78,.5,1.4],arka:1.12,on:.64,gog:1.35,kar:[.6,.54,1.55],ka:1.35,cene:'kiskac',cb:1.45,diken:[.75,.6,.5]},
+ kizilkralice:{...KZL,g:'#a82c14',b:'#8a2412',k:'#8a2412',l:'#7a1e0e',h:'#e8905a',bas:[.46,.4,.92],gog:1.5,kar:[.63,.6,2.9],ka:1.2,diken:[.5,.3,0]}};
+const kapak=(t,a,b)=>Math.sqrt(1-(1-min(t/a,1))**2)*Math.sqrt(1-(1-min((1-t)/b,1))**2);
+const egri=(p,t)=>{let i=1;while(i<p.length-1&&t>p[i][0])i++;return lerp(p[i-1][1],p[i][1],ss(p[i-1][0],p[i][0],t))};
+function antGeo(tip='koloni',skip){const G={...ANA,...GOR[tip]},m=new Merge(),az=tip==='koloni'||PHONE,H=az?10:16,yk=G.yk;
+ // Kesitlerden düzgün yüzey: K=[halka noktaları, renk], alt taraf koyulaşır
+ const yuzey=(K,L,M)=>{const n=K[0][0].length,g=new T.BufferGeometry(),P=[],C=[],I=[],c=new Color(),u=v();
+  for(const[q,r]of K){let lo=1e9,hi=-1e9;for(const p of q){lo=min(lo,p.y);hi=max(hi,p.y)}c.set(r);for(const p of q){const k=.5+.62*(hi>lo?(p.y-lo)/(hi-lo):1);C.push(c.r*k,c.g*k,c.b*k);u.copy(p);if(M)u.applyMatrix4(M);P.push(u.x,u.y,u.z)}}
+  for(let i=0;i<K.length-1;i++)for(let j=0;j<n;j++){const a=i*n+j,b=i*n+(j+1)%n;I.push(a,b,a+n,b,b+n,a+n)}
+  g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();const N=g.attributes.normal.array,A=m.a;
+  for(const i of I){A.position.push(P[i*3],P[i*3+1],P[i*3+2]);A.normal.push(N[i*3],N[i*3+1],N[i*3+2]);A.color.push(C[i*3],C[i*3+1],C[i*3+2]);A.leg.push(L||0,L===undefined?0:clamp((abs(P[i*3])-.3)/1.1))}};
+ const halka=(y,z,a,b,n=H)=>Array.from({length:n},(_,j)=>v(cos(j/n*2*PI)*a,y+sin(j/n*2*PI)*b,z));
+ // Kalınlığı ve rengi değişen boru: Q=[nokta, yarıçap, renk]
+ const boru=(Q,L,n=az?5:7)=>yuzey(Q.map(([p,r,c],i)=>{const t=Q[min(i+1,Q.length-1)][0].clone().sub(Q[max(i-1,0)][0]).normalize(),u=t.clone().cross(abs(t.y)>.9?v(1,0,0):Y).normalize(),w=t.clone().cross(u);return[Array.from({length:n},(_,j)=>p.clone().addScaledVector(u,cos(j/n*2*PI)*r).addScaledVector(w,sin(j/n*2*PI)*r)),c]}),L);
+ const koyu=(c,k)=>'#'+new Color(c).multiplyScalar(k).getHexString();
+ const sivri=(a,b,r,c,uc=c)=>boru([[a,r,c],[a.clone().lerp(b,.5),r*.62,c],[b,.008,uc]],undefined,6);
+ // Karın: üst üste binen plakalar, her birinin arka kenarı açık renkli
+ {const[W,B,U]=G.kar,uz=U>2,D=uz?[.2,.38,.55,.7,.84]:[.36,.57,.75,.89],J=v(0,.7+yk,.34),M=new M4().makeTranslation(J.x,J.y,J.z).multiply(new M4().makeRotationX(-G.egim)),bal=G.ek==='bal';
+  const f=t=>t**.46*(1-t)**.62/.475*.98,ts=[];for(let i=0;i<=(az?9:16);i++)ts.push([.5-.5*cos(PI*i/(az?9:16)),0]);
+  const S1=ts.filter(([t])=>!D.some(d=>t>d-.05&&t<d+.06));for(const d of D)S1.push([d-(uz?.018:.03),0],[d-(uz?.009:.014),1],[d,1],[d+.006,2],[d+.05,0]);S1.sort((a,b)=>a[0]-b[0]);
+  yuzey(S1.map(([t,k])=>{const q=max(0,f(t))*(k===1?1.02:k===2?.95:1),alt=bal&&k===0&&t>.1&&t<.95;return[halka(uz?.2*clamp(t*2):0,t*U,W*q,B*q),k===1?G.h:k===2?koyu(G.k,.4):alt?G.k:bal?'#a5642a':uz?G.k:koyu(G.k,1.12-.25*t)]}),undefined,M);
+  const ust=(t,a,k=1)=>v(cos(a)*W*f(t)*k,(uz?.2*clamp(t*2):0)+sin(a)*B*f(t)*k,t*U);
+  if(!az)for(let i=0;i<(uz?140:96);i++){const t=.1+.84*((i*.7549)%1),a=PI*(-.08+1.16*((i*.5698+.2)%1)),p=ust(t,a),d=ust(t,a,1.07+.06*((i*.37)%1));d.z+=.12;const w=v(-sin(a),cos(a),0).multiplyScalar(uz?.003:.007),q=[p.clone().add(w),p.clone().sub(w),d].map(x=>x.applyMatrix4(M)),n=p.clone().applyMatrix4(M).sub(J).normalize(),c=new Color(G.t);
+   for(const o of[[0,1,2],[1,0,2]])for(const j of o){m.a.position.push(q[j].x,q[j].y,q[j].z);m.a.normal.push(n.x,n.y,n.z);m.a.color.push(c.r,c.g,c.b);m.a.leg.push(0,0)}}
+  if(G.ek==='meme'){const a=v(0,0,U*.93).applyMatrix4(M),b=v(0,0,U*1.12).applyMatrix4(M);boru([[a,.15,G.h],[b,.085,G.h],[b.clone().lerp(a,.1),.05,'#2a2a08']],undefined,9)}
+  if(G.ek==='inci')for(const[t,r]of[[.2,.105],[.45,.135],[.655,.115]])m.ball(ust(t,PI/2,.99).applyMatrix4(M),v(r,r*.6,r),'#fff1dc',12)}
+ // Bel düğümü
+ yuzey([-1,-.7,0,.7,1].map(t=>[halka(.7+yk,.23+t*.1,.15*Math.sqrt(1.02-t*t)*G.gog**.5,.25*Math.sqrt(1.02-t*t)),koyu(G.g,.8)]));
+ // Göğüs: önde kabarık sırt plakası, ortada çöküntü, arkada bele inen yamaç
+ {const g=G.gog,N=az?9:15;yuzey(Array.from({length:N+1},(_,i)=>{const t=i/N,k=max(.02,kapak(t,.16,.18)),dik=min(1,abs(t-.45)/.045,abs(t-.68)/.04);
+   return[halka(.62+yk+egri([[0,-.02],[.25,.09],[.5,.02],[.75,.03],[1,-.03]],t),lerp(-.84,.17,t),k*g*egri([[0,.24],[.26,.33],[.47,.23],[.72,.24],[1,.17]],t)*(.9+.1*dik),k*g**.6*egri([[0,.24],[.28,.33],[.48,.25],[.72,.27],[1,.18]],t)*(.9+.1*dik),az?12:14),koyu(G.g,(.5+.5*dik)*(1.08-.3*t))]}))}
+ // Dikenler
+ {const[a,b,c]=G.diken,d='#f0b48a',kk=koyu(G.g,.6);if(a)for(const s of[-1,1])sivri(v(s*.13,.8+yk,-.08),v(s*(.13+a*.38),.86+yk+a*.75,-.08+a*.75),.075,kk,d);
+  if(b)for(const s of[-1,1])sivri(v(s*.26*G.gog,.78+yk,-.6),v(s*(.26*G.gog+b*.8),.86+yk+b*.6,-.72),.09,kk,d);
+  if(c)for(let i=0;i<4;i++)sivri(v(0,.92+yk,-.74+i*.2),v(0,.98+yk+c*(1-.14*i),-.6+i*.24),.075,kk,G.h)}
+ // Baş
+ const[bw,bh,bu]=G.bas,on=-.74-bu,by=.68+yk+(bh-.36)*.35,kl=G.ek==='kalkan',N=az?8:13,by0=t=>by-.1*(1-t);
+ yuzey(Array.from({length:N+1},(_,i)=>{const t=.5-.5*cos(PI*i/N),k=max(.02,kapak(t,kl?.1:.26,.3))*egri([[0,G.on],[.35,.94],[.7,G.arka],[1,G.arka]],t);
+  const q=halka(by0(t),on+t*bu,bw*k,bh*k);if(G.arka>1)for(const p of q)p.z-=.34*exp(-((p.x/(bw*.34))**2))*ss(.6,1,t);if(!az&&!kl)for(const p of q)if(p.y>by0(t))p.y-=bh*.13*exp(-((p.x/(bw*.13))**2))*ss(.3,.5,t);return[q,koyu(G.b,egri([[0,.55],[.22,.85],[.5,1.1],[1,.9]],t))]}));
+ for(const s of[-1,1]){const t=.52,k=egri([[0,G.on],[.35,.94],[.7,G.arka],[1,G.arka]],t);m.ball(v(s*bw*k*.9,by0(t)+bh*.36,on+t*bu),v(G.goz*.72,G.goz,G.goz*1.25),'#0b0605',az?8:12);
+  // Anten: dirsekli, ucu boğumlu
+  const A=v(s*bw*.32,by+bh*(kl?.86:.55),on+bu*(kl?.42:.2)),B=A.clone().add(v(s*.3*G.ant,.36*G.ant,-.34*G.ant)),E=B.clone().add(v(s*.1,-.36*G.ant,-.78*G.ant)),c=G.l,F=az?4:9;
+  boru([[A,.062,koyu(c,.7)],[A.clone().lerp(B,.15),.042,c],[B,.052,c],...Array.from({length:F*(az?1:2)},(_,i)=>{const u=(i+1)/(F*(az?1:2)),p=B.clone().lerp(E,u);p.y+=.13*sin(u*PI);return[p,(az?.043:i%2?.034:.046)*(1+.25*u),koyu(c,1.05-.35*u)]}),[E.clone().add(v(0,-.02,-.05)),.01,c]],undefined,az?5:6);
+  // Çene
+  const j=G.cb,z=on+.08,x=min(bw*G.on,.6)*.62,y=by-.1-bh*.22,ck=koyu(G.b,.42),cr='#1a0b07';
+  if(kl);else if(G.cene==='kiskac'){boru([[v(s*x,y,z+.1),.15*j,koyu(G.b,.8)],[v(s*(x+.14*j),y,z-.22*j),.145*j,ck],[v(s*(x+.1*j),y,z-.5*j),.11*j,ck],[v(s*(x-.1*j),y-.02,z-.74*j),.075*j,cr],[v(s*.05,y-.03,z-.86*j),.012,cr]]);for(let i=0;i<3;i++)sivri(v(s*(x+(.05-.05*i)*j),y,z-(.36+.14*i)*j),v(s*(x-(.14+.07*i)*j),y-.02,z-(.4+.15*i)*j),.055*j,cr)}
+  else if(G.cene==='orak')boru([[v(s*x,y,z+.1),.12*j,koyu(G.b,.8)],[v(s*(x+.22*j),y,z-.25*j),.085*j,ck],[v(s*(x+.2*j),y,z-.58*j),.06*j,cr],[v(s*(x-.06*j),y-.02,z-.88*j),.038*j,cr],[v(-s*.06,y-.03,z-1*j),.008,cr]]);
+  else if(G.cene==='masa'){boru([[v(s*x*.7,y,z+.1),.09,koyu(G.b,.8)],[v(s*(x+.06),y,z-.3),.06,ck],[v(s*(x+.1),y+.02,z-.75),.05,ck],[v(s*(x-.02),y,z-1),.045,cr],[v(s*.02,y-.05,z-1.04),.01,cr]]);sivri(v(s*(x+.07),y,z-.55),v(s*.05,y-.02,z-.62),.045,cr)}
+  else{boru([[v(s*x*.8,y,z+.08),.1,koyu(G.b,.9)],[v(s*(x*.8+.05),y,z-.12),.085,ck],[v(s*x*.45,y-.02,z-.28),.05,cr],[v(s*.02,y-.03,z-.32),.01,cr]])}
+  // Bacaklar: kalça, uyluk, baldır, ayak
+  [[-.55,-1.1],[-.3,0],[-.05,1.1]].forEach(([z0,e],i)=>{const kes=skip&&s>0&&!i,L=((i+(s>0))%2)*PI+.01,r=G.ka,q=G.bac,h=v(s*.16*G.gog,.52+yk,z0),D=v(s*.95*q,1.05+yk*1.5+(q-1)*.35,z0+e*.45*q),f=v(s*1.5*q,0,z0+e*q),an=D.clone().lerp(f,.64);an.x+=s*.05;an.y=min(an.y,.42);an.y-=.03;
+   const Q=[[h,.12*r,koyu(G.l,.75)],[h.clone().lerp(D,.16),.1*r,koyu(G.l,.6)],[h.clone().lerp(D,.24),.075*r,G.l],[h.clone().lerp(D,.55),.092*r,G.l]];if(kes){boru([...Q,[h.clone().lerp(D,.62),.03,'#cdb596']],L);return}
+   boru([...Q,[h.clone().lerp(D,.93),.055*r,G.l],[D,.062*r,koyu(G.l,.55)],[D.clone().lerp(an,.14),.045*r,koyu(G.l,.9)],[D.clone().lerp(an,.6),.056*r,koyu(G.l,.85)],[an,.034*r,koyu(G.l,.6)],[an.clone().lerp(f,.5),.03*r,koyu(G.l,.55)],[f,.02,koyu(G.l,.4)]],L);
+   if(!az)for(const o of[-1,1])boru([[f,.018,koyu(G.l,.4)],[f.clone().add(v(s*.1,.015,o*.07)),.004,cr]],L,3)})}
+ if(kl){// Kapı gibi yuvarlak başlık: kalkık kenar, içi çukur
+  const M=new M4().makeTranslation(0,by-.02,on+.06).multiply(new M4().makeRotationX(.2)),d=[[1.02,.18],[1.1,.04],[1.08,-.04],[1.0,-.06],[.9,-.015],[.45,-.05],[.02,-.07]].reverse(),r=['#7a6152','#6d5547','#5f4b40','#a58c74','#c4ac90','#8a7462','#5a473d'];
+  yuzey(d.map(([k,z],i)=>[halka(0,z,bw*k,bh*k*1.06,az?16:26),r[i]]),undefined,M);
+  for(let i=0;i<7;i++){const a=i/7*2*PI+.3;m.ball(v(cos(a)*bw*.62,sin(a)*bh*.62,-.04).applyMatrix4(M),v(.075,.075,.05),'#7d6757',8)}m.ball(v(0,0,-.07).applyMatrix4(M),v(.15,.15,.07),'#a58c76',10)}
+ if(G.ek==='bal')m.ball(v(0,by-.16,on-.34),v(.2,.19,.2),'#ffb52e',14);
  return m.done()}
-const antM=std('#fff',.38,{vertexColors:true});antM.onBeforeCompile=s=>{s.uniforms.uT=uT;s.vertexShader='uniform float uT;attribute vec2 leg;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n{float a=uT*20.+leg.x+float(gl_InstanceID);transformed.z+=sin(a)*.32*leg.y;transformed.y+=max(0.,cos(a))*.2*leg.y;}')};
+/* Kabuk malzemesi: yakından ince pürüz ve parlaklık farkı görünür, uzakta kaybolur. bas: bacağın o anki açısı (GLSL). */
+const kitin=(ad,ust,bas,u={})=>{const m=std('#fff',.4,{vertexColors:true,envMapIntensity:1.2});m.customProgramCacheKey=()=>'kitin'+ad;m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);
+ s.vertexShader='varying vec3 vK;attribute vec2 leg;'+ust+'\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>\n vK=position;{float a=${bas}+leg.x;transformed.z+=sin(a)*.32*leg.y;transformed.y+=max(0.,cos(a))*.2*leg.y;}`);
+ s.fragmentShader=`varying vec3 vK;float kh(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec4 a=vec4(0.,57.,113.,170.)+dot(i,vec3(1.,57.,113.)),x=fract(sin(a)*43758.5453),y=fract(sin(a+1.)*43758.5453);vec4 m=mix(x,y,f.x);return mix(mix(m.x,m.y,f.y),mix(m.z,m.w,f.y),f.z);}\n`+s.fragmentShader
+ .replace('#include <color_fragment>',`#include <color_fragment>\n float kf=length(fwidth(vK)),kq=smoothstep(.05,.006,kf),k1=kh(vK*vec3(7.,7.,5.)),k2=mix(.5,kh(vK*vec3(46.,46.,30.)),kq);diffuseColor.rgb*=(.58+.62*k1)*(.72+.5*k2);`)
+ .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>\n {vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);float d=dot(sx,r1),h=k2*.009;normal=normalize(abs(d)*normal-sign(d)*(dFdx(h)*r1+dFdy(h)*r2));}roughnessFactor=clamp(roughnessFactor+(.5-k2)*.35+(k1-.5)*.25,.18,1.);`)};return m};
+const antM=kitin('koloni','uniform float uT;','uT*20.+float(gl_InstanceID)',{uT}),durM=kitin('dur','','1.57');
 const NA=72,ants=new T.InstancedMesh(antGeo(),antM,NA),loads=new T.InstancedMesh(new T.IcosahedronGeometry(.42,1),std('#fff',.6),NA);
 ants.castShadow=true;ants.frustumCulled=loads.frustumCulled=false;ants.receiveShadow=true;scene.add(ants,loads);
 const TYPES={sugar:{n:'şeker',c:'#ffffff'},cookie:{n:'kurabiye',c:'#d79a4e'},dew:{n:'balözü',c:'#ffc23a'},seed:{n:'tohum',c:'#4a3a2a'},boncuk:{n:'Boncuk',c:'#fff1dc'},cilek:{n:'çilek parçası',c:'#e0201c'},bit:{n:'yavru bit',c:'#a9d65a'},kor:{n:'Kor',c:'#dd5a2c'},ozsu:{n:'öz su',c:'#ffe08a'},recine:{n:'reçine',c:'#ff9a2a'}};
@@ -483,8 +567,7 @@ const nmesh=(g,m,p,q)=>{const o=new T.Mesh(g,m);if(p)o.position.copy(p);if(q)o.q
 const doorP=ROOM.top.clone().add(v(0,3.2,0));{const m=nmesh(new T.CircleGeometry(4.2,28),new T.MeshBasicMaterial({color:'#f6ffd8',fog:false,side:2}),doorP);m.rotation.x=PI/2;const h=new T.Sprite(new T.SpriteMaterial({map:halo,blending:T.AdditiveBlending,depthWrite:false,fog:false}));h.scale.setScalar(17);h.position.copy(doorP).y-=1.5;nestG.add(h)}
 // Kraliçe
 const QF=floorAt(0,43,NY-6),queen=new T.Group();
-{const m=antGeo(),a=new Merge();a.ball(v(0,.95,2.35),v(.82,.78,1.75),'#7a3a1c',20);for(let i=0;i<4;i++)a.ball(v(0,.98,1.35+i*.62),v(.845-.05*abs(i-1.4),.8-.05*abs(i-1.4),.12),'#e8b765',16);
- const b=new T.Mesh(m,antM),t=new T.Mesh(a.done(),std('#fff',.35,{vertexColors:true}));b.frustumCulled=false;queen.add(b,t);queen.scale.setScalar(3.1);queen.position.copy(QF);nestG.add(queen);ell(QF.clone().add(v(0,2.4,4)),v(2.6,2.4,7))}
+{const b=new T.Mesh(antGeo('kralice'),durM);b.frustumCulled=false;queen.add(b);queen.scale.setScalar(3.1);queen.position.copy(QF);nestG.add(queen);ell(QF.clone().add(v(0,2.4,4)),v(2.6,2.4,7))}
 // Depo yığını
 const SF=floorAt(-38,8,NY-3),heap=new T.InstancedMesh(new T.IcosahedronGeometry(.62,1),std('#fff',.6),150);
 {const d=new T.Object3D(),c=new Color(),K=['#ffffff','#d79a4e','#ffc23a','#4a3a2a','#ff6a4c'];for(let i=0;i<150;i++){const a=i*2.4,h=1-i/150,r=Math.sqrt(1-(1-i/150))*0+Math.sqrt(i/150)*5.2;d.position.set(SF.x+cos(a)*r,SF.y+.3+h*2.6*(.7+.3*sin(i*7)),SF.z+sin(a)*r);d.rotation.set(i,i*2,0);d.scale.setScalar(rnd(.7,1.3));d.updateMatrix();heap.setMatrixAt(i,d.matrix);heap.setColorAt(i,c.set(K[i*7%5]))}heap.frustumCulled=false;nestG.add(heap);ell(SF.clone(),v(5,2.3,5))}
@@ -527,7 +610,7 @@ function hiss(f,t,g,q=1){if(!AC)return;const s=AC.createBufferSource(),b=AC.crea
 const chime=(...a)=>a.forEach((f,i)=>tone(f,.35,.16,'triangle',f,i*.09));
 
 /* ---------- Oyun durumu ---------- */
-const VER='0.25.0'; // CHANGELOG.md ve Oyun Salonu surumler.json ile aynı olmalı
+const VER='0.26.0'; // CHANGELOG.md ve Oyun Salonu surumler.json ile aynı olmalı
 const KEY='karinca-kayit-1';
 const fresh=()=>({m:10,st:0,ch:0,fl:0,n:0,colony:8,food:0,time:0,done:false,tut:0,mt:0,fail:0,dmg:0,low:100,log:[],tips:{},v:6,up:{leg:0,acid:0,shell:0,jaw:0,brood:0,scent:0},clock:20,yer:{},on:0,rut:0,bl:[],gk:{},kay:0,kur:0,us:{},lv:{},ks:[],kz:0,kk:0,ag:0,kor:0,sd:0,gon:0,baris:0});
 const BEST='karinca.best'; // Oyun Salonu kartındaki rekor: biten görev sayısı
@@ -550,14 +633,14 @@ const RUT=[{n:'İşçi',on:0,k:0},
 /* Tür tablosu: bölüğe girebilen her canlı burada bir satırdır, komutlar ve dövüş yalnızca bu alanları okur.
    h can, d hasar, hiz yürüme, menzil varsa uzaktan vurur, bedel kuluçkadaki fiyatı (yoksa yetiştirilmez), rut kontrol için gereken rütbe,
    ozel adıyla anılır ve kaybedilmez, ust bölükte en çok kaç tane olur, zirh aldığı hasarın çarpanı, siper bu yakınlıktaki atlayışı ve hücumu durdurur,
-   isaret ısırdığı düşmana bölüğün fazladan vurduğu pay, sifa dövüşmez, saniyede bu kadar can verir, kal yaralıyı bu kadar saniyede kaldırır, s boy, m gövde (0 işçi, 1 asker, 2 kalkan), c renk çarpanı. */
-const BT={isci:{n:'İşçi',h:4,d:.5,hiz:14.5,rut:1,ust:2,s:1,m:0,c:[1,1,1],a:'Bedava gelir, boş yeri doldurur ve taşır',iyi:'teslimatta',kotu:'dövüşte',r:[1,1,.8],renk:'#8a4524',i:'<path d="M5 20l3-9 7-1 4-6M8 11l-3-4"/>'},
- asker:{n:'Asker',h:6,d:1,hiz:14.5,rut:2,bedel:15,s:1.18,m:1,c:[1,1,1],a:'Yakından ısırır, düşmanı oyalar',iyi:'yakın dövüşte',kotu:'örümceğin süpürmesine',r:[1.25,1.1,1.5],renk:'#6b2c15',i:'<path d="M10.5 20C5 18 3 13 5 7l2.5 3M13.5 20C19 18 21 13 19 7l-2.5 3"/>'},
- asitci:{n:'Asitçi',h:3,d:1,hiz:14.5,rut:3,bedel:25,menzil:17,s:1.05,m:0,c:[1.1,2.5,.7],a:'Uzaktan vurur, uğur böceğini de kovar',iyi:'uzaktan, uğur böceğine',kotu:'dibine giren düşmana',r:[.95,1,1.05],renk:'#6f7a1c',i:'<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/>'},
- kalkan:{n:'Kalkan',h:12,d:.5,hiz:12.5,rut:3,bedel:40,ust:2,zirh:.5,siper:4.6,s:1.3,m:2,c:[.5,.8,1.7],a:'Atlayışı ve hücumu göğsüyle durdurur',iyi:'örümceğe, böceğe, Kızıllara',kotu:'yavaş, az ısırır',r:[1.75,1.2,.6],renk:'#4d3a33',i:'<path d="M12 3l7.5 3v6c0 4.500-3 7.500-7.500 9-4.500-1.500-7.500-4.500-7.500-9V6zM12 7v10"/>'},
- kosucu:{n:'Koşucu',h:3,d:.75,hiz:21,rut:3,bedel:20,ust:2,isaret:.25,s:.95,m:0,c:[2.2,2.9,2.6],a:'Isırıp işaretler, bölük o düşmana daha sert vurur',iyi:'büyük düşmana, Tükürücü’ye',kotu:'süpürmeye, canı az',r:[.85,.8,.8],renk:'#a8751f',i:'<path d="M4 7h7M3 12h6M4 17h7M13 6l6 6-6 6"/>'},
- sifaci:{n:'Şifacı',h:4,d:0,hiz:15,rut:4,bedel:35,ust:1,sifa:.7,kal:5,s:1,m:0,c:[3,5,9],a:'Yaralıyı dövüşün ortasında ayağa kaldırır',iyi:'uzun dövüşte',kotu:'saldırıya, hiç ısırmaz',r:[1,1.15,.55],renk:'#a98a78',i:'<path d="M12 5v14M5 12h14"/>'},
- boncuk:{n:'Boncuk',h:8,d:1.2,hiz:14.5,rut:2,ozel:1,s:1.25,m:1,c:[2.1,1.35,1.2],a:'Senin yetiştirdiğin asker. Hiç kaybedilmez',iyi:'senin yanında',kotu:'uğur böceğine',r:[1.2,1.15,1.4],renk:'#b0452b',i:'<path d="M12 20S4 15 4 9.5A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 8 2.5C20 15 12 20 12 20z"/>'}};
+   isaret ısırdığı düşmana bölüğün fazladan vurduğu pay, sifa dövüşmez, saniyede bu kadar can verir, kal yaralıyı bu kadar saniyede kaldırır, s boy. Görünüşü GOR tablosundadır. */
+const BT={isci:{n:'İşçi',h:4,d:.5,hiz:14.5,rut:1,ust:2,s:1,a:'Bedava gelir, boş yeri doldurur ve taşır',iyi:'teslimatta',kotu:'dövüşte',r:[1,1,.8],renk:'#8a4524',i:'<path d="M5 20l3-9 7-1 4-6M8 11l-3-4"/>'},
+ asker:{n:'Asker',h:6,d:1,hiz:14.5,rut:2,bedel:15,s:1.18,a:'Yakından ısırır, düşmanı oyalar',iyi:'yakın dövüşte',kotu:'örümceğin süpürmesine',r:[1.25,1.1,1.5],renk:'#6b2c15',i:'<path d="M10.5 20C5 18 3 13 5 7l2.5 3M13.5 20C19 18 21 13 19 7l-2.5 3"/>'},
+ asitci:{n:'Asitçi',h:3,d:1,hiz:14.5,rut:3,bedel:25,menzil:17,s:1.05,a:'Uzaktan vurur, uğur böceğini de kovar',iyi:'uzaktan, uğur böceğine',kotu:'dibine giren düşmana',r:[.95,1,1.05],renk:'#6f7a1c',i:'<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/>'},
+ kalkan:{n:'Kalkan',h:12,d:.5,hiz:12.5,rut:3,bedel:40,ust:2,zirh:.5,siper:4.6,s:1.3,a:'Atlayışı ve hücumu göğsüyle durdurur',iyi:'örümceğe, böceğe, Kızıllara',kotu:'yavaş, az ısırır',r:[1.75,1.2,.6],renk:'#4d3a33',i:'<path d="M12 3l7.5 3v6c0 4.500-3 7.500-7.500 9-4.500-1.500-7.500-4.500-7.500-9V6zM12 7v10"/>'},
+ kosucu:{n:'Koşucu',h:3,d:.75,hiz:21,rut:3,bedel:20,ust:2,isaret:.25,s:.95,a:'Isırıp işaretler, bölük o düşmana daha sert vurur',iyi:'büyük düşmana, Tükürücü’ye',kotu:'süpürmeye, canı az',r:[.85,.8,.8],renk:'#a8751f',i:'<path d="M4 7h7M3 12h6M4 17h7M13 6l6 6-6 6"/>'},
+ sifaci:{n:'Şifacı',h:4,d:0,hiz:15,rut:4,bedel:35,ust:1,sifa:.7,kal:5,s:1,a:'Yaralıyı dövüşün ortasında ayağa kaldırır',iyi:'uzun dövüşte',kotu:'saldırıya, hiç ısırmaz',r:[1,1.15,.55],renk:'#a98a78',i:'<path d="M12 5v14M5 12h14"/>'},
+ boncuk:{n:'Boncuk',h:8,d:1.2,hiz:14.5,rut:2,ozel:1,s:1.25,a:'Senin yetiştirdiğin asker. Hiç kaybedilmez',iyi:'senin yanında',kotu:'uğur böceğine',r:[1.2,1.15,1.4],renk:'#b0452b',i:'<path d="M12 20S4 15 4 9.5A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 8 2.5C20 15 12 20 12 20z"/>'}};
 /* Tür yükseltmeleri: her türün üç yükseltmesi, her birinin üç seviyesi vardır (bedel COST). S.lv kayıttaki seviyeler: {asker:[1,0,2]}.
    k: guc() içinde değişen alan, v: dört seviyenin değeri, y: yazılışı. Yeni tür BT'ye ve buraya birer satırla gelir.
    tas teslimatta işçi başına ek yiyecek, topla kırıntı arama uzaklığı, yav ısırdığını yavaşlatma, at iki atış arası,
@@ -1138,8 +1221,7 @@ const kizG=new T.Group();scene.add(kizG);const kizilda=()=>inside(P.p)&&P.p.x<YX
  // Neredeyse boş ambar
  const F=floorAt(o.ambar.x-2,o.ambar.z+1,o.ambar.y),t=new Merge();for(let i=0;i<9;i++)t.ball(v(F.x+cos(i*2.4)*(1+i*.45),F.y+.35,F.z+sin(i*2.4)*(1+i*.45)),v(.55,.4,.95),i%2?'#2a1d15':'#8a6a48',9);M(t.done(),std('#fff',.6,{vertexColors:true}));
  // Kızıl Kraliçe ve aç larvaları
- y.KF=floorAt(o.kralice.x,o.kralice.z+4,o.kralice.y);const kr=new T.Group(),e=new Merge();e.ball(v(0,.9,2.1),v(.62,.58,1.4),'#8a2412',20);for(let i=0;i<4;i++)e.ball(v(0,.92,1.3+i*.5),v(.63-.05*abs(i-1.4),.59-.05*abs(i-1.4),.1),'#e07a4a',14);
- const kb=new T.Mesh(antGeo('#a82c14','#5e1509','#c4421f'),antM);kb.frustumCulled=false;kr.add(kb,new T.Mesh(e.done(),std('#fff',.35,{vertexColors:true})));kr.scale.setScalar(3);kr.position.copy(y.KF);kr.rotation.y=PI*0;kizG.add(kr);y.kr=kr;ell(y.KF.clone().add(v(0,2.2,3.6)),v(2.2,2.2,6));
+ y.KF=floorAt(o.kralice.x,o.kralice.z+4,o.kralice.y);const kr=new T.Group();const kb=new T.Mesh(antGeo('kizilkralice'),durM);kb.frustumCulled=false;kr.add(kb);kr.scale.setScalar(3);kr.position.copy(y.KF);kr.rotation.y=PI*0;kizG.add(kr);y.kr=kr;ell(y.KF.clone().add(v(0,2.2,3.6)),v(2.2,2.2,6));
  const lg=larvae[1].o.geometry,lm=std('#e8d2c0',.45,{vertexColors:true,emissive:'#4a2018',emissiveIntensity:.3});y.larva=[0,1,2,3,4].map(i=>{const a=PI+.5+i*.55,p=floorAt(o.kralice.x+cos(a)*8.5,o.kralice.z+4+sin(a)*8.5,o.kralice.y),u=caveUp(p),l=M(lg,lm,p,new Q4().setFromUnitVectors(Y,u).multiply(new Q4().setFromAxisAngle(Y,-a+PI/2)));l.scale.setScalar(.95);return{o:l,p:p.clone().addScaledVector(u,1),q:l.quaternion.clone()}});
  kizG.traverse(e=>e.layers.set(1));kizG.visible=false}
 // İçeride yol: odaların bağlantı çizgesinde hedefe giden ilk oda
@@ -1329,10 +1411,9 @@ function closeCard(){if(mode!=='card'||!$('sor').hidden)return;$('chap').hidden=
 $('chap').onclick=closeCard;
 
 // Yol arkadaşı: gövdesi kendi hızıyla yürüyen tek karınca
-function npc(col,skip,s=1,big){const u={value:0},m=std('#fff',.4,{vertexColors:true});m.onBeforeCompile=h=>{h.uniforms.uW=u;h.vertexShader='uniform float uW;attribute vec2 leg;\n'+h.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n{float a=uW+leg.x;transformed.z+=sin(a)*.32*leg.y;transformed.y+=max(0.,cos(a))*.2*leg.y;}')};
- const g=new T.Mesh(antGeo(...col,skip,big),m);g.castShadow=g.receiveShadow=true;g.frustumCulled=false;g.visible=false;scene.add(g);return{c:new Crawler(.05),g,u,s,on:false,stuck:0,wp:0}}
-const topal=npc(['#8d6b49','#55402d','#a5825c'],1,1.12),kor=npc(['#c2391a','#7d1d0c','#dd5a2c'],0,1.05),bnk=npc(['#963217','#581d0e','#c14623'],0,1.25,1);
-foodG.kor=antGeo('#c2391a','#7d1d0c','#dd5a2c',0,0).scale(.5,.5,.5).rotateZ(.5);foodM.kor=std('#fff',.4,{vertexColors:true});
+function npc(tip,s=1,skip){const u={value:0},g=new T.Mesh(antGeo(tip,skip),kitin('npc','uniform float uW;','uW',{uW:u}));g.castShadow=g.receiveShadow=true;g.frustumCulled=false;g.visible=false;scene.add(g);return{c:new Crawler(.05),g,u,s,on:false,stuck:0,wp:0}}
+const topal=npc('topal',1.12,1),kor=npc('kor',1.05),bnk=npc('boncuk',1.25);
+foodG.kor=antGeo('kor').scale(.5,.5,.5).rotateZ(.5);foodM.kor=std('#fff',.4,{vertexColors:true});
 const nv=v(),nq=v();
 function put(n,x,z,y){n.on=true;n.wp=0;n.stuck=0;n.c.up.copy(Y);n.c.put(x,z,y)}
 function near(n,x,z,force){if(force||!n.on)put(n,x,z);n.wp=0}
@@ -1504,32 +1585,32 @@ function bolStep(dt){for(const k in DUSMAN){const e=DUSMAN[k];if(e.yt>0)e.yt-=dt
  if(S.rut>1&&!S.tips.sal&&k&&!H&&L.some(e=>e.p.distanceTo(P.p)<30)&&toastT<=0&&!lines.length){S.tips.sal=1;toast('Düşmana bak ve komut ver: '+tap('düğme “Saldır” olur','Q “Saldır” olur')+'.',3.5)}
  if(!S.tips.zor&&fight()&&toastT<=0&&!lines.length&&bol.some(m=>ayakta(m)&&m.hp<=can(m.b)*.4)){S.tips.zor=1;toast(`Zorda olanı kurtar: “${KOMUT[S.rut>2?'cekil':'izle'].n}” de, yanına koşsunlar.`,3.5)}
  if(S.rut>2&&!S.tips.cark&&k&&toastT<=0&&!lines.length&&!fight()&&(bolStep.c=(bolStep.c||2)-dt)<0){bolStep.c=30;toast(tap('Komut düğmesini','Q’yu')+' basılı tut: bütün komutların çarkı açılır.',4.5)}}
-const bolMat=std('#fff',.4,{vertexColors:true});bolMat.onBeforeCompile=s=>{s.vertexShader='attribute vec2 leg;attribute float faz;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n{float a=faz+leg.x;transformed.z+=sin(a)*.32*leg.y;transformed.y+=max(0.,cos(a))*.2*leg.y;}')};
-const bolM=[0,1,2].map(b=>{const g=antGeo('#6b2c15','#3f190d','#8a3d20',0,b);g.setAttribute('faz',new T.InstancedBufferAttribute(new Float32Array(22),1));const o=new T.InstancedMesh(g,bolMat,22);o.layers.enable(1);o.castShadow=o.receiveShadow=true;o.frustumCulled=false;o.count=0;o.setColorAt(0,tc.set('#fff'));scene.add(o);return o});
+// Her türün kendi gövdesi (GOR tablosu); ekranda olmayan türün çizimi yapılmaz
+const bolMat=kitin('bol','attribute float faz;','faz'),turM=(tablo,adet)=>Object.fromEntries(Object.keys(tablo).map(k=>{const g=antGeo(k);g.setAttribute('faz',new T.InstancedBufferAttribute(new Float32Array(adet),1));const o=new T.InstancedMesh(g,bolMat,adet);o.layers.enable(1);o.castShadow=o.receiveShadow=true;o.frustumCulled=false;o.count=0;o.setColorAt(0,tc.set('#fff'));scene.add(o);return[k,o]})),turSay=(M,n)=>{for(const k in M){const g=M[k];g.count=n[k]||0;if(g.count)g.instanceMatrix.needsUpdate=g.instanceColor.needsUpdate=g.geometry.attributes.faz.needsUpdate=true}},bolM=turM(BT,22);
 const yarS=[...Array(6)].map(()=>{const h=new T.Sprite(new T.SpriteMaterial({map:halo,color:0xff8a6a,blending:T.AdditiveBlending,depthWrite:false,fog:false}));h.visible=false;scene.add(h);return h});
 const emirRs=[0,1].map(()=>{const o=mesh(new T.RingGeometry(4.3,4.9,40),new T.MeshBasicMaterial({color:0xff5a3c,transparent:true,opacity:.75,side:2,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4}),null,null,false);o.visible=false;return o});
 const isS=[0,1,2].map(()=>{const h=new T.Sprite(new T.SpriteMaterial({map:halo,color:0xffd23a,blending:T.AdditiveBlending,depthWrite:false,fog:false}));h.visible=false;scene.add(h);return h});
-function bolPose(){const n=[0,0,0],t=uT.value;let y=0;
+function bolPose(){const n={},t=uT.value;let y=0;
  for(const m of bol){if(m.ev>=20||m.yit||inside(m.c.p)!==nestNow)continue;const T1=BT[m.b.t],c=m.c,p=nq.copy(c.p).addScaledVector(c.f,sin(min(1,m.is)*PI)*.8),dp=p.distanceTo(P.p);const mn=nestNow&&m.yar<=0?4.4:2.8;if(dp<mn){const o=nv.copy(p).sub(P.p);o.addScaledVector(c.up,-o.dot(c.up));if(o.lengthSq()<.01)o.set(1,0,0);p.addScaledVector(o.normalize(),mn-dp)}
-  const b=T1.m,g=bolM[b],i=n[b]++;basis(p,c.up,c.f,T1.s,mtx);if(m.yar>0||m.bay){mtx.multiply(bm.makeRotationZ(2.3));mtx.elements[13]+=.9*T1.s;if(m.yar>0&&y<6){const h=yarS[y++];h.visible=true;h.position.copy(p).addScaledVector(c.up,2.4);h.scale.setScalar(4+sin(t*6))}}
-  g.setMatrixAt(i,mtx);const kd=m.b.sv>2?1.35:1;tc.setRGB(T1.c[0]*kd,T1.c[1]*kd,T1.c[2]*kd);g.setColorAt(i,tc);g.geometry.attributes.faz.array[i]=m.u.value}
- for(;y<6;y++)yarS[y].visible=false;{const L=duslar().filter(e=>e.isT>0);isS.forEach((h,i)=>{const e=L[i];h.visible=!!e;if(e){h.position.copy(e.p).addScaledVector(e.c?e.c.up:Y,e.q?2.6:4.4);h.scale.setScalar(2.6+sin(t*8)*.4)}})}bolM.forEach((g,i)=>{g.count=n[i];g.instanceMatrix.needsUpdate=g.instanceColor.needsUpdate=g.geometry.attributes.faz.needsUpdate=true});
+  const b=m.b.t,i=n[b]||0,g=bolM[b];n[b]=i+1;basis(p,c.up,c.f,T1.s,mtx);if(m.yar>0||m.bay){mtx.multiply(bm.makeRotationZ(2.3));mtx.elements[13]+=.9*T1.s;if(m.yar>0&&y<6){const h=yarS[y++];h.visible=true;h.position.copy(p).addScaledVector(c.up,2.4);h.scale.setScalar(4+sin(t*6))}}
+  g.setMatrixAt(i,mtx);const kd=m.b.sv>2?1.35:1;tc.setRGB(kd,kd,kd);g.setColorAt(i,tc);g.geometry.attributes.faz.array[i]=m.u.value}
+ for(;y<6;y++)yarS[y].visible=false;{const L=duslar().filter(e=>e.isT>0);isS.forEach((h,i)=>{const e=L[i];h.visible=!!e;if(e){h.position.copy(e.p).addScaledVector(e.c?e.c.up:Y,e.q?2.6:4.4);h.scale.setScalar(2.6+sin(t*8)*.4)}})}turSay(bolM,n);
  const E2=[ana,...Object.values(ayri).filter(o=>o.emir==='saldir'||o.nokta)];if(E2.length>1&&!nokta&&emir!=='saldir')E2.shift();emirRs.forEach((R2,i)=>{const o=E2[i],e=o&&o.emir==='saldir'&&dus(o.hedef),q=o&&o.nokta;R2.visible=!!e||!!q;if(!R2.visible)return;R2.material.color.set(e?0xff5a3c:0x6cc0ff);
   if(e){const u=e.c?e.c.up:Y;R2.position.copy(e.p).addScaledVector(u,.25-(e.c?e.c.r:1.5));R2.quaternion.setFromUnitVectors(ta.set(0,0,1),u);R2.scale.setScalar((e.q?.55*KT[e.q.t].s:1)*(1+.06*sin(t*7)))}
   else{R2.position.set(q.p.x,inside(q.p)?q.p.y+.4:height(q.p.x,q.p.z)+.5,q.p.z);R2.quaternion.setFromUnitVectors(ta.set(0,0,1),q.up);R2.scale.setScalar((q.r+1.6)/4.6*(1+.02*sin(t*3)))}})}
 
 /* ---------- Kızıllar ----------
-   KT tür tablosu: h can, d vuruş (oyuncuya x9), hiz yürüme, s boy, m gövde, kom komutan (yanındakiler %25 fazla vurur), kacar dövüşmez, kaçar,
-   menzil uzaktan asit atar (düştüğü yere vurur, Kalkan'ın zırhı işlemez), c renk çarpanı.
+   KT tür tablosu: h can, d vuruş (oyuncuya x9), hiz yürüme, s boy, kom komutan (yanındakiler %25 fazla vurur), kacar dövüşmez, kaçar,
+   menzil uzaktan asit atar (düştüğü yere vurur, Kalkan'ın zırhı işlemez). Görünüşleri GOR tablosundadır.
    Kızıllar grup hâlinde yaşar (kzG). Hikâye yalnızca şu işlevleri kullanır, hiçbiri kayda yazılmaz (aşamanın go'sunda kurulur):
    kizilKur(ad,[türler],x,z,{hal,gor,esik,kac:[x,z]}) grubu kurar. hal: 'nobet' yerinde bekler, 'gozle' yaklaşılınca kaçar.
      gor: kaç birimden fark eder, esik: bu kadar kişi kalınca kalanlar kaçar, kac: kaçtıkları yer (yoksa Kızıl yuva).
    kizilYuru(ad,x,z) oraya yürütür, varınca ev('kizilvar'). kizilSaldir(ad) oyuncuyu nerede olursa olsun arar.
    kizilKac(ad,x,z) kaçırır, başlarken ev('kizilkac'). kizilSil(ad) sessizce kaldırır. kizilG(ad) grubu verir (sag: ayakta kalanlar).
    Grubun son üyesi yenilince ya da kaçınca ev('kizil',ad). */
-const KT={gozcu:{n:'Gözcü',h:4,d:.5,hiz:14.5,s:.95,m:0,kacar:1},savasci:{n:'Savaşçı',h:11,d:1,hiz:10.5,s:1.15,m:1},oncu:{n:'Öncü',h:60,d:1.5,hiz:9.5,s:1.65,m:1,kom:1},
- tukurucu:{n:'Tükürücü',h:7,d:1,hiz:11,s:1.05,m:0,menzil:17,c:[.8,2.3,.5]},
- kaciran:{n:'Kaçıran',h:9,d:.5,hiz:10,s:1,m:0,cal:1},muhafiz:{n:'Muhafız',h:20,d:1,hiz:8.5,s:1.35,m:1,zirh:.45},komutan:{n:'Komutan',h:180,d:1.5,hiz:8.5,s:2,m:1,kom:1,zirh:.6,hamle:1,cagir:2}};
+const KT={gozcu:{n:'Gözcü',h:4,d:.5,hiz:14.5,s:.95,kacar:1},savasci:{n:'Savaşçı',h:11,d:1,hiz:10.5,s:1.15},oncu:{n:'Öncü',h:60,d:1.5,hiz:9.5,s:1.65,kom:1},
+ tukurucu:{n:'Tükürücü',h:7,d:1,hiz:11,s:1.05,menzil:17},
+ kaciran:{n:'Kaçıran',h:9,d:.5,hiz:10,s:1,cal:1},muhafiz:{n:'Muhafız',h:20,d:1,hiz:8.5,s:1.35,zirh:.45},komutan:{n:'Komutan',h:180,d:1.5,hiz:8.5,s:2,kom:1,zirh:.6,hamle:1,cagir:2}};
 /* Yuvanın içi. Odalar: hall, queen, store, brood, top (ağız), kult (kuluçkanın arkasındaki ikinci tünel); Kızıl yuvada salon, ambar, alt, kralice, ktop, gizli.
    kizilIc(ad,[türler],nereden,nereye,{gor,esik}) grubu odadan odaya yürütür, yolda gördüğüne saldırır; varınca ev('kizilvar'). Aynı oda verilirse orada bekler.
    kaciran kuluçkadan larva kapıp geldiği yoldan götürür: ev('larvakap'), düşerse ev('larvakurtuldu'), çıkarırsa ev('larvakacti'). larvaGeri() hepsini yerine koyar,
@@ -1620,14 +1701,14 @@ function kizilStep(dt){devriye(dt);kzAsit(dt);kzVur-=dt;for(const q of kz)if(q.o
 const DEV=[[-168,-6],[-190,-24],[-236,46],[-178,44],[-228,-52]].map(([x,z])=>v(x,0,z)),DVT=[['gozcu'],['savasci'],['savasci','savasci','gozcu'],['savasci','savasci','tukurucu','gozcu'],['oncu','savasci','savasci','savasci','tukurucu'],['oncu','oncu','savasci','savasci','tukurucu','tukurucu']];
 function devriye(dt){const g=kzG.devriye,uygun=S.m===5&&S.baris!==2&&kizilAcik()&&!inside(P.p)&&P.p.x<-128;if(g){if(S.m!==5||inside(P.p)&&!kizilda()||P.p.x>-100){kizilSil('devriye');dvT=20;return}if(g.hal==='nobet'&&(g.dur=(g.dur||0)-dt)<0){g.dur=6;const p=DEV[Math.floor(R()*DEV.length)];if(p.distanceTo(g.p)>5)kizilYuru('devriye',p.x,p.z)}return}
  if(!uygun||carry||(dvT-=dt)>0)return;const L=DEV.filter(p=>hypot(p.x-P.p.x,p.z-P.p.z)>40);if(!L.length)return;dvT=70;const p=L[Math.floor(R()*L.length)];kizilKur('devriye',++dvN%3===0&&S.rut===3?['oncu','savasci','savasci']:[...DVT[S.rut],...(S.rut>2&&Object.keys(YUK).reduce((a,t)=>a+lvl(t).reduce((x,y)=>x+y,0),0)>7?['tukurucu']:[])],p.x,p.z,{gor:24,alan:p=>p.x<-126})}
-const kizM=[0,1].map(b=>{const g=antGeo('#c2391a','#7d1d0c','#dd5a2c',0,b);g.setAttribute('faz',new T.InstancedBufferAttribute(new Float32Array(12),1));const o=new T.InstancedMesh(g,bolMat,12);o.layers.enable(1);o.castShadow=o.receiveShadow=true;o.frustumCulled=false;o.count=0;o.setColorAt(0,tc.set('#fff'));scene.add(o);return o});
+const kizM=turM(KT,12);
 const kizS=[0,1].map(()=>{const h=new T.Sprite(new T.SpriteMaterial({map:halo,color:0xffb23c,blending:T.AdditiveBlending,depthWrite:false,fog:false}));h.visible=false;scene.add(h);return h});
 for(const o of[...yarS,...kizS,...isS,...emirRs,...shots.map(s=>s.m),...tuk.map(t=>t.m),pts])o.layers.enable(1);
-function kizilPose(){const n=[0,0];let y=0;for(const q of kz){if(!q.on||inside(q.c.p)!==nestNow)continue;const T1=KT[q.t],c=q.c,p=nq.copy(c.p).addScaledVector(c.f,sin(min(1,q.l)*PI)*1.5),dp=p.distanceTo(P.p),w=q.w>0?1:0;if(dp<2.8){const o=nv.copy(p).sub(P.p);o.addScaledVector(c.up,-o.dot(c.up));if(o.lengthSq()<.01)o.set(1,0,0);p.addScaledVector(o.normalize(),2.8-dp)}
-  const s1=T1.s*(q.hp<=0?max(.01,1-max(0,q.ol-.7)/.8):1),g=kizM[T1.m],i=n[T1.m]++;basis(p,c.up,c.f,s1,mtx);if(q.hp<=0){mtx.multiply(bm.makeRotationZ(min(1,q.ol*4)*2.6));mtx.elements[13]+=.9*s1}else if(w){mtx.multiply(bm.makeRotationX(.42*clamp((.95-q.w)*4)));mtx.elements[13]+=.25;if(q.h===P&&y<2){const h=kizS[y++];h.visible=true;h.position.copy(p).addScaledVector(c.up,1.6*T1.s).addScaledVector(c.f,1.6*T1.s);h.scale.setScalar(3.4+sin(uT.value*30)*.5)}}
+function kizilPose(){const n={};let y=0;for(const q of kz){if(!q.on||inside(q.c.p)!==nestNow)continue;const T1=KT[q.t],c=q.c,p=nq.copy(c.p).addScaledVector(c.f,sin(min(1,q.l)*PI)*1.5),dp=p.distanceTo(P.p),w=q.w>0?1:0;if(dp<2.8){const o=nv.copy(p).sub(P.p);o.addScaledVector(c.up,-o.dot(c.up));if(o.lengthSq()<.01)o.set(1,0,0);p.addScaledVector(o.normalize(),2.8-dp)}
+  const s1=T1.s*(q.hp<=0?max(.01,1-max(0,q.ol-.7)/.8):1),g=kizM[q.t],i=n[q.t]||0;n[q.t]=i+1;basis(p,c.up,c.f,s1,mtx);if(q.hp<=0){mtx.multiply(bm.makeRotationZ(min(1,q.ol*4)*2.6));mtx.elements[13]+=.9*s1}else if(w){mtx.multiply(bm.makeRotationX(.42*clamp((.95-q.w)*4)));mtx.elements[13]+=.25;if(q.h===P&&y<2){const h=kizS[y++];h.visible=true;h.position.copy(p).addScaledVector(c.up,1.6*T1.s).addScaledVector(c.f,1.6*T1.s);h.scale.setScalar(3.4+sin(uT.value*30)*.5)}}
   if(q.yuk){const o=q.yuk.o;o.visible=true;o.position.copy(p).addScaledVector(c.up,1.5);o.quaternion.setFromRotationMatrix(basis(p,c.up,c.f,1,bm))}
-  g.setMatrixAt(i,mtx);const k=1+q.fl*1.4+w*.5;tc.setRGB(T1.kom?k*.78:k,k,k);if(T1.c){tc.r*=T1.c[0];tc.g*=T1.c[1];tc.b*=T1.c[2]}g.setColorAt(i,tc);g.geometry.attributes.faz.array[i]=q.u.value}
- for(;y<2;y++)kizS[y].visible=false;kizM.forEach((g,i)=>{g.count=n[i];g.instanceMatrix.needsUpdate=g.instanceColor.needsUpdate=g.geometry.attributes.faz.needsUpdate=true})}
+  g.setMatrixAt(i,mtx);const k=1+q.fl*1.4+w*.5;tc.setRGB(k,k,k);g.setColorAt(i,tc);g.geometry.attributes.faz.array[i]=q.u.value}
+ for(;y<2;y++)kizS[y].visible=false;turSay(kizM,n)}
 
 // Örümcek ağı ve ona giden kesik iz
 const WEB=v(-34,0,-50),web=new T.Group();
