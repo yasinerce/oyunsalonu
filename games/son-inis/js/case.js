@@ -32,7 +32,7 @@ export function statement(id, flat, lies = 0) { // three answers; `lies` of them
   return { say, bad };
 }
 // ---- witness clues ----
-const T = { suit: '', office: '', worker: 'baş yüz', grandpa: 'baş yaşlı', grandma: 'yaşlı', girl: 'kırmızı', student: '', stripe: 'gözlük', teacher: 'gözlük uzun', courier: 'sırt', uncle: 'gözlük yüz yaşlı', mechanic: 'yüz', musician: 'yüz uzun sırt', runner: 'kırmızı', nurse: '', guard: 'baş' };
+const T = { suit: '', office: '', worker: 'baş yüz', grandpa: 'baş yaşlı', grandma: 'yaşlı', girl: 'kırmızı', student: '', stripe: 'gözlük', teacher: 'gözlük uzun', courier: 'sırt', uncle: 'gözlük yüz', mechanic: 'yüz', musician: 'yüz uzun sırt', runner: 'kırmızı', nurse: '', guard: 'baş' };
 const SAY = { gözlük: ['Gözlüğü vardı.', 'Gözlüğü yoktu.'], yüz: ['Sakalı ya da bıyığı vardı.', 'Sakalı, bıyığı yoktu.'], baş: ['Başında şapka gibi bir şey vardı.', 'Başı açıktı.'], uzun: ['Saçları omzuna iniyordu.', 'Saçları kısaydı ya da toplanmıştı.'], sırt: ['Sırtında bir şey taşıyordu.', 'Sırtında bir şey yoktu.'], yaşlı: ['Yaşlı biriydi.', 'Yaşlı değildi.'], kırmızı: ['Üzerinde kırmızı bir şey vardı.', null] };
 const has = (id, k) => T[id].split(' ').includes(k);
 export const fits = (id, clues) => clues.every(c => has(id, c.k) === c.v);
