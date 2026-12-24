@@ -1,6 +1,6 @@
 {
   "aciklama": "Tek sürüm kaynağı. Bir oyunu değiştirince sürümünü artır ve 'node tools/surum.mjs' çalıştır (ya da 'node tools/surum.mjs pota 1.1.9'). Araç ?v= değerlerini index.html dosyalarına, catalog.js'e ve POTA'nın sw.js önbellek listesine yazar.",
-  "salon": "menu15",
+  "salon": "menu16",
   "oyunlar": {
     "hori": {
       "klasor": "hori-lab",
@@ -36,7 +36,7 @@
     },
     "son-inis": {
       "klasor": "games/son-inis",
-      "surum": "2"
+      "surum": "3"
     },
     "karinca": {
       "klasor": "games/karinca",
