@@ -3,6 +3,11 @@
 Sürüm kodu `ANA.ÖZELLİK.DÜZELTME` biçimindedir. Yeni özellik ortadaki, denge ve hata düzeltmesi sondaki sayıyı artırır. 1.0.0 tamamlanmış oyundur.
 Kod, `index.html` içindeki `VER` ile Oyun Salonu'ndaki `surumler.json` değerinde aynı olmalıdır.
 
+## 0.14.2 (2026-12-24)
+- "Koru" artık bit sürüsü olan çiçeğin neresine bakarsan bak sürüyü korur: dip, sap ya da çiçeğin başı.
+- Sürüyü koruyan işçiler ve askerler, konan uğur böceğine saptan tırmanıp onu kovar. Eskiden yalnızca asitçiler yetişebiliyordu.
+- Komut düğmesi neyi koruyacağını yazar: "Sürüyü koru", "Çileği koru" ya da "Burayı koru".
+
 ## 0.14.1 (2026-12-24)
 - Yaralanan bölük karıncalarının üstünde kırmızı işaret çıkar: adı, uzaklığı ve kalan saniyesi yazar. Görüşün dışında kalanlar için işaret ekranın kenarına gelir ve dönmen gereken yönü okla gösterir.
 - İşaretler dövüşte ve uzaktayken de kaybolmaz, son 10 saniyede yanıp söner. Yaralılar haritada da görünür.
