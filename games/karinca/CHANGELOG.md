@@ -3,6 +3,10 @@
 Sürüm kodu `ANA.ÖZELLİK.DÜZELTME` biçimindedir. Yeni özellik ortadaki, denge ve hata düzeltmesi sondaki sayıyı artırır. 1.0.0 tamamlanmış oyundur.
 Kod, `index.html` içindeki `VER` ile Oyun Salonu'ndaki `surumler.json` değerinde aynı olmalıdır.
 
+## 0.22.1 (2026-12-24)
+- Komut çarkında türü değiştiren G tuşu artık ekranda yazar (bilgisayar). Çark açıkken fare tekerleği de türler arasında geçer.
+- Yüzbaşı olunca çarkın ortasında seçili türün resmi durur ve seçimle değişir. Alarm düğmesi sağ üste geçti.
+
 ## 0.22.0 (2026-12-24)
 - 14. görev "Kuşatma": yuvanın ağzına tohum yığ, iki dalgayı durdur, kuluçkaya açılan ikinci tünelden larvaları kurtar, Kızıl komutanı kraliçeye varmadan yen.
 - Kuşatma kaybedilebilir: üç larva kaçarsa ya da komutan kraliçeye varırsa deponun üçte biri gider ve o aşama yeniden başlar.
