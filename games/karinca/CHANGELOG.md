@@ -3,6 +3,14 @@
 Sürüm kodu `ANA.ÖZELLİK.DÜZELTME` biçimindedir. Yeni özellik ortadaki, denge ve hata düzeltmesi sondaki sayıyı artırır. 1.0.0 tamamlanmış oyundur.
 Kod, `index.html` içindeki `VER` ile Oyun Salonu'ndaki `surumler.json` değerinde aynı olmalıdır.
 
+## 0.28.0 (2026-12-24)
+- Yeni bölge: Gölet kıyısı. 16. görev bitince güneydoğudaki kütük kenara kayar ve yol açılır.
+- Yaprak salla su üstünde gidilir: iskelede bin, baktığın yöne it, adada ya da kıyıda in. Bölük kıyıda bekler, uzakta kalan sal yanına gelir.
+- Üç nilüfer adasında nektar, sazlıkta tohum, içine girilebilen batık çizmede kurabiye var. Kıyıya üçüncü karakol kurulabilir.
+- Kurbağa yalnız suda ve yaprakta avlanır. Halkadan çıkarsan ıskalar, yaprağa yapışan dili ısırılabilir. Üç ısırıkta bir süre çekilir.
+- Derin suya düşen karınca biraz can kaybeder ve son bastığı kuru yere döner.
+- Harita Gölet kıyısını gösterir. Üç karakol varsa tünel düğmesi hangisine gidileceğini sorar.
+
 ## 0.27.0 (2026-12-24)
 - 4. bölüm "Uzak diyarlar" başladı. Bölüm kartı ve sonbahar.
 - 16. görev "Yaşlı ağaç": kök geçidinden gövdeye tırman, kovuktaki örümceği yen, öz suyu topla, rüzgârda yarığa sığın, dalın ucundaki sarı yaprağı kes ve yaprakla gölet kıyısına süzül.
