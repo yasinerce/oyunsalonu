@@ -3,6 +3,12 @@
 Sürüm kodu `ANA.ÖZELLİK.DÜZELTME` biçimindedir. Yeni özellik ortadaki, denge ve hata düzeltmesi sondaki sayıyı artırır. 1.0.0 tamamlanmış oyundur.
 Kod, `index.html` içindeki `VER` ile Oyun Salonu'ndaki `surumler.json` değerinde aynı olmalıdır.
 
+## 0.27.0 (2026-12-24)
+- 4. bölüm "Uzak diyarlar" başladı. Bölüm kartı ve sonbahar.
+- 16. görev "Yaşlı ağaç": kök geçidinden gövdeye tırman, kovuktaki örümceği yen, öz suyu topla, rüzgârda yarığa sığın, dalın ucundaki sarı yaprağı kes ve yaprakla gölet kıyısına süzül.
+- Esinti önce haber verir; yarığa girmeyen gövdeden savrulur. Düşmek can yakmaz, iki savrulmadan sonra esintiler seyrekleşir.
+- 3. bölümdeki barış ya da sürgün, kök geçidini kimin açtığını değiştirir.
+
 ## 0.26.0 (2026-12-24)
 - Bütün karıncalar yeniden modellendi: boğumlu göğüs, halkalı ve tüylü karın, dirsekli anten, eklemli bacak, pürüzlü kabuk.
 - Her türün kendi gövdesi var, artık uzaktan da ayırt edilir. Asker iri başlı ve dişli çeneli, Asitçi karnı havada, Kalkan'ın başı kapı gibi, Koşucu uzun bacaklı, Şifacı bal karınlı, Boncuk'un sırtında üç inci var.
