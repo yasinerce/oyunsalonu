@@ -3,6 +3,17 @@
 Sürüm kodu `ANA.ÖZELLİK.DÜZELTME` biçimindedir. Yeni özellik ortadaki, denge ve hata düzeltmesi sondaki sayıyı artırır. 1.0.0 tamamlanmış oyundur.
 Kod, `index.html` içindeki `VER` ile Oyun Salonu'ndaki `surumler.json` değerinde aynı olmalıdır.
 
+## 0.8.0 (2026-12-24)
+- Savaş temeli: işareti gör, kaç, açığa vur.
+- Isırık: düşman dibindeyken saldırı düğmesi "Isır" olur. 3 hasar verir, asit harcamaz.
+- Atılma: yerde yana ya da geri giderken zıpla. Kısa süre hasar almazsın, 1,5 saniyede bir kullanılır.
+- Örümcek koşanın önüne atlıyor, sonra yorulup açık veriyor. Arkadan ve açıkken yandan vuruş 2 kat hasar; üst üste isabet onu sersemletiyor.
+- Yer böceği daha dayanıklı, hücumu koşanın önünü tutuyor. Yorulunca ısır.
+- Uğur böceğine havadayken vuruş 2 kat hasar.
+- Asit kesesi 10 saniyede doluyor (6 idi), geri geri yürümek yavaşladı, dövüşte can daha yavaş doluyor.
+- Bayılınca düşman canının yarısını geri kazanıyor. Aynı görevde üçüncü bayılmadan sonra düşman kademeli zayıflıyor.
+- Test metninde büyük dövüşlerin süresi de yazıyor. Kayıtlar korunur.
+
 ## 0.7.0 (2026-12-24)
 - Yeni oyun içi ekran: tek görev kartı, simgeli gün, yiyecek ve karınca sayıları, koyu zeminli yön işareti.
 - Dövüş: düşmanın adı ve canı üstte ayrı, turuncu çubukta. Saldırıdan hemen önce "Yana kaç!", yer böceği yorulunca "Şimdi vur!" uyarısı çıkıyor. Konuşmalar dövüşte tek satıra iniyor ve düşmanı örtmüyor.
