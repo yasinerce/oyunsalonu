@@ -3,6 +3,15 @@
 Sürüm kodu `ANA.ÖZELLİK.DÜZELTME` biçimindedir. Yeni özellik ortadaki, denge ve hata düzeltmesi sondaki sayıyı artırır. 1.0.0 tamamlanmış oyundur.
 Kod, `index.html` içindeki `VER` ile Oyun Salonu'ndaki `surumler.json` değerinde aynı olmalıdır.
 
+## 0.16.0 (2026-12-24)
+- Kızıllar geldi: Gözcü (dövüşmez, kaçar), Savaşçı ve Öncü (komutan, yanındakiler %25 fazla vurur). Isırmadan önce şahlanırlar, yandan ve arkadan iki kat hasar alırlar.
+- Aynı anda oyuncuya en çok iki Kızıl saldırır, ötekiler çevrede döner. Kalabalık dağılınca kalanlar kaçar.
+- Serbest bahçede Kızıl topraklarda devriye dolaşır, kalabalığı rütbeyle artar. Karakolun yanı sığınaktır, bölgeden çıkanı kovalamazlar.
+- Yeni rütbe Yüzbaşı (480 onur, 10. görevden sonra): bölük on karınca olur; askerlere, asitçilere ve Boncuk'a çarktan ayrı komut verilir (bilgisayarda G).
+- Düşman canı artık bölük büyüdükçe ya da asit geliştikçe artmaz, yalnızca rütbeye bağlıdır. Yetiştirilmiş askeri olmayana kolaylık var. "Topal nerede?" örümceği aynı.
+- Serbest bahçede aynı gün tekrarlanan dövüşün onuru her seferinde yarıya iner.
+- Hikâye için grup işlevleri: kizilKur, kizilYuru, kizilSaldir, kizilKac, kizilSil, kizilG ve "kizil", "kizilvar", "kizilkac" olayları.
+
 ## 0.15.0 (2026-12-24)
 - 3. bölüm "Kırmızı iz" başladı. İlk görevi "İlk birlik": altı aşamada bölük komutlarını hikâyenin içinde öğretir.
 - Kraliçe bölükteki savaşçıları üçe tamamlar, Topal çakıllıkta talim yaptırır. Talime gerçek bir örümcek dalınca "Geri çekil" ve "Saldır" devreye girer.
