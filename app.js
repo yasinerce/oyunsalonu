@@ -141,7 +141,7 @@
       f = document.createElement('iframe');
       f.className = 'game-frame';
       f.title = g.title + ' oyunu';
-      f.allow = 'fullscreen; autoplay';
+      f.allow = 'fullscreen; autoplay; gyroscope; accelerometer';
       f.setAttribute('allowfullscreen', '');
       frames.set(g.id, f);
       $('frames').append(f);
