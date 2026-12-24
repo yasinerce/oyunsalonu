@@ -3,6 +3,12 @@
 Sürüm kodu `ANA.ÖZELLİK.DÜZELTME` biçimindedir. Yeni özellik ortadaki, denge ve hata düzeltmesi sondaki sayıyı artırır. 1.0.0 tamamlanmış oyundur.
 Kod, `index.html` içindeki `VER` ile Oyun Salonu'ndaki `surumler.json` değerinde aynı olmalıdır.
 
+## 0.35.0 (2026-12-24)
+- 22. görev "Kanatlar" ve "İlk Kış" hikâyesinin sonu: kapıyı aç, kar erisin, genç kraliçeleri papatyaya götür ve Filiz'in sırtında bahçenin üzerinde uç.
+- İlkbahar: kar parça parça erir, çimen tazelenir, çiğdemler açar. Hikâye bitince serbest bahçe ilkbaharda kalır.
+- Uçuş: Zıpla düğmesi "Uç" olur, her dokunuş yükseltir, bırakınca süzülürsün.
+- Altyapı: baharKur, KNL, ucNok, ucus, kanatTak.
+
 ## 0.34.0 (2026-12-24)
 - 21. görev "Kapıyı kapat": tipide Topal'ın ayak izlerini sür, onu kar yığınından çıkar, yarı yolda ısıt, eve taşı ve yuvanın ağzını içeriden ör.
 - Tipi: görüş kısalır, rüzgâr iter ve yön işareti ancak yakında görünür. Karda kendi ayak izlerin kalır.
