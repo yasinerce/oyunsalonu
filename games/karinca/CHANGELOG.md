@@ -3,6 +3,12 @@
 Sürüm kodu `ANA.ÖZELLİK.DÜZELTME` biçimindedir. Yeni özellik ortadaki, denge ve hata düzeltmesi sondaki sayıyı artırır. 1.0.0 tamamlanmış oyundur.
 Kod, `index.html` içindeki `VER` ile Oyun Salonu'ndaki `surumler.json` değerinde aynı olmalıdır.
 
+## 0.34.0 (2026-12-24)
+- 21. görev "Kapıyı kapat": tipide Topal'ın ayak izlerini sür, onu kar yığınından çıkar, yarı yolda ısıt, eve taşı ve yuvanın ağzını içeriden ör.
+- Tipi: görüş kısalır, rüzgâr iter ve yön işareti ancak yakında görünür. Karda kendi ayak izlerin kalır.
+- 20. görevdeki aç örümcek daha az hasar verir.
+- Altyapı: tipi, ruzYon, karYig, izKar, kapiOr.
+
 ## 0.33.0 (2026-12-24)
 - 5. bölüm "İlk kar" başladı. 20. görev "Dolu depo": kar bastırmadan kışlığı doldur, karın örttüğü izleri kazarak aç.
 - 15. görevdeki seçimin sonucu: barış yaptıysan Kızıl kervan yük getirir, sürgün ettiysen son tohumları kar altından kendin çıkarırsın.
