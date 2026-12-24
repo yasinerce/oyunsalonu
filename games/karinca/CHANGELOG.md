@@ -3,6 +3,14 @@
 Sürüm kodu `ANA.ÖZELLİK.DÜZELTME` biçimindedir. Yeni özellik ortadaki, denge ve hata düzeltmesi sondaki sayıyı artırır. 1.0.0 tamamlanmış oyundur.
 Kod, `index.html` içindeki `VER` ile Oyun Salonu'ndaki `surumler.json` değerinde aynı olmalıdır.
 
+## 0.25.0 (2026-12-24)
+- Bütün karıncalar yeniden modellendi: boğumlu göğüs, halkalı ve tüylü karın, dirsekli anten, eklemli bacak, pürüzlü kabuk.
+- Her türün kendi gövdesi var, artık uzaktan da ayırt edilir. Asker iri başlı ve dişli çeneli, Asitçi karnı havada, Kalkan'ın başı kapı gibi, Koşucu uzun bacaklı, Şifacı bal karınlı, Boncuk'un sırtında üç inci var.
+- Kızıllar dikenlidir, çoğunun karnı koyudur. Savaşçı ve Öncü orak çeneli, Tükürücü yeşil karınlı, Kaçıran uzun çeneli, Muhafız kalın zırhlı, Komutan'ın sırtında tepelik var.
+- Kraliçeler, Topal ve Kor da yenilendi. Kraliçeler artık yerinde dururken ayaklarını oynatmaz.
+- Denge, boyut ve kayıt değişmedi.
+- Altyapı: görünüşler GOR tablosunda, model antGeo(tip) ile üretilir. BT ve KT'deki m ve c alanları kalktı.
+
 ## 0.24.0 (2026-12-24)
 - 15. görev "Kızıl yuva" ve 3. bölümün sonu: bölüğü sınırdan geçir, karakol kur, Kızıl yuvaya gir ve Kızıl Kraliçe'yle konuş.
 - İlk seçimin sonucu: Kor yuvadaysa kuru deredeki gizli girişi gösterir, bırakıldıysa ana kapının nöbetçileri yenilir.

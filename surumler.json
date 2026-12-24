@@ -40,7 +40,7 @@
     },
     "karinca": {
       "klasor": "games/karinca",
-      "surum": "0.24.0"
+      "surum": "0.25.0"
     },
     "sicra-deney": {
       "klasor": "games/sicra-deney",
