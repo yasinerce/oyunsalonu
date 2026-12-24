@@ -1,7 +1,7 @@
 // The building: elevator cabin plus themed corridors.
 import * as THREE from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
-import { S, label, rng } from './tex.js?v=2';
+import { S, label, rng } from './tex.js?v=3';
 
 const G = THREE, V = (x, y, z) => new G.Vector3(x, y, z);
 export const W = 2.7, HT = 2.62, LEN = 21;

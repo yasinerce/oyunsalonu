@@ -1,6 +1,6 @@
 // Realistic people: skinned MakeHuman (CC0) meshes with procedural walk, run and monster poses.
 import * as THREE from 'three';
-import { S } from './tex.js?v=2';
+import { S } from './tex.js?v=3';
 
 export const CAST = {
   suit: { shoes: 'shoes03', eye: 'brown', hair: 'short04', brow: '001' }, office: { shoes: 'shoes03', eye: 'green', hair: 'bob01', brow: '010' },

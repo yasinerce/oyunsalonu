@@ -68,7 +68,7 @@ h1{align-self:flex-start;margin-top:auto;font-size:min(15vw,22vh,168px);font-wei
 #says{font-size:28px;font-weight:700;line-height:1.12;text-shadow:0 2px 12px #000,0 0 3px #000}#says small{display:block;font-size:17px;font-weight:500;color:#cfc5b0}
 #qs{display:flex;gap:8px;justify-content:center}#qs button,#camb{background:#000b;border-radius:4px;padding:8px 13px;min-height:48px;font-size:18px;line-height:1.1}#qs button:hover:not(:disabled),#camb:hover{background:#2c2822}#qs :disabled{opacity:.4;cursor:default}#qs u{display:none;text-decoration:none}kbd{font:inherit;font-weight:500;color:var(--lamp);margin-right:7px}
 #pw{height:4px;background:#fff3;margin:0 auto 8px;width:min(320px,100%);overflow:hidden}#pat{height:100%;background:var(--lamp);transform-origin:0 0}
-#camb[aria-pressed=true]{background:var(--ink);color:#17130c}
+#camb[aria-pressed=true]{background:var(--ink);color:#17130c}#camb[aria-pressed=true] kbd{color:#9a2413}[data-det] #faces{direction:rtl}#camx{position:absolute;right:0;bottom:0;width:44px;height:44px;padding:0;background:none;display:grid;place-content:end}#camx svg{width:26px;height:26px;padding:4px;margin:3px;background:#000a;border-radius:3px;fill:none;stroke:#d5ffe6;stroke-width:2.5;stroke-linecap:round}
 [data-det][data-s=play] #tip{bottom:auto;top:24%}
 
 /* end */
@@ -127,16 +127,16 @@ h1{font-size:min(9vw,15vh);margin-top:0}#title{gap:7px;justify-content:space-bet
 <div id="nights"></div>
 <div class="row"><div class="seg" role="group" aria-label="Zorluk"><button data-hard="0" aria-pressed="true">Normal</button><button data-hard="1" aria-pressed="false">Kâbus</button></div><button id="gfx" class="alt">Grafik</button><button id="gyro" class="alt" hidden>Jiroskop</button></div>
 <p id="gmsg" class="keys" role="status"></p>
-<p class="keys"><span class="kb">Boşluk: kapat. F: fener. M: ses. Dedektif gecelerinde 1, 2, 3: soru, C: kamera, E: içeri al.</span> Ani korkutma ve yanıp sönen ışık içerir.</p>
+<p class="keys"><span class="kb">Boşluk: kapat. F: fener. M: ses. Dedektif gecelerinde 1, 2, 3: soru, C: kamerayı aç, kapat, E: içeri al.</span> Ani korkutma ve yanıp sönen ışık içerir.</p>
 <div id="load" role="status"><div id="bar"></div></div></main>
 <section id="brief" class="pad"><div id="note"><p id="bn"></p><h2 id="bt"></h2><div id="ba"></div><ul id="bl"></ul><div id="bload"><div id="bbar"></div></div><div class="row"><button id="go" class="go" disabled></button><button id="back">Geri</button></div></div></section>
 <section id="hud" class="pad"><div id="top"><div id="fl">KAT<span id="floor">40</span></div><div id="who"><span><b id="n">0</b><span id="of"></span></span><div id="faces"></div><div id="off"></div></div></div>
 <div id="msg" role="status"></div><div id="tip"></div>
 <div id="side"><aside id="file" hidden><i id="fp" hidden></i><div id="ft"><b id="fn"></b><dl id="fr"></dl></div><ul id="fc"></ul></aside>
-<div id="cctv" hidden><div id="feed"></div><span>KAMERA</span></div></div>
+<div id="cctv" hidden><div id="feed"></div><span>KAMERA</span><button id="camx" aria-label="Kamerayı kapat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
 <div id="desk"><div id="says" role="status"></div><div id="ask" hidden><div id="pw"><div id="pat"></div></div><div id="qs"></div></div></div>
-<div id="ctl"><button id="bat" aria-label="Fener, basılı tut">Fener</button><button id="camb" aria-pressed="false" hidden>Kamera</button><button id="let" hidden>AL</button><button id="close"><svg viewBox="0 0 40 24" aria-hidden="true"><path d="M2 3l12 9-12 9zM38 3L26 12l12 9z" fill="#fff"/><path d="M20 1v22" stroke="#fff" stroke-width="3"/></svg>KAPAT</button></div></section>
+<div id="ctl"><button id="bat" aria-label="Fener, basılı tut">Fener</button><button id="camb" aria-pressed="false" hidden><kbd>C</kbd>Kamera</button><button id="let" hidden>AL</button><button id="close"><svg viewBox="0 0 40 24" aria-hidden="true"><path d="M2 3l12 9-12 9zM38 3L26 12l12 9z" fill="#fff"/><path d="M20 1v22" stroke="#fff" stroke-width="3"/></svg>KAPAT</button></div></section>
 <section id="end" class="pad"><h2 id="etitle"></h2><div id="estars"></div><p id="etext"></p><div id="efaces"></div><p id="ebest"></p><div class="row"><button id="next" class="go">Sonraki gece</button><button id="again" class="go">Yeniden dene</button><button id="menu" class="alt">Geceler</button></div></section>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/"}}</script>
-<script type="module" src="js/main.js?v=2" onerror="document.getElementById('load').textContent='Oyun yüklenemedi. Sayfayı yenile.'"></script>
+<script type="module" src="js/main.js?v=3" onerror="document.getElementById('load').textContent='Oyun yüklenemedi. Sayfayı yenile.'"></script>
 </body></html>
