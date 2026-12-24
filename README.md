@@ -14,6 +14,7 @@ Tarayıcıda çalışan, kurulum gerektirmeyen küçük bir oyun salonu. Konsol 
 | Dehliz | `games/dehliz` | Birinci şahıs 3B korku labirenti; anahtarı bul, çıkışa ulaş. |
 | Açık Deniz | `games/acik-deniz` | Gerçekçi okyanusta 3B avcılık ve hayatta kalma; avla, silahını yükselt, köpekbalığından sakın. |
 | Son İniş | `games/son-inis` | 3B asansör korkusu; insanları içeri al, insan kılığındakiler girmeden kapıyı kapat. |
+| Karınca | `games/karinca` | Birinci şahıs 3B karınca macerası; her yüzeye tırman, yiyecek taşı, koloniyi büyüt. |
 | HORI | `hori-lab` | Gölgeyi Ye: dash ile hücumu kes, özleri sunağa taşı. |
 
 ## Deneyler
@@ -75,11 +76,13 @@ Ayrıntılı Türkçe notlar `README.txt` içinde.
 
 ## Telif
 
-Oyun Salonu ve içindeki oyunların (POTA, HORI, Yörünge, Kule Dengesi, Tek Atış, Sıçra, Dehliz, Açık Deniz, Son İniş) kodu, tasarımı ve görselleri © 2026 Yasin Erce. Tüm hakları saklıdır. Ayrıntı: `LICENSE`.
+Oyun Salonu ve içindeki oyunların (POTA, HORI, Yörünge, Kule Dengesi, Tek Atış, Sıçra, Dehliz, Açık Deniz, Son İniş, Karınca) kodu, tasarımı ve görselleri © 2026 Yasin Erce. Tüm hakları saklıdır. Ayrıntı: `LICENSE`.
 
 ## Üçüncü taraf lisansları
 
 Açık Deniz derlenmiş haliyle (`games/acik-deniz/assets`) three.js içerir; lisansı `games/acik-deniz/vendor/three-LICENSE.txt` içindedir (MIT). Oyunun kaynak kodu ayrı tutulur (Vite + TypeScript); bu klasör `npm run build` çıktısıdır.
+
+Karınca `games/karinca/vendor` içinde three.js kullanır (MIT); lisansı aynı klasördeki `THREE_LICENSE` dosyasıdır.
 
 
 POTA'nın kullandığı üçüncü taraf kütüphane ve fontların lisansları `games/pota/vendor` ve `games/pota/fonts` içindedir (Matter.js — MIT; Big Shoulders Display, IBM Plex Mono, Saira Stencil One — SIL OFL 1.1).

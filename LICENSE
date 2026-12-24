@@ -15,4 +15,4 @@ games/dehliz/fonts ve games/acik-deniz/vendor içindeki (ve games/acik-deniz/ass
 içine derlenmiş three.js) üçüncü taraf dosyalar kendi lisanslarına tabidir
 (Matter.js — MIT; fontlar — SIL OFL 1.1; three.js — MIT). games/son-inis/vendor (three.js — MIT)
 ve games/son-inis/c içindeki MakeHuman kaynaklı karakter modelleri ile dokuları da kendi
-lisanslarına tabidir.
+lisanslarına tabidir. games/karinca/vendor (three.js — MIT) da kendi lisansına tabidir.
