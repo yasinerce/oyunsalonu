@@ -3,6 +3,13 @@
 Sürüm kodu `ANA.ÖZELLİK.DÜZELTME` biçimindedir. Yeni özellik ortadaki, denge ve hata düzeltmesi sondaki sayıyı artırır. 1.0.0 tamamlanmış oyundur.
 Kod, `index.html` içindeki `VER` ile Oyun Salonu'ndaki `surumler.json` değerinde aynı olmalıdır.
 
+## 0.22.0 (2026-12-24)
+- 14. görev "Kuşatma": yuvanın ağzına tohum yığ, iki dalgayı durdur, kuluçkaya açılan ikinci tünelden larvaları kurtar, Kızıl komutanı kraliçeye varmadan yen.
+- Kuşatma kaybedilebilir: üç larva kaçarsa ya da komutan kraliçeye varırsa deponun üçte biri gider ve o aşama yeniden başlar.
+- Yığılan her tohum ilk dalgayı bir Kızıl azaltır.
+- İlk seçimin sonucu: Kor yuvadaysa ikinci tüneli önceden haber verir ve bölük içeride bekler, bırakıldıysa bölüğe iki gönüllü asker katılır.
+- Denge: 12, 13 ve 14. görevlerde bölükte dördü geçen her karınca için bir Kızıl daha gelir, en çok üç.
+
 ## 0.21.0 (2026-12-24)
 - Yuvanın içinde savaş: Kızıllar ağızdan ya da ikinci tünelden girip odadan odaya yürür. O sırada bölük de içeri gelir; ısırık, asit, atılma ve bütün komutlar içeride çalışır. "Koru" bakılan odayı bekletir.
 - Kaçıran: kuluçkadan larva kapıp götürür. Yolda durdurulursa larva yerine döner.
