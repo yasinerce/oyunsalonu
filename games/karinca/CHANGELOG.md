@@ -3,6 +3,15 @@
 Sürüm kodu `ANA.ÖZELLİK.DÜZELTME` biçimindedir. Yeni özellik ortadaki, denge ve hata düzeltmesi sondaki sayıyı artırır. 1.0.0 tamamlanmış oyundur.
 Kod, `index.html` içindeki `VER` ile Oyun Salonu'ndaki `surumler.json` değerinde aynı olmalıdır.
 
+## 0.25.0 (2026-12-24)
+- Yeni bölge Yaşlı ağaç: 15. görevden sonra kuzeydeki kökler çözülür. Kökler, kabuklu gövde, büyük kovuk, beş sığınak yarığı ve ucuna kadar yürünen yapraklı dal.
+- Dalın ucundan yaprağa tutunup süzülme: bakarak yön verilir, ileri itince alçalır. Düşmek ve inmek can yakmaz.
+- Yeni yiyecekler: öz su ve reçine. Serbest gezide ağaçkakan: üç tıklama ve kırmızı halka haber verir, yarıklar korur.
+- İkinci karakol yeri köklerin dibinde. İki karakol varsa "Karakola git" düğmesi hangisine gideceğini sorar.
+- Harita ekranında Yaşlı ağaç bölgesi. Yön işareti gövdede yarıkların ve mantarların çevresinden dolaşan yolu gösterir.
+- Düzeltme: yuvanın içinde bir işçi yolunun ucunu geçince görüntü donabiliyordu.
+- Altyapı (16. görev için): AGY, agRuz, siperde, savur, suzul, salYap; "suzul", "indi", "savruldu" olayları.
+
 ## 0.24.0 (2026-12-24)
 - 15. görev "Kızıl yuva" ve 3. bölümün sonu: bölüğü sınırdan geçir, karakol kur, Kızıl yuvaya gir ve Kızıl Kraliçe'yle konuş.
 - İlk seçimin sonucu: Kor yuvadaysa kuru deredeki gizli girişi gösterir, bırakıldıysa ana kapının nöbetçileri yenilir.
