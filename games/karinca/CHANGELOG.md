@@ -3,6 +3,15 @@
 Sürüm kodu `ANA.ÖZELLİK.DÜZELTME` biçimindedir. Yeni özellik ortadaki, denge ve hata düzeltmesi sondaki sayıyı artırır. 1.0.0 tamamlanmış oyundur.
 Kod, `index.html` içindeki `VER` ile Oyun Salonu'ndaki `surumler.json` değerinde aynı olmalıdır.
 
+## 0.10.0 (2026-12-24)
+- Büyük bahçenin ilk aşaması. Batı kenarında tırmanılan ve içine girilen kırık saksı, güney kenarında sulama kabı. İkisinde de toplanacak yiyecek var.
+- Bahçenin dört yanında sonraki bölgelere giden kapalı geçitler: Yaşlı ağaç, Kızıl topraklar, Mutfak ve Gölet kıyısı. Ufukta silüetleri görünür, evin penceresi gece yanar.
+- Yeni Harita ekranı: telefonda duraklatmanın altındaki (yatayda can çubuğunun altındaki) düğme, bilgisayarda M tuşu. Yerini, hedefi, koku izlerini ve bölgelerin nasıl açılacağını gösterir. Keşfetmediğin yerler soru işaretiyle durur.
+- Yer böceği geceleri kırık saksının çevresinde de dolaşır.
+- Tırmanma hesabı yalnızca yakındaki nesnelere bakıyor; dünya büyürken hız korunuyor.
+- Test metni yarım kalan görevi de "Sürüyor" satırıyla yazar.
+- Görevler, dövüş dengesi ve kayıtlar değişmedi.
+
 ## 0.9.1 (2026-12-24)
 - Denge: "Topal nerede?" görevindeki ilk örümcek öğretici dövüşe uygun hale geldi. Canı 135 yerine 110, vuruşları üçte bir daha hafif, atlamadan önceki uyarısı 0,6 yerine 0,85 saniye.
 - Bu dövüşte art arda iki kez atlamıyor, yarı canda hızlanmıyor ve yorgunluğu 1,9 saniye sürüyor.
