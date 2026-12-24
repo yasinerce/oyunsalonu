@@ -3,6 +3,15 @@
 Sürüm kodu `ANA.ÖZELLİK.DÜZELTME` biçimindedir. Yeni özellik ortadaki, denge ve hata düzeltmesi sondaki sayıyı artırır. 1.0.0 tamamlanmış oyundur.
 Kod, `index.html` içindeki `VER` ile Oyun Salonu'ndaki `surumler.json` değerinde aynı olmalıdır.
 
+## 0.7.0 (2026-12-24)
+- Yeni oyun içi ekran: tek görev kartı, simgeli gün, yiyecek ve karınca sayıları, koyu zeminli yön işareti.
+- Dövüş: düşmanın adı ve canı üstte ayrı, turuncu çubukta. Saldırıdan hemen önce "Yana kaç!", yer böceği yorulunca "Şimdi vur!" uyarısı çıkıyor. Konuşmalar dövüşte tek satıra iniyor ve düşmanı örtmüyor.
+- Kendi canın her zaman görünüyor, yeşil. Can azalınca çubuk yanıp sönüyor.
+- Asit düğmesinin halkası kalan atışları tek tek gösteriyor; asit geliştirmesiyle parça sayısı artıyor.
+- Konuşanların renkli rozeti var. Selde ayrı, mavi "Su yükseliyor" çubuğu çıkıyor.
+- Bilgisayarda sağ altta tuş ipuçları (Sol tık, Boşluk, P) ve etkileşim düğmesinde E.
+- Oynanış, denge ve kayıt değişmedi.
+
 ## 0.6.0 (2026-12-24)
 - Yeni hikâye: İlk Kış. Bölüm 1 "İlk iz" beş yeni, aşamalı görevle baştan yazıldı: Uyanış, Çiçeğin tepesi, Boncuk, Topal nerede?, Sel.
 - Yol gösteren ve kurtarılan yaşlı gözcü Topal, büyüttüğün larva Boncuk, kızıl yabancı.
