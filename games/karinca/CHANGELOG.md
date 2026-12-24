@@ -3,6 +3,16 @@
 Sürüm kodu `ANA.ÖZELLİK.DÜZELTME` biçimindedir. Yeni özellik ortadaki, denge ve hata düzeltmesi sondaki sayıyı artırır. 1.0.0 tamamlanmış oyundur.
 Kod, `index.html` içindeki `VER` ile Oyun Salonu'ndaki `surumler.json` değerinde aynı olmalıdır.
 
+## 0.20.0 (2026-12-24)
+- İki yeni karınca türü, Çavuş rütbesiyle kuluçkada yetişir. Bölükte her birinden en çok iki tane olur.
+- Kalkan (40 yiyecek): örümceğin atlayışını ve yer böceğinin hücumunu göğsüyle keser, yarım hasar alır, Kızılları üstüne çeker. Yavaştır ve az ısırır.
+- Koşucu (20 yiyecek): çok hızlıdır, ısırdığı düşmanı işaretler, bölük ona %25 daha sert vurur. Canı azdır.
+- İkisinin de üçer özel yükseltmesi var. Koşucunun Keşif yükseltmesi haritada yiyeceği ve düşmanı gösterir, yaklaşan tehlikeyi haber verir.
+- Kışla: bölüğe sığmayan altı karınca yuvada bekler. "Bölüğüm" ekranındaki eksi ve artı düğmeleriyle dövüşe kimin geleceği seçilir.
+- İşçi boş yere bedava çağrılır (en çok iki). Bölük doluyken yetişen karınca kışlaya gider.
+- Test metnine kışla eklendi.
+- Altyapı: türlerin sınırı, zırhı, siperi ve işareti BT tablosundan okunur.
+
 ## 0.19.0 (2026-12-24)
 - 13. görev "Yaralı gözcü": akşam kesik izi sür, yaralı Kızılı yer böceğinden koru ve hikâyenin ilk seçimini yap.
 - Kor'u taşırsan bölüğün komut dinlemez ve uzaktan gelir. Bırakırsan dönüşte üç Kızıl yolunu keser. Seçim kayda girer, sonraki görevler ona bakar.
