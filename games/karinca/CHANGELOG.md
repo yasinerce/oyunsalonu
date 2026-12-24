@@ -3,6 +3,12 @@
 Sürüm kodu `ANA.ÖZELLİK.DÜZELTME` biçimindedir. Yeni özellik ortadaki, denge ve hata düzeltmesi sondaki sayıyı artırır. 1.0.0 tamamlanmış oyundur.
 Kod, `index.html` içindeki `VER` ile Oyun Salonu'ndaki `surumler.json` değerinde aynı olmalıdır.
 
+## 0.19.0 (2026-12-24)
+- 13. görev "Yaralı gözcü": akşam kesik izi sür, yaralı Kızılı yer böceğinden koru ve hikâyenin ilk seçimini yap.
+- Kor'u taşırsan bölüğün komut dinlemez ve uzaktan gelir. Bırakırsan dönüşte üç Kızıl yolunu keser. Seçim kayda girer, sonraki görevler ona bakar.
+- Seçim ekranı eklendi: iki büyük düğme, bilgisayarda 1 ve 2 tuşları.
+- Test sonucunda seçim de yazar.
+
 ## 0.18.0 (2026-12-24)
 - Yeni ekran "Bölüğüm": kuluçka odasında açılır. Bölükteki her karınca türünün kendi sayfası, güçlü ve zayıf yanı ve üç özel yükseltmesi var. Her yükseltme üç seviye, 20, 50 ve 110 yiyecek.
 - İşçi: sağlam kabuk, güçlü sırt (teslimatta işçi başına ek yiyecek), toplayıcı (serbest bahçede yoldaki kırıntıyı toplar).
