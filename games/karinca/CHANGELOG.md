@@ -3,6 +3,12 @@
 Sürüm kodu `ANA.ÖZELLİK.DÜZELTME` biçimindedir. Yeni özellik ortadaki, denge ve hata düzeltmesi sondaki sayıyı artırır. 1.0.0 tamamlanmış oyundur.
 Kod, `index.html` içindeki `VER` ile Oyun Salonu'ndaki `surumler.json` değerinde aynı olmalıdır.
 
+## 0.29.0 (2026-12-24)
+- 17. görev "Gölet kıyısı": yaprağı iskeleden suya it, sala bin, üç nilüferden nektar topla, kurbağanın dilini üç kez ısır, nektarı yuvaya götür.
+- Boncuk salda arkanda gelir. Kurbağa ölmez, pes edip dalar ve dönüşte yalnızca bakar.
+- Görevde kurbağanın ilk dili daha geç iner, ısırdıkça hızlanır, vuruldukça yavaşlar.
+- "Halkanın içinde durma" ipucu yalnız kurbağa saldırırken çıkar.
+
 ## 0.28.0 (2026-12-24)
 - Yeni bölge: Gölet kıyısı. 16. görev bitince güneydoğudaki kütük kenara kayar ve yol açılır.
 - Yaprak salla su üstünde gidilir: iskelede bin, baktığın yöne it, adada ya da kıyıda in. Bölük kıyıda bekler, uzakta kalan sal yanına gelir.
