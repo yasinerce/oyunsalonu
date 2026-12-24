@@ -3,6 +3,12 @@
 Sürüm kodu `ANA.ÖZELLİK.DÜZELTME` biçimindedir. Yeni özellik ortadaki, denge ve hata düzeltmesi sondaki sayıyı artırır. 1.0.0 tamamlanmış oyundur.
 Kod, `index.html` içindeki `VER` ile Oyun Salonu'ndaki `surumler.json` değerinde aynı olmalıdır.
 
+## 0.33.0 (2026-12-24)
+- 5. bölüm "İlk kar" başladı. 20. görev "Dolu depo": kar bastırmadan kışlığı doldur, karın örttüğü izleri kazarak aç.
+- 15. görevdeki seçimin sonucu: barış yaptıysan Kızıl kervan yük getirir, sürgün ettiysen son tohumları kar altından kendin çıkarırsın.
+- Kar: yerde, yapraklarda ve otlarda biriken örtü, düşen taneler. Görev bitince serbest bahçe ince karlı kalır.
+- Altyapı: karKur, S.kis (kışlık sayacı), kervan, kum0 (kazılan kar yığınları).
+
 ## 0.32.0 (2026-12-24)
 - 19. görev "İlk don" ve 4. bölümün sonu: üşüyen dört işçiyi bul, sırtla, sıcak bir yere ya da yuvaya yetiştir. Dövüş yok.
 - Soğuk göstergesi: canın altında mavi çubuk. Dolunca yavaşlarsın ve can azalır, ama soğuk bayıltmaz. Turuncu ışıklı yerler ısıtır.
