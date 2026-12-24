@@ -3,6 +3,10 @@
 Sürüm kodu `ANA.ÖZELLİK.DÜZELTME` biçimindedir. Yeni özellik ortadaki, denge ve hata düzeltmesi sondaki sayıyı artırır. 1.0.0 tamamlanmış oyundur.
 Kod, `index.html` içindeki `VER` ile Oyun Salonu'ndaki `surumler.json` değerinde aynı olmalıdır.
 
+## 0.16.1 (2026-12-24)
+- Yuvadan karakola hızlı geçiş: yuvanın ağzında, salonunda ve çıkışında "Karakola git" düğmesi (bilgisayarda T). Haritayı açmak gerekmez.
+- Karakolda aynı yerde "Yuvaya git" düğmesi. Yük taşırken, dövüşte ve zıplarken gizlenir.
+
 ## 0.16.0 (2026-12-24)
 - Kızıllar geldi: Gözcü (dövüşmez, kaçar), Savaşçı ve Öncü (komutan, yanındakiler %25 fazla vurur). Isırmadan önce şahlanırlar, yandan ve arkadan iki kat hasar alırlar.
 - Aynı anda oyuncuya en çok iki Kızıl saldırır, ötekiler çevrede döner. Kalabalık dağılınca kalanlar kaçar.
