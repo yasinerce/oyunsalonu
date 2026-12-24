@@ -3,6 +3,11 @@
 Sürüm kodu `ANA.ÖZELLİK.DÜZELTME` biçimindedir. Yeni özellik ortadaki, denge ve hata düzeltmesi sondaki sayıyı artırır. 1.0.0 tamamlanmış oyundur.
 Kod, `index.html` içindeki `VER` ile Oyun Salonu'ndaki `surumler.json` değerinde aynı olmalıdır.
 
+## 0.31.0 (2026-12-24)
+- 18. görev "Taş ev": gece mutfağa gir, tezgâhtan balı ve reçeli, raftan ekmeği al, üçünü de eşiğe taşı.
+- Boncuk içeride arkandan gelir, bölük eşikte bekler.
+- Işık reçel ve ekmek taşınırken yanar. İlk terlikler yavaştır, ekmekte normal hızına çıkar. Yük düşerse yerinden geri alınır.
+
 ## 0.30.0 (2026-12-24)
 - Yeni bölge: Mutfak. 17. görev bitince doğudaki teras yolu açılır. İki taşın arasından geçilir, evin kapısının altından gece içeri girilir.
 - Mutfakta havluyla tezgâha, tahta kaşıkla rafa tırmanılır. Raftan kapıya iple kayılır.
