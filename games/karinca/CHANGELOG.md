@@ -3,6 +3,12 @@
 Sürüm kodu `ANA.ÖZELLİK.DÜZELTME` biçimindedir. Yeni özellik ortadaki, denge ve hata düzeltmesi sondaki sayıyı artırır. 1.0.0 tamamlanmış oyundur.
 Kod, `index.html` içindeki `VER` ile Oyun Salonu'ndaki `surumler.json` değerinde aynı olmalıdır.
 
+## 0.18.0 (2026-12-24)
+- 13. görev "Yaralı gözcü": akşam kesik izi sür, yaralı Kızılı yer böceğinden koru ve hikâyenin ilk seçimini yap.
+- Kor'u taşırsan bölüğün komut dinlemez ve uzaktan gelir. Bırakırsan dönüşte üç Kızıl yolunu keser. Seçim kayda girer, sonraki görevler ona bakar.
+- Seçim ekranı eklendi: iki büyük düğme, bilgisayarda 1 ve 2 tuşları.
+- Test sonucunda seçim de yazar.
+
 ## 0.17.0 (2026-12-24)
 - 11. görev "Yabancı koku": çileğin yerindeki kokuyu bul, Kızıl gözcüleri görünmeden izle, sürüyü kurtar, kaçanı sınır taşlarına kadar takip et. Görülürsen iz ileride yeniden başlar.
 - 12. görev "Dal köprü": suyun ötesindeki tohumlar için iki dalgayı durdur, köprüyü dolananları yuvadan önce kes, Boncuk'a yetişip Kızıl öncüyü yen.
