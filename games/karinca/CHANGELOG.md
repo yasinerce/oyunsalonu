@@ -3,6 +3,14 @@
 Sürüm kodu `ANA.ÖZELLİK.DÜZELTME` biçimindedir. Yeni özellik ortadaki, denge ve hata düzeltmesi sondaki sayıyı artırır. 1.0.0 tamamlanmış oyundur.
 Kod, `index.html` içindeki `VER` ile Oyun Salonu'ndaki `surumler.json` değerinde aynı olmalıdır.
 
+## 0.15.0 (2026-12-24)
+- 3. bölüm "Kırmızı iz" başladı. İlk görevi "İlk birlik": altı aşamada bölük komutlarını hikâyenin içinde öğretir.
+- Kraliçe bölükteki savaşçıları üçe tamamlar, Topal çakıllıkta talim yaptırır. Talime gerçek bir örümcek dalınca "Geri çekil" ve "Saldır" devreye girer.
+- Görevdeki örümcek telefona göre ayarlandı: vuruşları dörtte bir hafif. Görev sırasında yaralanan karınca kaybedilmez.
+- Çavuş olmadan 2. bölümü bitirenlere kraliçe eksik törenleri bu görevin başında yapar.
+- Serbest bahçedeki kayıtlar yeni görevden sürer. Kızıl topraklar ve karakol açık kalır.
+- Görevler ekranında 3. bölüm ve sıradaki görevin yeri görünür.
+
 ## 0.14.2 (2026-12-24)
 - "Koru" artık bit sürüsü olan çiçeğin neresine bakarsan bak sürüyü korur: dip, sap ya da çiçeğin başı.
 - Sürüyü koruyan işçiler ve askerler, konan uğur böceğine saptan tırmanıp onu kovar. Eskiden yalnızca asitçiler yetişebiliyordu.
