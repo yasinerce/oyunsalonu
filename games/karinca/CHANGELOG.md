@@ -3,6 +3,17 @@
 Sürüm kodu `ANA.ÖZELLİK.DÜZELTME` biçimindedir. Yeni özellik ortadaki, denge ve hata düzeltmesi sondaki sayıyı artırır. 1.0.0 tamamlanmış oyundur.
 Kod, `index.html` içindeki `VER` ile Oyun Salonu'ndaki `surumler.json` değerinde aynı olmalıdır.
 
+## 0.18.0 (2026-12-24)
+- Yeni ekran "Bölüğüm": kuluçka odasında açılır. Bölükteki her karınca türünün kendi sayfası, güçlü ve zayıf yanı ve üç özel yükseltmesi var. Her yükseltme üç seviye, 20, 50 ve 110 yiyecek.
+- İşçi: sağlam kabuk, güçlü sırt (teslimatta işçi başına ek yiyecek), toplayıcı (serbest bahçede yoldaki kırıntıyı toplar).
+- Asker: kalın kabuk, keskin çene, kıskaç (ısırdığı düşman yavaşlar).
+- Asitçi: seri atış, uzun menzil, geniş sıçrama (yandaki düşmana da hasar geçer).
+- Boncuk: sert kabuk, güçlü çene, kardeş bağı (yan yanayken daha az hasar alırsın).
+- Yükseltme türün bütün karıncalarına işler ve karınca kaybedilince silinmez. Eski kayıtlar korunur.
+- Kuluçkada karınca yetiştirme aynı ekrana taşındı. Bölük doluyken de açılır, yükseltme alınabilir.
+- Test metnine tür yükseltmeleri eklendi.
+- Altyapı: yükseltmeler YUK tablosundan okunur, yeni tür birer satırla eklenir.
+
 ## 0.17.0 (2026-12-24)
 - 11. görev "Yabancı koku": çileğin yerindeki kokuyu bul, Kızıl gözcüleri görünmeden izle, sürüyü kurtar, kaçanı sınır taşlarına kadar takip et. Görülürsen iz ileride yeniden başlar.
 - 12. görev "Dal köprü": suyun ötesindeki tohumlar için iki dalgayı durdur, köprüyü dolananları yuvadan önce kes, Boncuk'a yetişip Kızıl öncüyü yen.
