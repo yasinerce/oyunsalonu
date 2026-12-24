@@ -3,6 +3,15 @@
 Sürüm kodu `ANA.ÖZELLİK.DÜZELTME` biçimindedir. Yeni özellik ortadaki, denge ve hata düzeltmesi sondaki sayıyı artırır. 1.0.0 tamamlanmış oyundur.
 Kod, `index.html` içindeki `VER` ile Oyun Salonu'ndaki `surumler.json` değerinde aynı olmalıdır.
 
+## 0.6.0 (2026-12-24)
+- Yeni hikâye: İlk Kış. Bölüm 1 "İlk iz" beş yeni, aşamalı görevle baştan yazıldı: Uyanış, Çiçeğin tepesi, Boncuk, Topal nerede?, Sel.
+- Yol gösteren ve kurtarılan yaşlı gözcü Topal, büyüttüğün larva Boncuk, kızıl yabancı.
+- Bölüm kartı, konuşan adları ve görev kartında hedef satırı.
+- Yeni oynanış: rehberi izleme, kesik koku izi sürme, ağ kesme, eşlik etme, larva taşıma, yükselen su.
+- Bölüm 2'de şimdilik Süt sürüsü, Gece nöbeti ve Büyük ziyafet yeni sözleriyle duruyor.
+- Yuvadaki işaret artık doğru tüneli gösteriyor. Görevin istemediği yiyecek kendiliğinden alınmıyor.
+- 0.5.x kayıtları yeni göreve uymadığı için hikâye baştan başlar; eski kayıt `karinca-kayit-1-eski` anahtarında yedeklenir.
+
 ## 0.5.1 (2026-12-24)
 - Denge: "Sekiz bacaklı" örümceğinin canı asit geliştirmesiyle artıyor (24 + seviye başına 6). Çilek görevindeki ve serbest bahçedeki örümcekler de geliştirmeyle güçleniyor.
 - Örümcek canı yarıya inince hızlanıyor ve art arda iki kez atlıyor.
