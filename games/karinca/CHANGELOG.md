@@ -3,6 +3,14 @@
 Sürüm kodu `ANA.ÖZELLİK.DÜZELTME` biçimindedir. Yeni özellik ortadaki, denge ve hata düzeltmesi sondaki sayıyı artırır. 1.0.0 tamamlanmış oyundur.
 Kod, `index.html` içindeki `VER` ile Oyun Salonu'ndaki `surumler.json` değerinde aynı olmalıdır.
 
+## 0.9.0 (2026-12-24)
+- Ana menü sadeleşti: "Devam et" hangi görevde olduğunu yazar, karınca ve yiyecek sayısı üstünde.
+- Mola ekranı şimdiki görevi, hedefi ve aşamayı gösterir. Ana menüye dönülebilir.
+- Yeni Görevler ekranı: yuvanın kesiti. Biten, süren ve kilitli görevler tünelde sıralanır.
+- Ayrı Ayarlar ekranı: ses, tam ekran, bakış hızı, sakin kamera, kontroller, test sonucu ve sürüm. "Baştan başla" burada ve onay ister. Ses seçimi artık hatırlanır.
+- Kraliçe ekranı: geliştirmeyi seçince satın almadan önce şimdiki ve sonraki değeri görürsün; yiyecek yetmezse ne kadar eksik olduğu yazar.
+- Oynanış, denge ve kayıt değişmedi.
+
 ## 0.8.0 (2026-12-24)
 - Savaş temeli: işareti gör, kaç, açığa vur.
 - Isırık: düşman dibindeyken saldırı düğmesi "Isır" olur. 3 hasar verir, asit harcamaz.
