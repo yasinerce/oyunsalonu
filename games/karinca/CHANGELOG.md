@@ -3,6 +3,15 @@
 Sürüm kodu `ANA.ÖZELLİK.DÜZELTME` biçimindedir. Yeni özellik ortadaki, denge ve hata düzeltmesi sondaki sayıyı artırır. 1.0.0 tamamlanmış oyundur.
 Kod, `index.html` içindeki `VER` ile Oyun Salonu'ndaki `surumler.json` değerinde aynı olmalıdır.
 
+## 0.12.0 (2026-12-24)
+- İkinci bölüm "Bahçenin bekçisi" baştan yazıldı: dört görev, yirmi aşama. Eski üç görevin yerini aldı.
+- Boncuk'un ilk günü: Boncuk'a bahçeyi öğret, kaybolunca izini sür, bulduğu kırıntıyı birlikte taşı.
+- Süt sürüsü: uğur böcekleri iki çiçeğe birden saldırır. Sonunda yavru biti sakin papatyaya taşırsın.
+- Gece nöbeti: Boncuk'la bir ışığın peşinden gidersin, dönüş yolunda yer böceği bekler.
+- Büyük ziyafet: çileği bul, tadına bak, koku iziyle işçileri çağır ve yuvaya taşı. Sonu üçüncü bölüme bağlanır.
+- Serbest bahçede görev kartı "3. bölüm hazırlanıyor" yazar. Rastgele uğur böceği baskını ve gece yer böceği yalnızca serbest bahçede olur.
+- İkinci bölümdeki ve serbest bahçedeki eski kayıtlar yeni ikinci bölümün başından sürer. Koloni, rütbe, bölük ve geliştirmeler korunur, aynı görev ikinci kez onur vermez.
+
 ## 0.11.0 (2026-12-24)
 - Rütbeler: görev, dövüş, teslimat ve kurtarma onur puanı kazandırır. İzci 40, Asker 120 puan ister. Puan yetince kraliçenin odasında tören yapılır.
 - İlk bölük: İzci olunca iki işçi, Asker olunca Boncuk peşine takılır. Bölük dört karıncaya çıkar; kuluçkada 15 yiyeceğe asker yetiştirilir.
