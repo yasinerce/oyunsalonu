@@ -8,6 +8,7 @@ Kod, `index.html` içindeki `VER` ile Oyun Salonu'ndaki `surumler.json` değerin
 - Kaçıran: kuluçkadan larva kapıp götürür. Yolda durdurulursa larva yerine döner.
 - Kızıl komutan: uzaktan hücum eder, hücumdan sonra yorulur ve her yerinden iki kat hasar alır, yarı canda iki savaşçı çağırır. Kalkan hücumunu keser. Muhafız önden zırhlıdır.
 - Yuvada bayılınca Kızıllara en uzak odada uyanırsın.
+- Üç ve daha kalabalık Kızıl gruplarında biri hep oyuncunun peşine düşer, öncü varsa o. Bölük artık bütün darbeyi üstlenmez; bayılınca bu kalkar.
 - Komutan rütbesi (650 onur, 14. görevden sonra): on dört karıncalık bölük ve çarkın ortasında Alarm. Yakındaki işçiler yirmi saniye dövüşür, 90 saniyede bir kullanılır (bilgisayarda 5).
 - Bunlar 14. görev "Kuşatma" için hazırlandı, görev gelene kadar oyunda karşına çıkmaz.
 - Altyapı: kizilIc, rota, bolIceri, larvaGeri, kacanLarva, hirsizT; "larvakap", "larvakurtuldu", "larvakacti" olayları.
