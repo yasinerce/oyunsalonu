@@ -3,6 +3,16 @@
 Sürüm kodu `ANA.ÖZELLİK.DÜZELTME` biçimindedir. Yeni özellik ortadaki, denge ve hata düzeltmesi sondaki sayıyı artırır. 1.0.0 tamamlanmış oyundur.
 Kod, `index.html` içindeki `VER` ile Oyun Salonu'ndaki `surumler.json` değerinde aynı olmalıdır.
 
+## 0.11.0 (2026-12-24)
+- Rütbeler: görev, dövüş, teslimat ve kurtarma onur puanı kazandırır. İzci 40, Asker 120 puan ister. Puan yetince kraliçenin odasında tören yapılır.
+- İlk bölük: İzci olunca iki işçi, Asker olunca Boncuk peşine takılır. Bölük dört karıncaya çıkar; kuluçkada 15 yiyeceğe asker yetiştirilir.
+- Tek komut düğmesi (bilgisayarda Q): "Takip et" çağırır, düşmana bakarken "Saldır" olur. Bölük izinden yürür, seninle tırmanır, saldırıya uğrayınca kendini savunur.
+- Yaralanan karıncanın yanına 30 saniye içinde gidersen eve döner. Boncuk hiçbir zaman kalıcı kaybedilmez. Üç dövüş kazanan karınca kıdemli olur.
+- Örümcek yanındaki askerleri süpürür, yer böceğinin hücumu yolundakileri savurur.
+- Denge: ilk örümcek değişmedi. Serbest bahçedeki ve çilek yolundaki örümceklerin canı rütbenle artar.
+- Mola ve kraliçe ekranında rütbe ve onur yazar. Test metnine rütbe ve bölük satırı eklendi.
+- Kayıtlar korunur: bitirdiğin görevlerin onuru eski kayıtlara da işlenir.
+
 ## 0.10.0 (2026-12-24)
 - Büyük bahçenin ilk aşaması. Batı kenarında tırmanılan ve içine girilen kırık saksı, güney kenarında sulama kabı. İkisinde de toplanacak yiyecek var.
 - Bahçenin dört yanında sonraki bölgelere giden kapalı geçitler: Yaşlı ağaç, Kızıl topraklar, Mutfak ve Gölet kıyısı. Ufukta silüetleri görünür, evin penceresi gece yanar.
