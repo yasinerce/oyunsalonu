@@ -355,16 +355,16 @@ function antGeo(c='#5a2412',d='#3a160b',c2='#7a341a',skip,big){const m=new Merge
 const antM=std('#fff',.38,{vertexColors:true});antM.onBeforeCompile=s=>{s.uniforms.uT=uT;s.vertexShader='uniform float uT;attribute vec2 leg;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n{float a=uT*20.+leg.x+float(gl_InstanceID);transformed.z+=sin(a)*.32*leg.y;transformed.y+=max(0.,cos(a))*.2*leg.y;}')};
 const NA=72,ants=new T.InstancedMesh(antGeo(),antM,NA),loads=new T.InstancedMesh(new T.IcosahedronGeometry(.42,1),std('#fff',.6),NA);
 ants.castShadow=true;ants.frustumCulled=loads.frustumCulled=false;ants.receiveShadow=true;scene.add(ants,loads);
-const TYPES={sugar:{n:'şeker',c:'#ffffff'},cookie:{n:'kurabiye',c:'#d79a4e'},dew:{n:'balözü',c:'#ffc23a'},seed:{n:'tohum',c:'#4a3a2a'},boncuk:{n:'Boncuk',c:'#fff1dc'}};
+const TYPES={sugar:{n:'şeker',c:'#ffffff'},cookie:{n:'kurabiye',c:'#d79a4e'},dew:{n:'balözü',c:'#ffc23a'},seed:{n:'tohum',c:'#4a3a2a'},boncuk:{n:'Boncuk',c:'#fff1dc'},cilek:{n:'çilek parçası',c:'#e0201c'},bit:{n:'yavru bit',c:'#a9d65a'}};
 let nA=0,nL=0;const mtx=new M4(),tc=new Color();
 function drawAnt(p,up,f,load,s=1){if(nA>=NA)return;/* oyuncunun içinden geçmesin, yana açılsın */const dp=p.distanceTo(P.p);if(dp<3.4){const o=p.clone().sub(P.p);o.addScaledVector(up,-o.dot(up));if(o.lengthSq()<.01)o.crossVectors(up,f);p=p.clone().addScaledVector(o.normalize(),3.4-dp)}ants.setMatrixAt(nA++,basis(p,up,f,s,mtx));if(load){const q=p.clone().addScaledVector(f,2.05*s).addScaledVector(up,.6*s);mtx.makeScale(s,s,s).setPosition(q);loads.setMatrixAt(nL,mtx);loads.setColorAt(nL++,tc.set(TYPES[load].c))}}
 const idle=[...Array(12)].map((_,i)=>({a:i*1.7,r:rnd(5.5,16),s:rnd(.12,.3)*(i%2?1:-1)}));
 
 /* ---------- Yiyecekler ---------- */
 const halo=canvas(64,64,(g)=>{const q=g.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,'rgba(255,240,150,.9)');q.addColorStop(.35,'rgba(255,220,90,.35)');q.addColorStop(1,'transparent');g.fillStyle=q;g.fillRect(0,0,64,64)});
-const foodG={sugar:new T.BoxGeometry(.9,.8,.85),cookie:new T.IcosahedronGeometry(.62,0),dew:new T.SphereGeometry(.6,18,14),seed:new T.SphereGeometry(.6,14,10)};foodG.seed.scale(.75,.5,1.35);foodG.boncuk=new T.CapsuleGeometry(.5,1,6,14).rotateX(PI/2);
+const foodG={sugar:new T.BoxGeometry(.9,.8,.85),cookie:new T.IcosahedronGeometry(.62,0),dew:new T.SphereGeometry(.6,18,14),seed:new T.SphereGeometry(.6,14,10)};foodG.seed.scale(.75,.5,1.35);foodG.boncuk=new T.CapsuleGeometry(.5,1,6,14).rotateX(PI/2);foodG.cilek=new T.IcosahedronGeometry(.68,1);
 const seedT=canvas(64,64,(g)=>{g.fillStyle='#1d1713';g.fillRect(0,0,64,64);g.fillStyle='#e9dfca';for(let i=0;i<64;i+=11)g.fillRect(i,0,3,64)});
-const foodM={sugar:cubeM,cookie:std('#c98940',.95),dew:std('#ffb21e',.05,{transparent:true,opacity:.85,envMapIntensity:2,emissive:'#7a4a00',emissiveIntensity:.5}),seed:std('#fff',.6,{map:seedT}),boncuk:std('#fff1dc',.35,{emissive:'#6a3a2a',emissiveIntensity:.35})};
+const foodM={sugar:cubeM,cookie:std('#c98940',.95),dew:std('#ffb21e',.05,{transparent:true,opacity:.85,envMapIntensity:2,emissive:'#7a4a00',emissiveIntensity:.5}),seed:std('#fff',.6,{map:seedT}),boncuk:std('#fff1dc',.35,{emissive:'#6a3a2a',emissiveIntensity:.35}),cilek:std('#e0201c',.3)};
 const items=[];
 function item(type,s){const g=new T.Group(),m=new T.Mesh(foodG[type],foodM[type]);m.castShadow=true;const h=new T.Sprite(new T.SpriteMaterial({map:halo,blending:T.AdditiveBlending,depthWrite:false,fog:false}));g.add(m,h);g.position.copy(s.p).addScaledVector(s.up,.45);g.quaternion.setFromUnitVectors(Y,s.up);scene.add(g);items.push({type,p:g.position.clone(),g,h,off:0})}
 for(const[x,z]of[[56,-30],[58,-42],[70,-26],[72,-43],[84,-40]])item('sugar',surf(x,height(x,z)+.4,z));item('sugar',surf(71,31,-33.5));
@@ -470,14 +470,16 @@ function hiss(f,t,g,q=1){if(!AC)return;const s=AC.createBufferSource(),b=AC.crea
 const chime=(...a)=>a.forEach((f,i)=>tone(f,.35,.16,'triangle',f,i*.09));
 
 /* ---------- Oyun durumu ---------- */
-const VER='0.11.0'; // CHANGELOG.md ve Oyun Salonu surumler.json ile aynı olmalı
+const VER='0.12.0'; // CHANGELOG.md ve Oyun Salonu surumler.json ile aynı olmalı
 const KEY='karinca-kayit-1';
-const fresh=()=>({m:10,st:0,ch:0,fl:0,n:0,colony:8,food:0,time:0,done:false,tut:0,mt:0,fail:0,dmg:0,low:100,log:[],tips:{},v:5,up:{leg:0,acid:0,shell:0,jaw:0,brood:0,scent:0},clock:20,yer:{},on:0,rut:0,bl:[],gk:{},kay:0,kur:0});
+const fresh=()=>({m:10,st:0,ch:0,fl:0,n:0,colony:8,food:0,time:0,done:false,tut:0,mt:0,fail:0,dmg:0,low:100,log:[],tips:{},v:6,up:{leg:0,acid:0,shell:0,jaw:0,brood:0,scent:0},clock:20,yer:{},on:0,rut:0,bl:[],gk:{},kay:0,kur:0});
 const BEST='karinca.best'; // Oyun Salonu kartındaki rekor: biten görev sayısı
 let calm=false,S=fresh(),mode='menu',toastT=0,birdT=2;
-let oldSave=false;
+let oldSave=false,yeni2=false;
 // 0.6.0'dan önceki kayıtlar eski görevlere ait: yedeklenir, yeni hikâye baştan başlar
-const load=o=>{if(!o||!Number.isFinite(o.m)||!Number.isFinite(o.colony))return;if((o.v||0)<5){if(o.m>0||o.food>0){oldSave=true;try{localStorage.getItem(KEY+'-eski')||localStorage.setItem(KEY+'-eski',JSON.stringify(o))}catch(e){}S=fresh();S.tut=2}return}S={...fresh(),...o,log:Array.isArray(o.log)?o.log:[],up:{...fresh().up,...o.up},yer:{...o.yer},gk:{...o.gk},bl:(Array.isArray(o.bl)?o.bl:[]).filter(b=>b&&BT[b.t])};if(!Number.isFinite(o.on))S.on=eskiOnur();if(!RUT[S.rut])S.rut=0;if(!MIS[S.m])S.m=10;S.st=Q[S.m]?clamp(S.st|0,0,Q[S.m].length-1):0;if(!Number.isFinite(S.clock))S.clock=20};
+const load=o=>{if(!o||!Number.isFinite(o.m)||!Number.isFinite(o.colony))return;if((o.v||0)<5){if(o.m>0||o.food>0){oldSave=true;try{localStorage.getItem(KEY+'-eski')||localStorage.setItem(KEY+'-eski',JSON.stringify(o))}catch(e){}S=fresh();S.tut=2}return}S={...fresh(),...o,log:Array.isArray(o.log)?o.log:[],up:{...fresh().up,...o.up},yer:{...o.yer},gk:{...o.gk},bl:(Array.isArray(o.bl)?o.bl:[]).filter(b=>b&&BT[b.t])};if(!Number.isFinite(o.on))S.on=eskiOnur();if(!RUT[S.rut])S.rut=0;if((o.v||0)<6)bolum2();if(!MIS[S.m])S.m=10;S.st=Q[S.m]?clamp(S.st|0,0,Q[S.m].length-1):0;if(!Number.isFinite(S.clock))S.clock=20};
+// 0.12.0'dan önce 2. bölüme varmış kayıtlar yeni yazılan bölümün başına alınır; koloni, rütbe ve geliştirmeler kalır, eski üç görev ikinci kez onur vermez
+function bolum2(){S.v=6;if(S.m>=10)return;yeni2=true;S.tek=1;for(const m of[8,9,4])delete S.log[m];Object.assign(S,{m:6,st:0,n:0,ch:1,done:false,mt:0,fail:0,dmg:0,low:100,ft:0})}
 /* ---------- Rütbe: onur puanı, eşikler ve bölük kaydı ----------
    S.on onur, S.rut rütbe, S.bl bölük: {t: tür, sv: kazandığı dövüş}. Bölüğün sahnedeki hali bol dizisindedir. */
 const RUT=[{n:'İşçi',on:0,k:0},
@@ -494,25 +496,24 @@ function onur(n,k){if(k){const d=Math.floor(S.clock/DAY);if(S.gk[k]===d)n=Math.c
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));const b=S.m===5?ORDER.length:ORDER.indexOf(S.m);if(b>(+localStorage.getItem(BEST)||0))localStorage.setItem(BEST,b)}catch(e){}};
 const MIS={
  10:{t:'Uyanış'},11:{t:'Çiçeğin tepesi'},12:{t:'Boncuk'},13:{t:'Topal nerede?'},14:{t:'Sel'},
- 8:{t:'Süt sürüsü',need:5,o:'Uğur böceklerini kov',s:['Topal','Yaz geldi, sürü büyüdü. Uğur böcekleri de aç. Beşini kov, gerisi gelmez.']},
- 9:{t:'Gece nöbeti',need:1,o:'Yer böceğini yen',s:['Boncuk','Kapıda zırhlı bir şey var! Hücumundan kaç, yorulup zırhı açılınca ısır.']},
- 4:{t:'Büyük ziyafet',need:1,o:'Çileği yuvaya taşı',s:['Kraliçe','Kuzeydeki çilek hepimizi doyurur. Yanına git, kardeşlerin gelecek.']},
- 5:{t:'Serbest bahçe',need:0,o:'',s:['Kraliçe','Bahçe şimdilik sizin. Topla, güçlen, kışı unutma.']}};
-const ORDER=[10,11,12,13,14,8,9,4],NEXT={10:11,11:12,12:13,13:14,14:8,8:9,9:4,4:5},armed=()=>S.done||ORDER.indexOf(S.m)>1||S.m===5||(S.m===11&&S.st>2);
+ 6:{t:'Boncuk’un ilk günü'},8:{t:'Süt sürüsü'},9:{t:'Gece nöbeti'},4:{t:'Büyük ziyafet'},
+ 5:{t:'Serbest bahçe',need:0,o:'3. bölüm hazırlanıyor',s:['Kraliçe','Bahçe şimdilik sizin. Topla, güçlen, kışı unutma.']}};
+const ORDER=[10,11,12,13,14,6,8,9,4],NEXT={10:11,11:12,12:13,13:14,14:6,6:8,8:9,9:4,4:5},armed=()=>S.done||ORDER.indexOf(S.m)>1||S.m===5||(S.m===11&&S.st>2);
 const P=new Crawler(.62);let pitch=0,hp=100,acid=1,hurtT=0,sinceHurt=9,shotCd=0,trails=[],carry=null,path=[],pathOk=true,airT=0,stepD=0,walkA=0,speed=0,shake=0,jaw=0,roll=0,rollCd=0,safeT=0,biteQ=null;const rd=v(),w1=v();
 // Dövüş kolaylığı: aynı görevde üçüncü bayılmadan sonra düşman kademeli zayıflar
 const ease=()=>clamp(S.fail-(boss()?0:2),0,3); // ilk büyük dövüşte ilk bayılmadan başlar
 const inp={x:0,y:0,fire:false};
 function toast(t,s=4,h,force){if(!t||(talk&&(toastT>0||lines.length)&&!h&&!force))return;talk=false;const e=$('toast'),d=document.createElement('span');d.textContent=t;e.replaceChildren(d);e.classList.toggle('kim',!!h);if(h){const b=document.createElement('b'),i=document.createElement('i');b.textContent=h;d.prepend(b);i.innerHTML=ANT;i.style.setProperty('--k',KIM[h]||'#c3e04a');e.prepend(i)}e.classList.add('on');toastT=s}
 const ANT='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5.5" r="2.5"/><circle cx="12" cy="10.7" r="1.9"/><ellipse cx="12" cy="17" rx="3.2" ry="4"/><path d="M10 10 5.5 7M14 10l4.5-3M10 11.5H5M14 11.5h5M10.5 13l-4.5 5M13.5 13l4.5 5"/></svg>',KIM={Topal:'#b5dcf5',Boncuk:'#ffb3a0','Kraliçe':'#ffbe3d'},SKY={gun:['Gündüz','#ffe08a','<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/>'],aksam:['Akşam','#ffa25e','<path d="M7 17a5 5 0 0 1 10 0M3 17h18M12 5v3M5.5 9.5 7 11M18.5 9.5 17 11M8 21h8"/>'],gece:['Gece','#b5dcf5','<path d="M19 14.5A8 8 0 1 1 10 4.5a6.5 6.5 0 0 0 9 10z"/>']};
-function begin(){haber=rutHaz()?1:0;hud();help.t=0;help.d=1e9;if(S.m!==5&&S.ch<chap()){showCard(chap());return}setScene();if(Q[S.m]){if(S.tut>1)stage()}else{const m=MIS[S.m];say(m.s)}if(S.m===8)raidT=9;if(S.m===9){const f=phase();if(f<.6||f>.84)S.clock=(Math.floor(S.clock/DAY)+(f>.84?1:0)+.64)*DAY;spawnBt(56,-6)}else if(bt.mad)bt.on=bt.mad=false;if(S.m===4){berry.state=0;berry.p.copy(berry.home);berry.c.off=false;berry.g.visible=true;berry.g.scale.setScalar(1);berryPlace()}else if(S.m===5||S.done){berry.g.visible=false;berry.c.off=true}}
+function begin(){haber=rutHaz()?1:0;hud();help.t=0;help.d=1e9;if(S.m!==5&&S.ch<chap()){showCard(chap());return}gun0();setScene();if(S.m!==9&&bt.mad)bt.on=bt.mad=false;if(S.m===4){berry.state=0;berry.p.copy(berry.home);berry.g.scale.setScalar(1);berryPlace()}if(S.m<6||S.done){const g=S.m===4&&S.st<3;berry.g.visible=g;berry.c.off=!g}if(Q[S.m]){if(S.tut>1)stage()}else say(MIS[S.m].s)}
+// Gece nöbeti akşam başlar ve gece sürer, öteki görevler gündüz geçer
+function gun0(){const f=phase(),g=Math.floor(S.clock/DAY);if(S.m===9){if(f<.6||f>.84)S.clock=(g+(f>.84?1:0)+.63)*DAY}else if(Q[S.m]&&f>.58)S.clock=(g+1.03)*DAY}
 function hud(){const m=MIS[S.m],q=raw(),need=q?q.n||1:m.need;$('mt').textContent=m.t;$('ob').textContent=S.tut<2||pend>0?'':q?q.o:S.m===5&&rutHaz()?'Kraliçeye git, yeni rütben hazır':m.o;$('pips').innerHTML=need>1?Array.from({length:need},(_,i)=>`<i class="${i<S.n?'on':i===S.n?'now':''}"></i>`).join(''):'';$('pips').setAttribute('aria-label',`${S.n}/${need}`);
  $('acid').hidden=!armed();{const g=SKY[dayTold]||SKY.gun,d=$('rd'),f=$('rf'),k=$('rk');d.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true" style="color:${g[1]}">${g[2]}</svg>`;d.setAttribute('aria-label',g[0]);f.textContent=S.food;k.textContent=S.colony;f.parentNode.setAttribute('aria-label',S.food+' yiyecek');k.parentNode.setAttribute('aria-label',S.colony+' karınca')}heap.count=min(150,Math.ceil(S.food*.8))}
 let raining=false;function rain(b){raining=b;if(rainG)rainG.gain.linearRampToValueAtTime(b?.22:0,AC.currentTime+2)}
 let pend=0;const help={t:0,d:1e9,n:''};
 function next(){if(S.m===5&&!S.done){S.done=true;save();begin();win()}else begin()}
-function complete(w=1.5){S.log[S.m]=[Math.round(S.mt),S.fail,Math.round(S.dmg),Math.round(S.low),Math.round(S.ft||0)];S.mt=S.fail=S.dmg=S.ft=0;S.low=100;onur(20);S.m=NEXT[S.m];S.n=0;S.st=0;run=false;chime(523,659,784,1047);pend=w;hud();save()}
-function advance(){S.n++;if(S.n>=MIS[S.m].need&&S.m!==5)complete();hud();save()}
+function complete(w=1.5){S.log[S.m]=[Math.round(S.mt),S.fail,Math.round(S.dmg),Math.round(S.low),Math.round(S.ft||0)];S.mt=S.fail=S.dmg=S.ft=0;S.low=100;if(!S.tek||S.m>9||S.m===6)onur(20);S.m=NEXT[S.m];S.n=0;S.st=0;run=false;chime(523,659,784,1047);pend=w;hud();save()}
 function dropLoad(){carry=null;held.clear();path=[]}
 function take(it){carry=it.type;it.off=9;it.g.visible=false;held.clear();held.add(new T.Mesh(foodG[it.type],foodM[it.type]));held.children[0].frustumCulled=false;path=[];pathOk=true;burst(it.p,TYPES[it.type].c,8,2);chime(660,880);jaw=1;toast(`${cap1(TYPES[it.type].n)} aldın, yuvaya götür.`,2.5);ev('take',it.type)}
 const cap1=s=>s[0].toLocaleUpperCase('tr')+s.slice(1);
@@ -595,7 +596,7 @@ function daylight(rainK){const f=phase(),d=f>.8?f-1:f,u=d/.68,moon=f>.685&&f<.96
  scene.fog.color.copy(FOGC[0]).lerp(FOGC[1],dusk*.7).lerp(tc.set(0x8fa096),rainK).lerp(FOGC[2],nightK);scene.fog.far=lerp(lerp(190,130,rainK),120,nightK);scene.fog.near=lerp(34,20,nightK);
  domeU.k.value=nightK;domeU.dusk.value=dusk*(1-rainK);domeU.dim.value=lerp(1,.5,rainK);scene.environmentIntensity=lerp(.55,.2,nightK);for(const[m,e]of glowM)m.emissiveIntensity=e*lerp(1,.12,nightK);
  dome.position.copy(cam.position);lampe.color.setHex(glow>0?0xd6ff7a:0xffcf96);lampe.intensity=nightK*(glow>0?4.2*min(1,glow/3):.7)}
-function clockStep(dt){S.clock+=dt;const f=phase();if(Q[S.m]&&f>.58)S.clock-=dt;if(S.m===9&&f>.84&&f<.9)S.clock-=dt;
+function clockStep(dt){S.clock+=dt;const f=phase();if(Q[S.m]&&S.m!==9&&f>.58)S.clock-=dt;if(S.m===9&&f>.84&&f<.9)S.clock-=dt;
  const n=isNight()?'gece':f>.6&&f<.7?'aksam':'gun';if(n!==dayTold){const was=dayTold;dayTold=n;hud();if(was&&!nestNow&&S.tut>1&&toastT<=0&&S.m!==9){if(n==='gece')toast('Gece oldu. Teslimatlar iki kat yiyecek getirir. Yer böceğine dikkat!',5);else if(n==='gun'&&was==='gece')toast('Gün doğdu. Yer böceği yuvasına çekildi.',4)}}
  // Serbest bahçede ara sıra yağmur
  if(S.m===5&&!inside(P.p)){wet0-=dt;if(wet0<0){rain(!raining);wet0=raining?45+R()*25:150+R()*160;if(raining)toast('Yağmur geliyor. Mantar altına ya da yuvaya sığın.',4)}}}
@@ -604,6 +605,7 @@ function rest(){const n=isNight()||phase()>.62;S.clock=Math.floor(S.clock/DAY)*D
 
 // Yaprak bitleri: sağılır, korunur
 const aphG=(()=>{const m=new Merge();m.ball(v(0,.1,0),v(.55,.62,.72),'#a9d65a',12).ball(v(0,.2,-.72),v(.33,.32,.3),'#8fc048',10).ball(v(.16,.32,-.92),.07,'#1b2408',6).ball(v(-.16,.32,-.92),.07,'#1b2408',6);for(const s of[-1,1]){m.bone(v(s*.22,.5,.45),v(s*.3,.85,.75),.06,.05,'#6f9a34');for(const z of[-.4,0,.4])m.bone(v(s*.4,0,z),v(s*.75,-.45,z*1.3),.05,.03,'#6f9a34')}return m.done()})();
+foodG.bit=aphG;foodM.bit=std('#fff',.4,{vertexColors:true});
 const herd=[],aph=new T.InstancedMesh(aphG,std('#fff',.4,{vertexColors:true}),18);aph.castShadow=true;aph.frustumCulled=false;scene.add(aph);
 stems.slice(0,3).forEach((s,k)=>{for(let i=0;i<6;i++){const t=.46+i*.045,p=s.c.getPoint(t),A=i*2.2+k,o=v(cos(A),0,sin(A)),q=surf(p.x+o.x*1.3,p.y,p.z+o.z*1.3);herd.push({k,p:q.p.clone().addScaledVector(q.up,.45),up:q.up,on:1,m:R()*8,s:1})}});
 function aphids(dt){const mt=uT.value;herd.forEach((a,i)=>{a.m-=dt;if(!a.on&&(a.back-=dt)<0)a.on=1;a.s+=((a.on?1:0)-a.s)*min(1,dt*3);const f=ta.set(0,1,0).addScaledVector(a.up,-a.up.y).normalize().clone();aph.setMatrixAt(i,basis(a.p,a.up,f,max(.001,a.s*(a.m<0?1.12+.05*sin(mt*4+i):.85)),mtx))});aph.instanceMatrix.needsUpdate=true}
@@ -616,14 +618,14 @@ const bugs=[];{const m=new Merge(),b=new T.SphereGeometry(1,22,12,0,7,0,PI*.56);
  for(let i=0;i<3;i++){const g=new T.Group(),e=[],fl=[],mt=sm.clone();g.add(new T.Mesh(base,mt));W.forEach((w,j)=>{const h=new T.Group();h.position.set(0,.5,-1.3);const o=new T.Mesh(w,mt);o.position.set(0,-.5,1.3);h.add(o);g.add(h);e.push(h);const q=new T.Group();q.position.set(0,1.1,-.6);q.add(new T.Mesh(fg,wm));g.add(q);fl.push(q)});g.traverse(o=>{o.castShadow=o.isMesh;o.frustumCulled=false});g.visible=false;scene.add(g);bugs.push({g,e,fl,mt,on:false,p:v(),q:new Q4(),from:v(),to:v(),t:0,s:0,hp:0,flash:0})}}
 let raidT=70;
 const bugPos=(b,a)=>b.to.copy(a.p).addScaledVector(a.up,.5).add(v(0,2.3,0));
-function raid(k){const L=alive0(k),b=bugs.find(b=>!b.on);if(!b||L.length<2)return false;const a=L[R()*L.length|0],A=R()*7;b.on=true;b.k=k;b.a=a;b.s=0;b.t=0;b.hp=S.m===8?3+(S.n>1):3;b.from.set(a.p.x+cos(A)*60,a.p.y+24,a.p.z+sin(A)*60);bugPos(b,a);b.p.copy(b.from);b.g.visible=true;b.g.scale.setScalar(1);tone(190,1.6,.09,'sawtooth',240);return true}
+function raid(k){const L=alive0(k),b=bugs.find(b=>!b.on);if(!b||L.length<2)return false;const a=L[R()*L.length|0],A=R()*7;b.on=true;b.k=k;b.a=a;b.s=0;b.t=0;b.hp=S.m===8&&S.n>1?4:3;b.from.set(a.p.x+cos(A)*60,a.p.y+24,a.p.z+sin(A)*60);bugPos(b,a);b.p.copy(b.from);b.g.visible=true;b.g.scale.setScalar(1);tone(190,1.6,.09,'sawtooth',240);return true}
 const biting=()=>bugs.find(b=>b.on&&b.s<2);
-function bugHit(b,k=1){b.hp-=b.s===0?k*2:k;b.flash=1;tone(620,.1,.12,'square',240);if(b.hp<=0&&b.s<2){b.s=2;b.t=0;b.from.copy(b.p);b.to.set(b.p.x+(R()-.5)*90,b.p.y+45,b.p.z+(R()-.5)*90);S.food+=4;onur(5,'bug');toast('Uğur böceği kaçtı!',2);if(S.m===8)advance();else ev('bug');hud()}}
+function bugHit(b,k=1){b.hp-=b.s===0?k*2:k;b.flash=1;tone(620,.1,.12,'square',240);if(b.hp<=0&&b.s<2){b.s=2;b.t=0;b.from.copy(b.p);b.to.set(b.p.x+(R()-.5)*90,b.p.y+45,b.p.z+(R()-.5)*90);S.food+=4;onur(5,'bug');toast('Uğur böceği kaçtı!',2);ev('bug');hud()}}
 const mid=v(),fw=v(),bmB=new M4();
 function bugStep(dt){
- if(armed()&&!Q[S.m]&&S.m!==4&&S.m!==9&&!inside(P.p)&&!raining){const own=S.m===8,near=own?0:[0,1,2].find(k=>hypot(stems[k].top.x-P.p.x,stems[k].top.z-P.p.z)<46);
-  if(own?hypot(stems[0].top.x-P.p.x,stems[0].top.z-P.p.z)<40:S.log[8]&&!isNight()){raidT-=dt;if(raidT<0){if(bugs.filter(b=>b.on&&b.s<2).length>=(own&&S.n>0?2:1)||pend>0)raidT=1;else if(near!==undefined&&raid(near)){raidT=own?3:80+R()*60;toast('Uğur böceği sürüye dadandı! Asitle kov.',3)}else raidT=6}}}
- for(const b of bugs){if(!b.on)continue;b.t+=dt;b.flash=max(0,b.flash-dt*4);
+ if(S.m===5&&!inside(P.p)&&!raining){const near=[0,1,2].find(k=>hypot(stems[k].top.x-P.p.x,stems[k].top.z-P.p.z)<46);
+  if(!isNight()){raidT-=dt;if(raidT<0){if(bugs.filter(b=>b.on&&b.s<2).length>=1||pend>0)raidT=1;else if(near!==undefined&&raid(near)){raidT=80+R()*60;toast('Uğur böceği sürüye dadandı! Asitle kov.',3)}else raidT=6}}}
+ for(const b of bugs){if(!b.on)continue;b.t+=dt*(S.m===8&&b.k===1&&b.s===1?.5:1);b.flash=max(0,b.flash-dt*4);
   if(b.s===0){const k=min(1,b.t/4.2);b.p.lerpVectors(b.from,b.to,ss(0,1,k));b.p.y+=sin(k*PI)*6+sin(b.t*9)*.3*(1-k);if(k>=1){b.s=1;b.t=0}}
   else if(b.s===1){if(b.t>16){b.a.on=0;b.a.back=70;burst(b.a.p,'#a9d65a',12,3);tone(300,.3,.15,'triangle',120);const L=alive0(b.k);if(L.length<3){b.s=2;b.t=0;b.from.copy(b.p);b.to.set(b.p.x+60,b.p.y+45,b.p.z);toast('Uğur böceği doydu ve gitti. Bitler zamanla çoğalır.',3)}else{b.a=L[R()*L.length|0];b.from.copy(b.p);bugPos(b,b.a);b.s=0;b.t=2.4;b.from.lerp(b.to,-.6);toast('Bir yaprak biti yendi!',2)}}}
   else{const k=b.t/3.4;b.p.lerpVectors(b.from,b.to,k*k);if(k>=1){b.on=false;b.g.visible=false}}}}
@@ -641,12 +643,12 @@ const bt={c:new Crawler(1.75),g:new T.Group(),legs:[],el:[],on:false,hp:12,max:1
  bt.g.traverse(o=>{o.castShadow=o.isMesh;o.frustumCulled=false});bt.g.visible=false;scene.add(bt.g)}
 const BTH=84;
 function spawnBt(x,z){bt.on=true;bt.max=(S.m===9?BTH:54)*bolGuc(BTB)*(1-.12*ease());bt.stg=0;bt.hp=bt.max;bt.s='roam';bt.t=0;bt.k=1;bt.gone=0;bt.c.up.copy(Y);bt.c.put(x,z);bt.goal.set(x*.6,0,z*.6);bt.g.visible=true;bt.g.scale.setScalar(1);bt.mad=S.m===9;tone(70,.9,.3,'sawtooth',110);hud()}
-function killBt(){bt.on=false;bt.k=0;S.food+=25;burst(bt.c.p,'#ff9a4a',36,7);tone(160,.9,.3,'sawtooth',40);toast('Yer böceği yenildi! 25 yiyecek kazandın.',4);onur(40,'bt');zafer();if(S.m===9)advance();hud();save()}
+function killBt(){bt.on=false;bt.k=0;S.food+=25;burst(bt.c.p,'#ff9a4a',36,7);tone(160,.9,.3,'sawtooth',40);toast('Yer böceği yenildi! 25 yiyecek kazandın.',4);onur(40,'bt');zafer();ev('bt');hud();save()}
 const btSafe=()=>S.m===9?13:20,tired=()=>bt.s==='tired';
 function btHit(dir,k=1){const back=dir.dot(bt.c.f)>.35*dir.length();if(tired()||back){bt.hp-=tired()?k:k/2;bt.flash=1;if(tired()&&(bt.stg+=k>1?1:.5)>=3&&!bt.did){bt.did=true;bt.t-=1.1;tone(820,.5,.2,'triangle',180)}tone(420,.12,.16,'square',150);hud();if(bt.hp<=0)killBt()}else{tone(1900,.07,.12,'triangle',1500);if(bt.told--<=0&&toastT<=0){bt.told=5;toast('Zırhına işlemiyor! Hücumundan kaç, yorulunca ısır.',3)}}}
 function btStep(dt){bt.flash=max(0,bt.flash-dt*5);
  if(!bt.on){if(bt.g.visible&&(bt.gone+=dt)>1.6)bt.g.visible=false;
-  const night=Math.floor(S.clock/DAY);if(isNight()&&S.log[9]&&S.m!==4&&bt.seen!==night&&!inside(P.p)&&hypot(P.p.x,P.p.z)>26){bt.seen=night;const a=Math.atan2(P.p.z,P.p.x)+(R()-.5)*1.6,r=min(108,hypot(P.p.x,P.p.z)+46);spawnBt(cos(a)*r,sin(a)*r)}return}
+  const night=Math.floor(S.clock/DAY);if(isNight()&&S.m===5&&bt.seen!==night&&!inside(P.p)&&hypot(P.p.x,P.p.z)>26){bt.seen=night;const a=Math.atan2(P.p.z,P.p.x)+(R()-.5)*1.6,r=min(108,hypot(P.p.x,P.p.z)+46);spawnBt(cos(a)*r,sin(a)*r)}return}
  const c=bt.c,D=c.p.distanceTo(P.p),safe=hypot(P.p.x,P.p.z)<btSafe()||inside(P.p),see=!safe&&(D<44||bt.mad);bt.t+=dt;bt.cd-=dt;
  if(S.m!==9&&!isNight()){bt.on=false;bt.gone=0;burst(c.p,'#8a5a34',24,4);return}
  if(S.m===9&&safe&&!inside(P.p)){if((bt.lure=(bt.lure||0)+dt)>10&&toastT<=0){bt.lure=0;toast('Yer böceği yuvanın dibine sokulmuyor. Tepeden in, üstüne çek!',4)}}else bt.lure=0;
@@ -696,7 +698,6 @@ const mdir=v(),rt=v(),w0=v();
 function goal(){if(S.m===5&&!carry&&rutHaz())return queenT();const m=MIS[S.m],q=cur();if(Q[S.m]){if(!q)return null;if(q.t)return q.t();if(inside(P.p))return outT(P.p,'')}
  else if(inside(P.p)){const h=carry&&larvae.filter(l=>l.t<=0&&!l.gone).sort((a,b)=>a.p.distanceTo(P.p)-b.p.distanceTo(P.p))[0];return h?way(h.p,'Larva','brood'):carry?null:way(ROOM.top,'Çıkış','top')}
  if(carry)return mouth();
- if(S.m===9)return bt.on?{p:bt.c.p,n:'Yer böceği',foe:1}:null;if(S.m===8){const b=biting();return b?{p:b.p,n:'Uğur böceği',foe:1}:{p:w0.copy(stems[0].c.getPoint(.4)),n:'Sürü',foe:P.p.distanceTo(w0)<40}}if(S.m===4)return berry.state<2?{p:berry.p,n:'Çilek'}:null;
  let b=null,D=1e9;for(const i of items)if(!i.off&&(!typ()||i.type===typ())){const d=i.p.distanceTo(P.p);if(d<D){D=d;b=i}}return b&&{p:b.p,n:cap1(TYPES[b.type].n)}}
 // Hedef suyun ötesindeyse işaret önce dal köprüyü gösterir
 const BR=[v(18,2.4,38),v(74,3.2,62)],BM=[v(32,2.6,46),v(48,2.2,49),v(62,2.8,57)];
@@ -774,12 +775,12 @@ function spider(dt){const c=sp.c;sp.cd-=dt;sp.flash=max(0,sp.flash-dt*5);sp.ange
  if(sp.ch&&!still&&!(sp.wind>0)&&!(safeT>0)&&D<5.6&&sp.cd<=0&&w0.copy(P.p).sub(c.p).dot(c.f)>-.2*D){sp.cd=1.5;sp.lunge=1;hit((sp.dash>0?28:15)*(boss()?.65:1),'Örümcek seni yakaladı.');hiss(700,.25,.5)}
  sp.lunge=max(0,(sp.lunge||0)-dt*3);sp.t+=v1*dt*1.1;c.lag.slerp(rq.identity(),1-exp(-6*dt))}
 let berryMid=0;
-function berryStep(dt){const b=berry;if(S.m===4&&b.state===0&&b.p.distanceTo(P.p)<14){b.state=1;berryMid=0;toast(`${min(S.colony,14)} işçi geldi. Çileğin yanından ayrılma!`,4);chime(392,523,659)}
+function berryStep(dt){const b=berry;if(S.m===4&&S.st===2&&run&&b.state===0&&b.p.distanceTo(P.p)<14){b.state=1;berryMid=0;toast(`${min(S.colony,14)} işçi geldi. Çileğin yanından ayrılma!`,4);chime(392,523,659)}
  if(b.state===1){const r=hypot(b.p.x,b.p.z),foe=sp.alive&&sp.c.p.distanceTo(b.p)<15,near=b.p.distanceTo(P.p)<24;b.stall=foe&&near?(b.stall||0)+dt:foe?b.stall||0:0;if(near&&foe&&b.stall>10&&b.stall-dt<=10)toast('İşçiler cesaretini topladı, yine de itiyorlar!',3);b.move=near&&(!foe||b.stall>10);
   if(b.move){const s=min(2.6,1.5+S.colony*.05)*dt,ox=b.p.x,oy=b.p.y,oz=b.p.z,ride=!P.air&&sd(b.c,P.p)<1.1;b.p.x-=b.p.x/r*s;b.p.z-=b.p.z/r*s;berryPlace();b.g.rotation.set(sin(uT.value*5)*.03,Math.atan2(b.home.x,b.home.z),sin(uT.value*7)*.03);if(ride){P.p.x+=b.p.x-ox;P.p.y+=b.p.y-oy;P.p.z+=b.p.z-oz}
    if(berryMid===0&&r<74){berryMid=1;sp.hunt=true;spawnSp(v(-34,0,-52));toast('Örümcek çileğin kokusunu aldı. Koru!',4)}
    if(berryMid===1&&r<42&&!sp.alive){berryMid=2;spawnSp(v(34,0,-22));toast('İkinci örümcek! Bu sefer doğudan geliyor.',4)}
-   if(r<14){b.state=2;b.c.off=true;sp.hunt=false;S.food+=100;S.colony+=10;burst(b.p,'#ff5a3c',50,9);advance()}}
+   if(r<14){b.state=2;b.c.off=true;sp.hunt=false;S.food+=100;S.colony+=10;burst(b.p,'#ff5a3c',50,9);ev('cilek');hud();save()}}
   else if(toastT<=0)toast(foe?'Örümcek varken işçiler ilerlemiyor!':'İşçiler seni bekliyor, çileğe dön.',2)}
  if(b.state===2&&b.g.visible){const k=b.g.scale.x-dt*.8;if(k<=0)b.g.visible=false;else b.g.scale.setScalar(k)}}
 
@@ -793,7 +794,7 @@ function pose(dt){uT.value+=dt;const t=uT.value;nA=nL=0;
  let k=0;for(const tr of nestNow?[]:trails){const L=tr.pts.length-1;for(const a of tr.w){if(a<0)continue;const back=a>L,u=back?2*L-a:a,i=min(L-1,u|0),A=tr.pts[i],B=tr.pts[i+1],p=A.p.clone().lerp(B.p,u-i),d=B.p.clone().sub(A.p);if(back)d.negate();const n=A.up.clone().lerp(B.up,u-i).normalize();d.addScaledVector(n,-d.dot(n));if(d.lengthSq()<1e-5)continue;d.normalize();p.addScaledVector(rt.crossVectors(d,n),.6);drawAnt(p,n,d,back?tr.type:null)}
   const s=min(1,tr.life/25);for(const q of tr.pts){if(k>=DN)break;mtx.compose(tv.copy(q.p).addScaledVector(q.up,.1),qa.setFromUnitVectors(Y,q.up),ta.setScalar(s*(.8+.3*sin(t*3+k))));dots.setMatrixAt(k++,mtx)}}
  if(carry)for(const q of path){if(k>=DN)break;mtx.compose(tv.copy(q.p).addScaledVector(q.up,.1),qa.setFromUnitVectors(Y,q.up),ta.setScalar(.8));dots.setMatrixAt(k++,mtx)}
- if(S.m===13&&!S.st&&!nestNow)clue.forEach((q,i)=>{if(k>=DN||i%26>15)return;mtx.compose(tv.copy(q.p).addScaledVector(q.up,.12),qa.setFromUnitVectors(Y,q.up),ta.setScalar(1.7+.5*sin(t*4-i*.4)));dots.setMatrixAt(k++,mtx)});
+ if(!nestNow)izNow().forEach((q,i)=>{if(k>=DN||i%26>15)return;mtx.compose(tv.copy(q.p).addScaledVector(q.up,.12),qa.setFromUnitVectors(Y,q.up),ta.setScalar(1.7+.5*sin(t*4-i*.4)));dots.setMatrixAt(k++,mtx)});
  dots.count=k;dots.instanceMatrix.needsUpdate=true;
  if(berry.state===1&&!nestNow){const n=min(14,S.colony);for(let i=0;i<n;i++){const a=i/n*2*PI,p=v(berry.p.x+cos(a)*6.4,0,berry.p.z+sin(a)*7.6);p.y=height(p.x,p.z);const d=v(-berry.p.x,0,-berry.p.z).normalize();drawAnt(p,Y,d,null,1.05)}}
  ants.count=nA;loads.count=nL;ants.instanceMatrix.needsUpdate=loads.instanceMatrix.needsUpdate=true;if(loads.instanceColor)loads.instanceColor.needsUpdate=true;
@@ -945,16 +946,16 @@ let talk=false,lines=[];
 const lineT=t=>1.8+t.length*.055;
 function say(...l){lines=l;if(talk&&toastT>0)toastT=min(toastT,1.1);else if(toastT<=0||!talk)nextLine()}
 function nextLine(){const l=lines.shift();if(!l){talk=false;return}talk=false;toast(l[1],lineT(l[1]),l[0]);talk=true}
-const CH=[['1. Bölüm','İlk iz','İlkbahar','Sekiz karınca, boş bir depo. İlk kışa kadar bu yuvayı ayakta tutmak sana kaldı.'],['2. Bölüm','Bahçenin bekçisi','Yaz','Sular çekildi, otlar boy attı. Boncuk kabuğundan çıktı ve artık yuvanın kapısını o bekliyor.']];
+const CH=[['1. Bölüm','İlk iz','İlkbahar','Sekiz karınca, boş bir depo. İlk kışa kadar bu yuvayı ayakta tutmak sana kaldı.'],['2. Bölüm','Bahçenin bekçisi','Yaz','Sular çekildi, otlar boy attı. Boncuk kabuğundan çıktı ve dışarıyı görmek için sabırsızlanıyor.']];
 const chap=()=>S.m>=10?1:2;
 function showCard(k){mode='card';inp.fire=false;stickHome();lk=null;if(document.pointerLockElement){locked=false;document.exitPointerLock()}const c=CH[k-1];['cn','ct','cs','cd'].forEach((id,i)=>$(id).textContent=c[i]);$('chap').hidden=false;$('cgo').focus({preventScroll:true});chime(262,330,392,523);S.ch=k;save()}
 function closeCard(){if(mode!=='card')return;$('chap').hidden=true;if(torende){torende=false;last=performance.now();rutHaz()?toren():shop();return}$('cgo').textContent='Başla';mode='play';for(const k in K)delete K[k];last=performance.now();begin()}
 $('chap').onclick=closeCard;
 
 // Yol arkadaşı: gövdesi kendi hızıyla yürüyen tek karınca
-function npc(col,skip,s=1){const u={value:0},m=std('#fff',.4,{vertexColors:true});m.onBeforeCompile=h=>{h.uniforms.uW=u;h.vertexShader='uniform float uW;attribute vec2 leg;\n'+h.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n{float a=uW+leg.x;transformed.z+=sin(a)*.32*leg.y;transformed.y+=max(0.,cos(a))*.2*leg.y;}')};
- const g=new T.Mesh(antGeo(...col,skip),m);g.castShadow=g.receiveShadow=true;g.frustumCulled=false;g.visible=false;scene.add(g);return{c:new Crawler(.05),g,u,s,on:false,stuck:0,wp:0}}
-const topal=npc(['#8d6b49','#55402d','#a5825c'],1,1.12),kor=npc(['#c2391a','#7d1d0c','#dd5a2c'],0,1.05);
+function npc(col,skip,s=1,big){const u={value:0},m=std('#fff',.4,{vertexColors:true});m.onBeforeCompile=h=>{h.uniforms.uW=u;h.vertexShader='uniform float uW;attribute vec2 leg;\n'+h.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n{float a=uW+leg.x;transformed.z+=sin(a)*.32*leg.y;transformed.y+=max(0.,cos(a))*.2*leg.y;}')};
+ const g=new T.Mesh(antGeo(...col,skip,big),m);g.castShadow=g.receiveShadow=true;g.frustumCulled=false;g.visible=false;scene.add(g);return{c:new Crawler(.05),g,u,s,on:false,stuck:0,wp:0}}
+const topal=npc(['#8d6b49','#55402d','#a5825c'],1,1.12),kor=npc(['#c2391a','#7d1d0c','#dd5a2c'],0,1.05),bnk=npc(['#963217','#581d0e','#c14623'],0,1.25,1);
 const nv=v(),nq=v();
 function put(n,x,z,y){n.on=true;n.wp=0;n.stuck=0;n.c.up.copy(Y);n.c.put(x,z,y)}
 function near(n,x,z,force){if(force||!n.on)put(n,x,z);n.wp=0}
@@ -963,7 +964,14 @@ function walkTo(n,x,z,sp,dt,y){const c=n.c;nv.set(x,y??c.p.y,z).sub(c.p);const D
  const E=hypot(x-c.p.x,z-c.p.z);if(E<(n.bd??1e9)-.5){n.bd=E;n.stuck=0}else if((n.stuck+=dt)>4){n.stuck=0;n.bd=1e9;const k=min(1,4/E);c.up.copy(Y);c.put(c.p.x+(x-c.p.x)*k,c.p.z+(z-c.p.z)*k)}return false}
 // Yolu göstererek yürür, geride kalınca bekler
 function lead(n,way,sp,wait,dt){const w=way[n.wp];if(!w)return true;if(n.c.p.distanceTo(P.p)>wait){face(n,P.p,dt);return false}if(walkTo(n,w[0],w[1],sp,dt)){n.wp++;n.bd=1e9;w[2]&&say(['Topal',w[2]])}return false}
-function npcPose(){for(const n of[topal,kor]){n.g.visible=n.on&&!nestNow;if(!n.g.visible)continue;const p=nq.copy(n.c.p),o=nv.copy(p).sub(P.p);o.addScaledVector(n.c.up,-o.dot(n.c.up));const d=p.distanceTo(P.p);if(d<2.6){if(o.lengthSq()<.01)o.set(1,0,0);p.addScaledVector(o.normalize(),2.6-d)}basis(p,n.c.up,n.c.f,n.s,bm);n.g.quaternion.setFromRotationMatrix(bm);n.g.position.copy(p);n.g.scale.setScalar(n.s)}}
+function npcPose(){for(const n of[topal,kor,bnk]){n.g.visible=n.on&&!nestNow;if(!n.g.visible)continue;const p=nq.copy(n.c.p),o=nv.copy(p).sub(P.p);o.addScaledVector(n.c.up,-o.dot(n.c.up));const d=p.distanceTo(P.p);if(d<2.6){if(o.lengthSq()<.01)o.set(1,0,0);p.addScaledVector(o.normalize(),2.6-d)}basis(p,n.c.up,n.c.f,n.s,bm);if(n.bay){bm.multiply(mtx.makeRotationZ(2.3));p.addScaledVector(n.c.up,.9)}n.g.quaternion.setFromRotationMatrix(bm);n.g.position.copy(p);n.g.scale.setScalar(n.s)}}
+
+// Boncuk 2. bölümde kendi rolünü oynar: bölükteyse oradan geçici ayrılır, tören henüz yapılmadıysa bnk onun yerini tutar
+function boncuk(x,z,zorla){const m=uye('boncuk'),n=m||bnk;let yeni=m?!m.gor:!n.on;if(m&&yeni){Object.assign(m,{gor:true,yar:0,ev:0,kt:0,ray:false,bay:false});if(bnk.on){m.c.p.copy(bnk.c.p);m.c.up.copy(bnk.c.up);m.c.f.copy(bnk.c.f);m.bay=bnk.bay;yeni=false}}if(m)bnk.on=false;if(yeni||zorla){put(n,x,z);n.bay=false;n.bd=1e9}return n}
+function boncukBirak(){bnk.on=bnk.bay=false;const m=uye('boncuk');if(m&&m.gor)Object.assign(m,{gor:false,bay:false,ray:false,yol:0,bd:1e9,stuck:0})}
+// Oyuncunun peşinden yürür, çok geride kalırsa arkasında belirir
+function pes(n,dt){if(inside(P.p))return;const D=hypot(P.p.x-n.c.p.x,P.p.z-n.c.p.z);if(D<5){face(n,P.p,dt);return}n.geri=D>24?(n.geri||0)+dt:0;if(n.geri>4){n.geri=0;put(n,P.p.x-P.f.x*11,P.p.z-P.f.z*11);return}n.bd=1e9;walkTo(n,P.p.x,P.p.z,D>11?15.5:11,dt)}
+const bonY=n=>n.c.p.distanceTo(P.p),yanda=(p,r)=>!inside(P.p)&&hypot(P.p.x-p.x,P.p.z-p.z)<r,bncT=()=>outT(boncuk().c.p,'Boncuk');
 
 /* ---------- Bölük ----------
    bol: sahnedeki üyeler. ray: oyuncunun ayak izinde (izl) yürür, tırmanır; değilse kendi gövdesiyle (Crawler) yürür.
@@ -1047,8 +1055,13 @@ const WEB=v(-34,0,-50),web=new T.Group();
  const g=new T.BufferGeometry().setFromPoints(q);web.add(new T.LineSegments(g,new T.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.8})));
  for(const s of[-1,1]){const b=new T.Mesh(boneG(v(s*5.9,-1.5,0),v(s*5.1,10.5,s*.6),.36,.16),std('#7b5334',.95));b.castShadow=true;web.add(b)}
  web.position.set(WEB.x,y,WEB.z);web.rotation.y=.35;web.visible=false;scene.add(web)}
-const clue=[];{const c=new Crawler(.05);c.put(-4,-14);for(const[x,z]of[[-20,-24],[-17,-38],[WEB.x+3,WEB.z+9]])for(let i=0;i<260&&hypot(x-c.p.x,z-c.p.z)>1.5;i++){nv.set(x-c.p.x,0,z-c.p.z);nv.addScaledVector(c.up,-nv.dot(c.up)).normalize();c.f.copy(nv);c.walk(nv.clone(),.5);if(i%2===0)clue.push({p:c.p.clone(),up:c.up.clone()})}}
+const KAY=v(-38,0,50),izle=(x0,z0,...L)=>{const clue=[],c=new Crawler(.05);c.put(x0,z0);for(const[x,z]of L)for(let i=0;i<260&&hypot(x-c.p.x,z-c.p.z)>1.5;i++){nv.set(x-c.p.x,0,z-c.p.z);nv.addScaledVector(c.up,-nv.dot(c.up)).normalize();c.f.copy(nv);c.walk(nv.clone(),.5);if(i%2===0)clue.push({p:c.p.clone(),up:c.up.clone()})}return clue};
+const clue=izle(-4,-14,[-20,-24],[-17,-38],[WEB.x+3,WEB.z+9]),clue2=izle(-36,-12,[-28,2],[-25,24],[KAY.x+3,KAY.z-4]),izNow=()=>S.m===13&&!S.st?clue:S.m===6&&S.st===3?clue2:[];
 
+// Boncuk'un bulduğu kırıntı ve gece onu peşinden sürükleyen ışık
+KAY.y=height(KAY.x,KAY.z);const kir=mesh(foodG.cookie,foodM.cookie,KAY.clone().add(v(2.4,.9,1)));kir.scale.setScalar(2);kir.visible=false;
+const isik=new T.Sprite(new T.SpriteMaterial({map:halo,color:0xdfff7a,blending:T.AdditiveBlending,depthWrite:false,fog:false}));isik.scale.setScalar(6);isik.visible=false;scene.add(isik);
+const ISIK=[[16,-14],[33,-20],[49,-10],[52,6],[38,10]],kel0={c:flies[0].c.clone(),r:flies[0].r},kelebek=on=>{const f=flies[0];on?f.c.set(KAY.x,KAY.y+7,KAY.z):f.c.copy(kel0.c);f.r=on?4:kel0.r};
 // Sel: kuluçkada yükselen su ve yuva ağzındaki tohum set
 const pool=new T.Mesh(new T.CircleGeometry(15,40),std('#5b8fa3',.08,{transparent:true,opacity:.72,side:2,emissive:'#12303c',emissiveIntensity:.6}));pool.rotation.x=-PI/2;pool.visible=false;pool.layers.set(1);nestG.add(pool);
 const dam=[];for(let i=0;i<3;i++){const o=mesh(foodG.seed,foodM.seed);o.scale.setScalar(4.2);const a=2.2+i*2.05;o.position.set(cos(a)*5.4,height(cos(a)*5.4,sin(a)*5.4)+1,sin(a)*5.4);o.rotation.set(0,-a,.15);o.visible=false;dam.push(o)}
@@ -1056,7 +1069,7 @@ const poolY=floorAt(41,14,NY-8).y-1;
 const bon=larvae[0],bonP=bon.o.position.clone(),bonQ=bon.p.clone(),hallP=floorAt(5,3,NY);
 function bonAt(up){bon.o.position.copy(up?hallP:bonP);bon.p.copy(up?hallP:bonQ);bon.p.y+=up?1:0;bon.h.position.copy(bon.p)}
 // Sahneyi kayıttaki yere göre kurar; hem yeni görevde hem oyun yeniden açılınca çağrılır
-function setScene(){const m=S.m,s=S.st;lateItems();web.visible=m===13&&s<3;web.scale.setScalar(1);kor.on=false;
+function setScene(){const m=S.m,s=S.st;lateItems();web.visible=m===13&&s<3;web.scale.setScalar(1);kor.on=false;kir.visible=m===6&&(s===3||s===4);isik.visible=false;kelebek(m===6&&(s===2||s===3));if(m!==6&&m!==8&&m!==9)boncukBirak();
  if(m===13&&s<3){put(topal,WEB.x,WEB.z);topal.c.p.y=WEB.y+3.7;topal.c.f.set(.94,.2,-.34).normalize();topal.c.up.set(.2,.1,.97).normalize();topal.hung=true}else if(topal.hung){topal.hung=false;put(topal,WEB.x+2,WEB.z+3)}
  if(m<10)topal.on=false;if(m===13&&s!==1){sp.alive=false;sp.g.visible=false;sp.dead=0}
  const grown=ORDER.indexOf(m)>2;bon.o.scale.setScalar(grown?1.9:.8);bon.gone=m<10;bon.o.visible=!bon.gone&&carry!=='boncuk';bon.t=bon.gone||grown?1e9:0;bonAt(m===14&&s>2);
@@ -1107,7 +1120,50 @@ const Q={
  {o:'Boncuk’u salona çıkar',keep:'boncuk',back:1,hold:1,flood:.006,t:()=>inT(w0.copy(hallP).add(v(0,2,0)),'Salon','hall'),lost(){bon.o.visible=true},tick(){if(inside(P.p)&&P.p.distanceTo(hallP)<7){dropLoad();bon.o.visible=true;bonAt(1);chime(523,698,880);S.st++;S.n=0;stage()}}},
  {o:'Son tohumu getir',type:'seed',on:'deliver',flood:.0065,go(){say(['Kraliçe','Boncuk güvende. Bir tohum daha, set tamam olacak!'])}},
  {o:'Köprüdeki yabancıya bak',go(){rain(false);pool.visible=false;fled=0;put(kor,46,49,4);kor.c.f.set(-.8,0,-.6).normalize();say(['Topal','Yağmur dindi. Köprüde biri var... Bizden değil.'])},t:()=>outT(kor.c.p,'Yabancı'),tick(dt){const D=kor.c.p.distanceTo(P.p);if(!fled){face(kor,P.p,dt);if(D<24&&!inside(P.p)){fled=.01;kor.wp=0;say(['Sen','Kırmızı bir karınca! Yuvamıza bakıyordu.']);tone(700,.25,.15,'sawtooth',1300)}}else{fled+=dt;const L=[[62,57],[74,62],[92,74],[104,60]],w=L[kor.wp];if(w&&walkTo(kor,w[0],w[1],15,dt))kor.wp++;if(fled>5)prog()}}}]};
-const END={10:[['Kraliçe','İlk yiyeceğimiz. Yuvaya hayat geldi.']],11:[['Kraliçe','Balözü! Bu kokuyu en son eski yuvamda duymuştum.']],12:[['Kraliçe','Boncuk büyüyor. Onda bir asker yüreği var.']],13:[['Kraliçe','Topal evde. Bu yuva kimseyi geride bırakmaz.']],14:[['Topal','O kokuyu tanırım. Batıdaki kızıl yuvadan.'],['Kraliçe','Yuva ayakta. İlk sınavı geçtik, ilk kızım.']]};
+/* 2. bölüm: Bahçenin bekçisi */
+Object.assign(Q,{
+6:[
+ {o:'Kraliçenin yanına git',go(){boncuk(4,-10);say(['Kraliçe','Boncuk kabuğundan çıktı! Yanıma gel.'])},t:queenT,tick(){if(inside(P.p)&&P.p.distanceTo(QF)<14)prog()}},
+ {o:'Boncuk’u papatyaya götür',go(){boncuk(4,-10);seen=0;say(['Kraliçe','Yuvanın ağzında seni bekliyor. Ona bahçeyi sen öğret, bana öğrettiğin gibi.'])},
+  t(){const b=boncuk();return bonY(b)>16?bncT():outT(stems[0].c.getPoint(.06),'Papatya')},
+  tick(dt){const b=boncuk(),D=bonY(b);if(!seen&&inside(P.p)||!seen&&D>12)return;if(!seen){seen=1;say(['Boncuk','Sen misin? Kokunu tanıyorum! Her şey ne kadar büyük...'])}pes(b,dt);if(seen===1&&toastT<=0&&!lines.length){seen=2;say(['Boncuk','Bastığın yerde bir koku kalıyor. Onu izlesem kaybolmam, değil mi?'])}if(yanda(stems[0].c.getPoint(0),13)&&D<14)prog()}},
+ {o:'Boncuk için bir bit sağ',type:'dew',on:'take',t:dewT,go(){const s=stems[0].c.getPoint(0);boncuk(s.x+7,s.z+5);kelebek(1);seen=0;say(['Sen','Burada bekle. Yukarıdan sana en sevdiğin şeyi getireceğim.'],['Boncuk','Balözü mü? Beklerim! Aa, şu uçan şey de ne?'])},
+  tick(dt){const b=boncuk();if(P.p.y>9&&(seen+=dt)>1&&b.c.p.distanceTo(KAY)>4)walkTo(b,seen<4?-28:KAY.x,seen<4?2:KAY.z,13,dt);else face(b,P.p,dt)}},
+ {o:'Kaybolan Boncuk’u bul',keep:'dew',back:2,hold:1,on:'ver',go(){boncuk(KAY.x,KAY.z,1);kir.visible=true;kelebek(1);seen=0;ci=-1;say(['Sen','Boncuk? Az önce buradaydı!'],['Sen','Kelebeğin peşine takılmış olmalı. Sarı noktalar onun izi.'])},
+  t(){if(inside(P.p))return outT(P.p,'');return seen>18||P.p.distanceTo(KAY)<22?bncT():P.p.y>8&&hypot(P.p.x-stems[0].top.x,P.p.z-stems[0].top.z)<14?null:seen>9?{p:clue2[min(clue2.length-1,ci+12)].p,n:'İz'}:null},
+  tick(dt){seen+=dt;clue2.forEach((c,i)=>{if(i>ci&&c.p.distanceTo(P.p)<6){ci=i;seen=0}});face(boncuk(),P.p,dt)},
+  act(){const b=boncuk();return!inside(P.p)&&bonY(b)<5.5&&['Balözünü ver',()=>{dropLoad();burst(b.c.p,'#ffc23a',14,3);chime(523,698,880);hud();ev('ver')}]}},
+ {o:'Bulduğu kırıntıyı kaldır',on:'kaldir',go(){boncuk(KAY.x,KAY.z);kir.visible=true;kelebek(0);say(['Boncuk','Kelebeğe yetişemedim. Sonra izini aradım ama rüzgâr silmişti.'],['Boncuk','Ama bak ne buldum! Tek başıma kaldıramadım.'])},t:()=>outT(kir.position,'Kırıntı'),
+  act(){return!inside(P.p)&&kir.position.distanceTo(P.p)<5&&['Birlikte kaldır',()=>{kir.visible=false;grab('cookie','');ev('kaldir')}]}},
+ {o:'Kırıntıyı birlikte yuvaya taşı',keep:'cookie',back:4,on:'deliver',go(){boncuk(KAY.x,KAY.z);say(['Sen','Bir, iki, üç... Şimdi eve. Bu sefer önden değil, yanımdan yürü.'])},tick(dt){pes(boncuk(),dt)}}],
+8:[
+ {o:'Sürüye git',go(){boncuk(4,-10);const s=stems[0].c.getPoint(0);near(topal,s.x+8,s.z+4);say(['Topal','Yaz geldi, sürü büyüdü. Gel de gör, papatyanın dibindeyim.'])},t:()=>outT(stems[0].c.getPoint(.06),'Papatya'),tick(dt){pes(boncuk(),dt);face(topal,P.p,dt);if(yanda(stems[0].c.getPoint(0),14))prog()}},
+ {o:'Uğur böceklerini kov',n:3,on:'bug',go(){boncuk(4,-10);const s=stems[0].c.getPoint(0);near(topal,s.x+8,s.z+4);raidT=2;say(['Topal','Sürü büyüyünce uğur böcekleri de acıktı. Geliyorlar!'],['Boncuk','Ben öteki çiçeği beklerim!'])},t:()=>bugT(0),tick(dt){boncukNob(dt);akin(dt,S.n?2:1,()=>0)}},
+ {o:'İki çiçeği birden koru',n:4,on:'bug',go(){const s=stems[1].c.getPoint(0);boncuk(s.x+6,s.z+4);raidT=1;say(['Boncuk','Buraya da indiler! Oyalıyorum ama tek başıma kovamam!'])},t:()=>bugT(1),tick(dt){boncukNob(dt);akin(dt,2,()=>bugs.some(b=>b.on&&b.s<2&&b.k===1)?0:1)}},
+ {o:'Yavru biti al',on:'tut',go(){const s=stems[1].c.getPoint(0);boncuk(s.x+6,s.z+4);for(const a of herd)a.on=1;say(['Boncuk','Gittiler! Ama şu yavru çok korkmuş, titriyor.'],['Topal','Şu üçüncü papatya sakin. Oraya taşıyın, yeni sürü orada büyür.'])},t(){const a=yakinBit();return a&&outT(a.p,'Yavru bit')},tick(dt){boncukNob(dt)},
+  act(){const a=yakinBit();return!inside(P.p)&&a&&a.p.distanceTo(P.p)<3.8&&['Yavru biti al',()=>{a.on=0;a.back=60;grab('bit','');ev('tut')}]}},
+ {o:'Yavruyu sakin papatyaya taşı',keep:'bit',back:3,hold:1,go(){const s=stems[1].c.getPoint(0);boncuk(s.x+6,s.z+4);say(['Sen','Tamam küçüğüm, sıkı tutun. Buradan aşağı atlıyoruz!'])},t:()=>outT(w0.copy(stems[2].c.getPoint(.56)),'Sakin papatya'),tick(dt){pes(boncuk(),dt);if(P.p.distanceTo(stems[2].c.getPoint(.56))<4.6){burst(P.p,'#a9d65a',16,3);dropLoad();hud();prog()}}}],
+9:[
+ {o:'Kapıda Boncuk’la buluş',go(){boncuk(9,-9);say(['Boncuk','Bu gece ilk nöbetim. Yanıma gelir misin? Karanlık biraz fazla karanlık.'])},t:bncT,tick(dt){face(boncuk(),P.p,dt);if(!inside(P.p)&&bonY(boncuk())<7)prog()}},
+ {o:'Işığın peşinden git',go(){boncuk(9,-9);fened=0;isik.position.set(12,height(12,-8)+4,-8);isik.visible=true;say(['Boncuk','Bak, bir ışık! Bize doğru göz kırpıyor.'],['Boncuk','Yakından bakalım mı? Yuvadan çok uzaklaşmayız.'])},t:()=>outT(isik.position,'Işık'),
+  tick(dt){pes(boncuk(),dt);isik.visible=true;const w=ISIK[fened];if(w&&yanda(isik.position,15)){const x=w[0]-isik.position.x,z=w[1]-isik.position.z,D=hypot(x,z);if(D<1)fened++;else{isik.position.x+=x/D*7*dt;isik.position.z+=z/D*7*dt}}isik.position.y=height(isik.position.x,isik.position.z)+4+sin(uT.value*2);if(!w&&yanda(isik.position,12))prog()}},
+ {o:'Yer böceğini yen',on:'bt',go(){isik.visible=false;const b=boncuk(32,13,!nobetci());b.bay=true;if(!bt.on){spawnBt(64,0);burst(b.c.p,'#ff9a4a',18,6);shake=1;hiss(500,.5,.5);say(['Boncuk','Arkanda! Ah...'],['Sen','Boncuk! Hücumundan kaç, yorulup zırhı açılınca ısır.'])}},t:()=>inside(P.p)?outT(P.p,''):bt.on?{p:bt.c.p,n:'Yer böceği',foe:1}:null},
+ {o:'Boncuk’u uyandır',on:'uyan',go(){const b=boncuk(32,13);b.bay=true;say(['Sen','Bitti. Boncuk, beni duyuyor musun?'])},t:bncT,act(){const b=boncuk();return!inside(P.p)&&bonY(b)<5.5&&['Boncuk’u uyandır',()=>{b.bay=false;burst(b.c.p,'#ffe9c4',14,3);chime(523,698,880);ev('uyan')}]}},
+ {o:'Boncuk’la yuvaya dön',go(){boncuk(32,13).bay=false;say(['Boncuk','Önüne atladım. Bir asker böyle yapar, değil mi?'],['Sen','Bir asker sağ da kalır. Hadi, eve.'])},t:()=>bonY(boncuk())>16?bncT():mouth(),tick(dt){const b=boncuk();pes(b,dt);if(yanda(w0.set(0,0,0),15)&&hypot(b.c.p.x,b.c.p.z)<24)prog()}}],
+4:[
+ {o:'Çileği bul, bir parça kopar',on:'kopar',go(){sp.alive=false;sp.g.visible=false;sp.dead=0;say(['Kraliçe','Rüzgâr kuzeyden çilek kokusu getiriyor. Yazın en büyük yemeği!'],['Kraliçe','Bir parça getir ki kardeşlerin yolu öğrensin.'])},t:()=>outT(berry.p,'Çilek'),act(){return!inside(P.p)&&berry.g.visible&&sd(berry.c,P.p)<4&&['Parça kopar',()=>{burst(P.p,'#ff5a3c',16,4);grab('cilek','');ev('kopar')}]}},
+ {o:'Parçayı yuvaya götür, iz bırak',keep:'cilek',back:0,on:'deliver',go(){say(['Sen','Koca bir dağ gibi! Bunu ancak hep birlikte taşırız.'])}},
+ {o:'Çileği işçilerle yuvaya taşı',on:'cilek',go(){say(['Boncuk','Herkes izini buldu! Çileğin başında seni bekliyoruz.'],['Topal','Yanından ayrılma. O kokuyu örümcekler de alır.'])},t:()=>berry.state<2?outT(berry.p,'Çilek'):null},
+ {o:'Ziyafete katıl',go(){say(['Kraliçe','Bütün yuva şarkı söylüyor. Gel, ilk lokma senin.'])},t:queenT,tick(){if(inside(P.p)&&P.p.distanceTo(QF)<14)prog()}}]});
+let fened=0;
+const nobetci=()=>{const m=uye('boncuk');return m?m.gor:bnk.on};
+const bugT=k=>{let b=null,D=1e9;for(const g of bugs)if(g.on&&g.s<2){const d=g.p.distanceTo(P.p);if(d<D){D=d;b=g}}return b?inside(P.p)?outT(P.p,''):{p:b.p,n:'Uğur böceği',foe:1}:outT(stems[k].c.getPoint(.4),'Sürü')};
+const yakinBit=()=>herd.filter(a=>a.k===1&&a.on).sort((a,b)=>a.p.distanceTo(P.p)-b.p.distanceTo(P.p))[0];
+// Uğur böceği akını: aynı anda en çok "cok" böcek, "k" hangi çiçeğe ineceğini seçer
+function akin(dt,cok,k){if((raidT-=dt)>=0||bugs.filter(b=>b.on&&b.s<2).length>=min(cok,(raw().n||1)-S.n))return;raidT=1.6;const i=k();if(alive0(i).length<3)for(const a of herd)if(a.k===i)a.on=1;raid(i)}
+// Boncuk ikinci papatyanın dibindeki nöbet yerine gider
+function boncukNob(dt){const b=boncuk(),s=stems[1].c.getPoint(0);if(walkTo(b,s.x+6,s.z+4,14,dt))face(b,s,dt)}
+const END={6:[['Boncuk','Yarın yine çıkar mıyız?'],['Kraliçe','Yolunu kaybetti ama bir arkadaşla döndü. Bu yeter.']],8:[['Topal','Bir sürü iki oldu. Kış gelince buna çok sevineceğiz.']],9:[['Boncuk','Bir dahaki sefere ben seni korurum. Söz.'],['Kraliçe','Geceyi siz beklediniz, biz uyuduk.']],4:[['Boncuk','Çileğin üstünde bir koku var. Bizden değil.'],['Kraliçe','Kızıllar... Yarın konuşuruz. Bu gece ziyafet var.']],10:[['Kraliçe','İlk yiyeceğimiz. Yuvaya hayat geldi.']],11:[['Kraliçe','Balözü! Bu kokuyu en son eski yuvamda duymuştum.']],12:[['Kraliçe','Boncuk büyüyor. Onda bir asker yüreği var.']],13:[['Kraliçe','Topal evde. Bu yuva kimseyi geride bırakmaz.']],14:[['Topal','O kokuyu tanırım. Batıdaki kızıl yuvadan.'],['Kraliçe','Yuva ayakta. İlk sınavı geçtik, ilk kızım.']]};
 let run=false;
 const raw=()=>Q[S.m]&&Q[S.m][S.st],cur=()=>run&&pend<=0?raw():null,typ=()=>Q[S.m]?(raw()||{}).type:MIS[S.m].type,boss=()=>S.m===13&&S.st===1&&run;
 function stage(){const s=raw();run=true;help.t=0;help.d=1e9;help.n='';s.go&&s.go();hud();save();if(s.on==='take'&&carry===s.type)prog()}
@@ -1143,12 +1199,12 @@ ${at(-38,-20,petal,1.1)}${at(-54,-2,petal)}${at(-47,24,petal,1.1)}${at(22,82,pet
 ${t?at(t.p.x,t.p.z,'<path d="M0 0-9-15q9-5 18 0z" fill="#c3e04a" stroke="#2c1a10" stroke-width="2"/>',1.15):''}${at(px,pz,'<circle r="12" fill="#2c1a10"/><path d="M0-9 7 7 0 3-7 7z" fill="#fff4dc"/>',1,yaw.toFixed(0))}</g>
 ${tag('a',127,232,136)}${tag('b',2,476,142)}${tag('c',284,470,102)}${tag('d',240,622,138)}${tag('e',137,528,116)}</svg>`;
  $('hc').innerHTML=['e','a','b','c','d'].map(k=>`<button data-r="${k}" aria-pressed="${k===mapR}">${REG[k].n}</button>`).join('');
- const m=raw(),o=m?m.o:MIS[S.m].o,b=document.createElement('b'),yer=Object.keys(YER).filter(k=>S.yer[k]).length;b.textContent=REG[mapR].n;$('hi').replaceChildren(b,mapR==='e'?`${o?'Hedef: '+o+'. ':''}${yer<2?`Keşfedilecek ${2-yer} yer var.`:'Bütün yerleri buldun.'}`:REG[mapR].s)}
+ const m=raw(),o=m?m.o:MIS[S.m].o,b=document.createElement('b'),yer=Object.keys(YER).filter(k=>S.yer[k]).length;b.textContent=REG[mapR].n;$('hi').replaceChildren(b,mapR==='e'?`${o?(S.m===5?'':'Hedef: ')+o+'. ':''}${yer<2?`Keşfedilecek ${2-yer} yer var.`:'Bütün yerleri buldun.'}`:REG[mapR].s)}
 const pickMap=e=>{const g=e.target.closest('[data-r]');if(!g||e.key&&e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();const f=g.closest('#hm')&&e.key?'#hm .et':g.closest('#hc')?'#hc button':'';mapR=g.dataset.r;drawMap();f&&document.querySelector(`${f}[data-r=${mapR}]`)?.focus({preventScroll:true})};
 for(const i of['hm','hc'])$(i).addEventListener('click',pickMap);$('hm').addEventListener('keydown',pickMap);
 
 /* ---------- Menü ---------- */
-const CHM=[[10,11,12,13,14],[8,9,4]],FOODI=`<svg viewBox="0 0 24 24" aria-hidden="true" style="color:#ffbe3d"><path d="M12 21c-5-3-8-6.5-8-10.5C4 7 7 6 12 6s8 1 8 4.5C20 14.5 17 18 12 21zM12 6c0-2 1-3 3-3.5"/></svg>`;
+const CHM=[[10,11,12,13,14],[6,8,9,4]],FOODI=`<svg viewBox="0 0 24 24" aria-hidden="true" style="color:#ffbe3d"><path d="M12 21c-5-3-8-6.5-8-10.5C4 7 7 6 12 6s8 1 8 4.5C20 14.5 17 18 12 21zM12 6c0-2 1-3 3-3.5"/></svg>`;
 const mNo=m=>{const c=CHM.findIndex(l=>l.includes(m));return c<0?null:[c+1,CHM[c].indexOf(m)+1]};
 /* k: 'mola' duraklatma, 'ana' ana menü, 'son' hikâye sonu */
 function show(h,s,b,k){const e=$('menu'),no=mNo(S.m),had=S.started||S.m!==10||S.st>0||S.food>0,ana=k==='ana';e.className=ana?'':'mola';e.hidden=false;$('hud').hidden=true;tl.hidden=true;$('h').textContent=h;$('sub').textContent=s;
@@ -1177,7 +1233,7 @@ $('ana').onclick=()=>show('Karınca','','Devam et','ana');
 addEventListener('keydown',e=>{if(mode==='map'&&!e.repeat&&(e.code==='KeyM'&&e.timeStamp!==mapT||e.code==='Escape')){closeMap();return}if(e.code!=='Escape')return;if(mode==='shop')$('bye').click();else if(!$('gor').hidden||!$('set').hidden)closeTam()});
 function pause(){if(mode!=='play')return;mode='pause';inp.fire=false;for(const k in K)delete K[k];stickHome();lk=null;save();if(document.pointerLockElement)document.exitPointerLock();show('Mola','','Devam et','mola')}
 function win(){mode='pause';inp.fire=false;stickHome();lk=null;if(document.pointerLockElement){locked=false;document.exitPointerLock()}chime(523,659,784,1047,1319);const m=S.time/60|0;show('Ziyafet!',`Çilek yuvada, koloni ${m?m+' dakikada ':''}${S.colony} karıncaya ulaştı. Ama çileğin üstünde yabancı bir koku var... Hikâye 3. bölümle sürecek, o zamana kadar bahçe senin.`,'Bahçeye dön','son')}
-function resetWorld(){run=false;bol=[];izl=[];emir='izle';hedef=null;lines=[];talk=false;toastT=0;$('toast').classList.remove('on');topal.on=topal.hung=kor.on=false;for(const l of larvae.slice(1))l.t=0;bt.on=bt.mad=false;bt.g.visible=false;bt.seen=-1;for(const b of bugs)b.on=b.g.visible=false;for(const a of herd)a.on=1;glow=0;dayTold='';pend=0;trails=[];berryMid=0;berry.state=0;berry.p.copy(berry.home);berry.c.off=false;berry.g.visible=true;berry.g.scale.setScalar(1);berryPlace();sp.hunt=false;turned=walked=0;spawnSp();for(const i of items){i.off=0;i.g.visible=true}lateItems();for(const d of drops)d.on=d.m.visible=d.r.visible=false}
+function resetWorld(){run=false;bol=[];izl=[];emir='izle';hedef=null;lines=[];talk=false;toastT=0;$('toast').classList.remove('on');topal.on=topal.hung=kor.on=bnk.on=bnk.bay=false;for(const l of larvae.slice(1))l.t=0;bt.on=bt.mad=false;bt.g.visible=false;bt.seen=-1;for(const b of bugs)b.on=b.g.visible=false;for(const a of herd)a.on=1;glow=0;dayTold='';pend=0;trails=[];berryMid=0;berry.state=0;berry.p.copy(berry.home);berry.c.off=false;berry.g.visible=true;berry.g.scale.setScalar(1);berryPlace();sp.hunt=false;turned=walked=0;spawnSp();for(const i of items){i.off=0;i.g.visible=true}lateItems();for(const d of drops)d.on=d.m.visible=d.r.visible=false}
 function play(){audio();$('menu').hidden=true;$('hud').hidden=false;tl.hidden=false;const first=!S.started;S.started=true;mode='play';if(first){S.started=true;spawnMe()}last=performance.now()}
 function spawnMe(){if(nestNow)layers(false);P.up.copy(Y);P.f.copy(v(CL.x,0,CL.z).normalize());P.put(7,-5);pitch=-.04;hp=100;acid=1;dropLoad();bolKur();if(S.m===10&&S.st<2)enter();begin()}
 $('go').onclick=()=>{play();if(PHONE&&!noFs)goFull()};
@@ -1202,7 +1258,7 @@ async function goFull(){const d=document,e=d.documentElement;if(d.fullscreenElem
 $('fs').onclick=()=>{if(document.fullscreenElement){noFs=true;document.exitFullscreen()}else{noFs=false;fsTold=false;goFull()}};
 document.addEventListener('fullscreenchange',()=>{size();$('fs').setAttribute('aria-checked',!!document.fullscreenElement)});
 delete S.started;
-function boot(d){if(d&&Number.isFinite(d.m)){load(d);delete S.started}const had=S.m!==10||S.st>0||S.food>0;if(oldSave&&!had)$('sub').textContent='Yeni hikâye: İlk Kış. Görevler baştan yazıldı, bu yüzden baştan başlıyorsun. Eski kaydın yedeklendi.';$('go').disabled=false;show('Karınca',had?'':$('sub').textContent,had?'Devam et':'Hikâyeye başla','ana');hud();requestAnimationFrame(frame)}
+function boot(d){if(d&&Number.isFinite(d.m)){load(d);delete S.started}const had=S.m!==10||S.st>0||S.food>0;if(oldSave&&!had)$('sub').textContent='Yeni hikâye: İlk Kış. Görevler baştan yazıldı, bu yüzden baştan başlıyorsun. Eski kaydın yedeklendi.';$('go').disabled=false;show('Karınca',had?yeni2?'2. bölüm baştan yazıldı, yeni görevlerle oradan başlıyorsun. Kolonin, rütben ve geliştirmelerin duruyor.':'':$('sub').textContent,had?'Devam et':'Hikâyeye başla','ana');hud();requestAnimationFrame(frame)}
 const hot=self.claude?.hot;hot?.snapshot?.(()=>({...S}));
 bake([berry.c,...cat.seg.map(s=>s.c)]);
 /*TEST*/
