@@ -3,6 +3,14 @@
 Sürüm kodu `ANA.ÖZELLİK.DÜZELTME` biçimindedir. Yeni özellik ortadaki, denge ve hata düzeltmesi sondaki sayıyı artırır. 1.0.0 tamamlanmış oyundur.
 Kod, `index.html` içindeki `VER` ile Oyun Salonu'ndaki `surumler.json` değerinde aynı olmalıdır.
 
+## 0.37.0 (2026-12-25)
+- Gerçekçi grafikler. Toprak, taş, kabuk, mantar ve yuvanın duvarları yakından bakınca dokulu ve kabartmalı. Otların damarı, kuruyan ucu var; yapraklar güneşi arkadan geçirir.
+- Yeni gökyüzü, daha doğal güneş ve gölge. Uzak odak dışı kalır, güneşe doğru hafif parlama olur, köşeler ve nesnelerin dipleri koyulaşır.
+- Yere kısa otlar ve kuru saplar eklendi. Yalnızca görüntüdür, yürümeyi etkilemez.
+- Ayarlar'da Grafik: Hızlı, Otomatik, Yüksek. Otomatik, oyun yavaşlarsa efektleri kendisi kapatır.
+- Karıncaların modelleri, haritanın dizilimi, denge ve kayıt değişmedi.
+- Altyapı: dokuKapla, dkM, EK, zeminM, SON, GK, gkSec, cizim.
+
 ## 0.36.0 (2026-12-24)
 - Arayüz cilası. Görev bitince adı, süresi ve kazanılan onur ekranda görünür. Hikâyenin sonunda özet ekranı var.
 - Can ve düşman çubuklarında kaybedilen can kısa süre açık renkte kalır. Hedef değişince kart parlar, yiyecek ve karınca sayısı artınca oynar.
