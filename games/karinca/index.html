@@ -1399,7 +1399,7 @@ Object.assign(Q,{20:[
   tick(dt){bekler();if(!sp.alive){S.st++;prog()}else if(!inside(P.p)&&(emir==='cekil'||sp.rest>0||(seen+=dt)>16))prog()}},
  {o:'Örümceği bölüğünle yen',on:'spider',foe:1,go(){if(!sp.alive)talSp();say(['Boncuk','Atlayınca yoruluyor. O zaman “Saldır” de!'])},t:spT,tick(dt){bekler();face(topal,sp.c.p,dt)}},
  {o:'Yaralının yanına git',go(){near(topal,TAL.x+6,TAL.z-5);if(!bol.some(m=>m.yar>0)){const L=bol.filter(ayakta).sort((a,b)=>!!ozel(a)-!!ozel(b)||a.hp-b.hp),m=L[0];if(m){kopar(m);if(m.c.p.distanceTo(P.p)<9)put(m,TAL.x-7,TAL.z+7);m.yar=30}}say(['Boncuk','Biri yerde! Yanına git, kokunu alınca kalkar.'])},
-  t:()=>{const m=bol.find(m=>m.yar>0);return m?outT(m.c.p,'Yaralı'):null},tick(dt){bekler();face(topal,P.p,dt);if(!inside(P.p)&&!bol.some(m=>m.yar>0))prog()}}]});
+  t:()=>inside(P.p)?outT(P.p,''):null/* yaralının kendi işareti var */,tick(dt){bekler();face(topal,P.p,dt);if(!inside(P.p)&&!bol.some(m=>m.yar>0))prog()}}]});
 const nobetci=()=>{const m=uye('boncuk');return m?m.gor:bnk.on};
 const bugT=k=>{let b=null,D=1e9;for(const g of bugs)if(g.on&&g.s<2){const d=g.p.distanceTo(P.p);if(d<D){D=d;b=g}}return b?inside(P.p)?outT(P.p,''):{p:b.p,n:'Uğur böceği',foe:1}:outT(stems[k].c.getPoint(.4),'Sürü')};
 const yakinBit=()=>herd.filter(a=>a.k===1&&a.on).sort((a,b)=>a.p.distanceTo(P.p)-b.p.distanceTo(P.p))[0];
