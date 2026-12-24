@@ -3,6 +3,16 @@
 Sürüm kodu `ANA.ÖZELLİK.DÜZELTME` biçimindedir. Yeni özellik ortadaki, denge ve hata düzeltmesi sondaki sayıyı artırır. 1.0.0 tamamlanmış oyundur.
 Kod, `index.html` içindeki `VER` ile Oyun Salonu'ndaki `surumler.json` değerinde aynı olmalıdır.
 
+## 0.21.0 (2026-12-24)
+- Yuvanın içinde savaş: Kızıllar ağızdan ya da ikinci tünelden girip odadan odaya yürür. O sırada bölük de içeri gelir; ısırık, asit, atılma ve bütün komutlar içeride çalışır. "Koru" bakılan odayı bekletir.
+- Kaçıran: kuluçkadan larva kapıp götürür. Yolda durdurulursa larva yerine döner.
+- Kızıl komutan: uzaktan hücum eder, hücumdan sonra yorulur ve her yerinden iki kat hasar alır, yarı canda iki savaşçı çağırır. Kalkan hücumunu keser. Muhafız önden zırhlıdır.
+- Yuvada bayılınca Kızıllara en uzak odada uyanırsın.
+- Üç ve daha kalabalık Kızıl gruplarında biri hep oyuncunun peşine düşer, öncü varsa o. Bölük artık bütün darbeyi üstlenmez; bayılınca bu kalkar.
+- Komutan rütbesi (650 onur, 14. görevden sonra): on dört karıncalık bölük ve çarkın ortasında Alarm. Yakındaki işçiler yirmi saniye dövüşür, 90 saniyede bir kullanılır (bilgisayarda 5).
+- Bunlar 14. görev "Kuşatma" için hazırlandı, görev gelene kadar oyunda karşına çıkmaz.
+- Altyapı: kizilIc, rota, bolIceri, larvaGeri, kacanLarva, hirsizT; "larvakap", "larvakurtuldu", "larvakacti" olayları.
+
 ## 0.20.0 (2026-12-24)
 - İki yeni karınca türü, Çavuş rütbesiyle kuluçkada yetişir. Bölükte her birinden en çok iki tane olur.
 - Kalkan (40 yiyecek): örümceğin atlayışını ve yer böceğinin hücumunu göğsüyle keser, yarım hasar alır, Kızılları üstüne çeker. Yavaştır ve az ısırır.
