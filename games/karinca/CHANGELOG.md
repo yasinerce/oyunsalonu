@@ -3,6 +3,19 @@
 Sürüm kodu `ANA.ÖZELLİK.DÜZELTME` biçimindedir. Yeni özellik ortadaki, denge ve hata düzeltmesi sondaki sayıyı artırır. 1.0.0 tamamlanmış oyundur.
 Kod, `index.html` içindeki `VER` ile Oyun Salonu'ndaki `surumler.json` değerinde aynı olmalıdır.
 
+## 0.38.0 (2026-12-25)
+- İç içe geçme giderildi. Karıncalar, Kızıllar, örümcek, yer böceği ve oyuncu artık birbirinin içinden yürümez; yakın dövüşte yalnızca kısa temaslar kalır. Dostların sana yol verir, düşman seni durdurur, atılınca aralarından geçersin.
+- Karıncalar önlerindeki yüzeye yatar, burunları taşa ve duvara girmez. Tünellerde gidiş ve dönüş ayrı şeritten yürür, dar saplarda bölük tek sıra olur. Kendi çenen ve yükün de duvara girmez.
+- Hareketin ağırlığı var: kısa bir kalkış ve duruş, inişte çökme, atılmada hızlanma. Yere değmeden az önce basılan Zıpla da sayılır.
+- Kamera yüzey değişince yumuşak döner, adım sallantısı yavaşladı. Sakin kamera bunları kapatır.
+- Isırık yerine oturur: kısa duraklama, çene hamlesi ve isabet işareti. Büyük düşman düşünce kısa ağır çekim olur. Aldığın darbenin sarsıntısı hasara göre değişir.
+- Ses: ayak sesi zemine göre değişir, örümceğin, böceğin ve Kızılların hazırlık sesi geldiği yönden duyulur, düşerken rüzgâr eser.
+- Telefon: çubuk parmağını izler, hızlı kaydırınca daha çok dönersin, düşmanın üstünde nişan ağırlaşır. Titreşim eklendi, Ayarlar'dan kapanır.
+- Denge: Kızıl komutanın içinden geçilemediği için canı, vuruşu ve atılışı azaldı; dövüşün süresi ve hasarı eskisine yakın. Kızılların yanı daha geniş sayılır, sana verdikleri hasar azaldı. Bölük örümceğin ve böceğin etrafından dolaşarak dövüşür.
+- Telefon testine göre kolaylık: yer böceği ve Büyük ziyafet'in örümcekleri sen yuvaya çekilince çok daha yavaş iyileşir. Gece nöbeti'nde böceğin canı 84 yerine 66, vuruşu üçte bir az; dövüş uzarsa daha uzun yorulur. Büyük ziyafet'te örümceğin vuruşu azaldı.
+- Düzeltme: yer böceği yuvanın sınırında burun buruna kalıp yolu tıkamaz. Kurbağanın dilinin dibindeyken aşağı bakmasan da ısırabilirsin.
+- Altyapı: his, hisLag, ses3, zemin, gvTopla, gvAyir, gvOtur, serit.
+
 ## 0.37.1 (2026-12-25)
 - Düzeltme: hikâyeyi baştan oynayanlarda 15. görev "Kızıl yuva" takılıyordu. Batı sınırının taşları açılmıyor, karakol kurulamıyordu. Kuşatma bitince artık açılır; takılı kayıtlar kaldığı yerden sürer.
 
