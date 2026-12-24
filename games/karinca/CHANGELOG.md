@@ -3,6 +3,14 @@
 Sürüm kodu `ANA.ÖZELLİK.DÜZELTME` biçimindedir. Yeni özellik ortadaki, denge ve hata düzeltmesi sondaki sayıyı artırır. 1.0.0 tamamlanmış oyundur.
 Kod, `index.html` içindeki `VER` ile Oyun Salonu'ndaki `surumler.json` değerinde aynı olmalıdır.
 
+## 0.30.0 (2026-12-24)
+- Yeni bölge: Mutfak. 17. görev bitince doğudaki teras yolu açılır. İki taşın arasından geçilir, evin kapısının altından gece içeri girilir.
+- Mutfakta havluyla tezgâha, tahta kaşıkla rafa tırmanılır. Raftan kapıya iple kayılır.
+- Üç yeni yiyecek: bal, reçel ve ekmek kırıntısı.
+- Işık yanınca dev terlikler gelir. Gölge ve halka basacağı yeri önceden gösterir; dolabın ve masanın altı güvenlidir. Süpürge ve yapışkan tuzaklar da var.
+- Terlik vurursa yük düştüğü yerde kalır, bayılan karınca kapının önünde uyanır.
+- Dördüncü karakol yeri terasta. Harita ekranında Mutfak, teras ve ev görünür.
+
 ## 0.29.0 (2026-12-24)
 - 17. görev "Gölet kıyısı": yaprağı iskeleden suya it, sala bin, üç nilüferden nektar topla, kurbağanın dilini üç kez ısır, nektarı yuvaya götür.
 - Boncuk salda arkanda gelir. Kurbağa ölmez, pes edip dalar ve dönüşte yalnızca bakar.
