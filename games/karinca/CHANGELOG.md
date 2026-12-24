@@ -3,6 +3,13 @@
 Sürüm kodu `ANA.ÖZELLİK.DÜZELTME` biçimindedir. Yeni özellik ortadaki, denge ve hata düzeltmesi sondaki sayıyı artırır. 1.0.0 tamamlanmış oyundur.
 Kod, `index.html` içindeki `VER` ile Oyun Salonu'ndaki `surumler.json` değerinde aynı olmalıdır.
 
+## 0.17.0 (2026-12-24)
+- 11. görev "Yabancı koku": çileğin yerindeki kokuyu bul, Kızıl gözcüleri görünmeden izle, sürüyü kurtar, kaçanı sınır taşlarına kadar takip et. Görülürsen iz ileride yeniden başlar.
+- 12. görev "Dal köprü": suyun ötesindeki tohumlar için iki dalgayı durdur, köprüyü dolananları yuvadan önce kes, Boncuk'a yetişip Kızıl öncüyü yen.
+- Dövüş yerlerindeki sık çimler açıldı: köprünün öteki başında ve sürünün dibinde düşman artık çimin ardında kaybolmaz.
+- Düzeltme: dal köprünün altında asılıyken hedef işareti iki yer arasında gidip gelmiyor.
+- Serbest bahçedeki kayıtlar 11. görevden sürer.
+
 ## 0.16.0 (2026-12-24)
 - Kızıllar geldi: Gözcü (dövüşmez, kaçar), Savaşçı ve Öncü (komutan, yanındakiler %25 fazla vurur). Isırmadan önce şahlanırlar, yandan ve arkadan iki kat hasar alırlar.
 - Aynı anda oyuncuya en çok iki Kızıl saldırır, ötekiler çevrede döner. Kalabalık dağılınca kalanlar kaçar.

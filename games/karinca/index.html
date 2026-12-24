@@ -497,7 +497,7 @@ function hiss(f,t,g,q=1){if(!AC)return;const s=AC.createBufferSource(),b=AC.crea
 const chime=(...a)=>a.forEach((f,i)=>tone(f,.35,.16,'triangle',f,i*.09));
 
 /* ---------- Oyun durumu ---------- */
-const VER='0.16.0'; // CHANGELOG.md ve Oyun Salonu surumler.json ile aynı olmalı
+const VER='0.17.0'; // CHANGELOG.md ve Oyun Salonu surumler.json ile aynı olmalı
 const KEY='karinca-kayit-1';
 const fresh=()=>({m:10,st:0,ch:0,fl:0,n:0,colony:8,food:0,time:0,done:false,tut:0,mt:0,fail:0,dmg:0,low:100,log:[],tips:{},v:6,up:{leg:0,acid:0,shell:0,jaw:0,brood:0,scent:0},clock:20,yer:{},on:0,rut:0,bl:[],gk:{},kay:0,kur:0,us:{},kz:0,kk:0});
 const BEST='karinca.best'; // Oyun Salonu kartındaki rekor: biten görev sayısı
@@ -535,9 +535,9 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));const b=S.m===5?
 const MIS={
  10:{t:'Uyanış'},11:{t:'Çiçeğin tepesi'},12:{t:'Boncuk'},13:{t:'Topal nerede?'},14:{t:'Sel'},
  6:{t:'Boncuk’un ilk günü'},8:{t:'Süt sürüsü'},9:{t:'Gece nöbeti'},4:{t:'Büyük ziyafet'},
- 20:{t:'İlk birlik'},
- 5:{t:'Serbest bahçe',need:0,get o(){return!S.yer.kizil?'Kızıl toprakları keşfet':!S.us.kizil?'Batıda karakol kur':'11. görev hazırlanıyor'},s:['Kraliçe','Bahçe şimdilik sizin. Topla, güçlen, kışı unutma.']}};
-const ORDER=[10,11,12,13,14,6,8,9,4,20],NEXT={10:11,11:12,12:13,13:14,14:6,6:8,8:9,9:4,4:20,20:5},armed=()=>S.done||ORDER.indexOf(S.m)>1||S.m===5||(S.m===11&&S.st>2);
+ 20:{t:'İlk birlik'},21:{t:'Yabancı koku'},22:{t:'Dal köprü'},
+ 5:{t:'Serbest bahçe',need:0,get o(){return!S.yer.kizil?'Kızıl toprakları keşfet':!S.us.kizil?'Batıda karakol kur':'13. görev hazırlanıyor'},s:['Kraliçe','Bahçe şimdilik sizin. Topla, güçlen, kışı unutma.']}};
+const ORDER=[10,11,12,13,14,6,8,9,4,20,21,22],NEXT={10:11,11:12,12:13,13:14,14:6,6:8,8:9,9:4,4:20,20:21,21:22,22:5},armed=()=>S.done||ORDER.indexOf(S.m)>1||S.m===5||(S.m===11&&S.st>2);
 const P=new Crawler(.62);let pitch=0,hp=100,acid=1,hurtT=0,sinceHurt=9,shotCd=0,trails=[],carry=null,path=[],pathOk=true,airT=0,stepD=0,walkA=0,speed=0,shake=0,jaw=0,roll=0,rollCd=0,safeT=0,biteQ=null;const rd=v(),w1=v();
 // Dövüş kolaylığı: aynı görevde üçüncü bayılmadan sonra düşman kademeli zayıflar
 const ease=()=>clamp(S.fail-(boss()?0:2),0,3); // ilk büyük dövüşte ilk bayılmadan başlar
@@ -749,7 +749,7 @@ function goal(){if(S.m===5&&!carry&&rutHaz())return queenT();const m=MIS[S.m],q=
 const BR=[v(18,2.4,38),v(74,3.2,62)],BM=[v(32,2.6,46),v(48,2.2,49),v(62,2.8,57)];
 const segD=(a,b,x,z)=>{const dx=b.x-a.x,dz=b.z-a.z,t=clamp(((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz+.001));return hypot(a.x+dx*t-x,a.z+dz*t-z)};
 function target(){const t=goal();if(!t||t.foe||inside(P.p))return t;if(segD(P.p,t.p,PU.x,PU.z)>PU.r-1)return t;
- const far=BR[0].distanceTo(t.p)<BR[1].distanceTo(t.p)?0:1,L=[BR[0],...BM,BR[1]];let on=false;if(P.p.y>1.2)for(let i=0;i<4;i++)if(segD(L[i],L[i+1],P.p.x,P.p.z)<3.2)on=true;
+ const far=BR[0].distanceTo(t.p)<BR[1].distanceTo(t.p)?0:1,L=[BR[0],...BM,BR[1]];let on=false;if(P.p.y>(P.up.y<.5?-.3:1.2))for(let i=0;i<4;i++)if(segD(L[i],L[i+1],P.p.x,P.p.z)<3.2)on=true;
  if(!on)return{p:BR[1-far],n:'Köprü'};
  const o=far?L:[...L].reverse();for(const q of o.slice(1))if(hypot(q.x-P.p.x,q.z-P.p.z)>4&&hypot(q.x-o[4].x,q.z-o[4].z)<hypot(P.p.x-o[4].x,P.p.z-o[4].z))return{p:q,n:'Karşı kıyı'};return t}
 // Başlangıç dersi, takılana ipucu ve örümcek uyarısı
@@ -807,7 +807,7 @@ function step(dt){
  if(toastT>0&&(toastT-=dt)<=0)$('toast').classList.remove('on');
 }
 function spider(dt){const c=sp.c;sp.cd-=dt;sp.flash=max(0,sp.flash-dt*5);sp.anger=max(0,(sp.anger||0)-dt);
- if(!sp.alive){sp.dead+=dt;if(sp.dead>1.6)sp.g.visible=false;if(![4,13,20].includes(S.m)&&sp.dead>75)spawnSp();return}
+ if(!sp.alive){sp.dead+=dt;if(sp.dead>1.6)sp.g.visible=false;if(![4,13,20,21,22].includes(S.m)&&sp.dead>75)spawnSp();return}
  const D=c.p.distanceTo(P.p),safe=hypot(P.p.x,P.p.z)<20||inside(P.p),see=(boss()||sp.hunt?34:19)+(sp.anger>0?30:0);let v0=4.5,go=sp.goal;sp.lcd-=dt;const still=spOpen();if(still){sp.rest-=dt;sp.stun-=dt;sp.cd=max(sp.cd,.9)/* toparlanırken geri çekilme payı */}
  if(safe&&(boss()||S.m===4))sp.hp=min(sp.max,sp.hp+sp.max*.03*dt);
  if(!safe&&D<see){if(!sp.ch){sp.ch=true;hiss(1500,.7,.4,2);tone(90,.6,.25,'sawtooth',140)}go=P.p;v0=sp.hp<sp.max/2&&!boss()?11:9.6;if(!still&&!(sp.wind>0)&&!(sp.dash>0)&&sp.lcd<0&&(D>8||sp.twice||sp.lcd<-1.6)&&D<19){sp.wind=boss()?.85:.6;hiss(2600,.55,.45,3);tone(180,.55,.16,'sawtooth',420)}}else sp.ch=false;
@@ -1014,8 +1014,8 @@ function worldPose(){for(const[m,c,k]of HAZE)m.color.copy(c).multiplyScalar(lerp
 const KG=BOLGE.kizil.g;scene.add(KG);
 const kizilAcik=()=>BOLGE.kizil.acik();
 const km=(...a)=>{const o=mesh(...a);KG.add(o);return o},KH=(x,y,z)=>v(x,height(x,z)+y,z);
-// Bahçenin çimi bölgeye taşmaz
-{const M=new M4(),q=new Q4(),s=v(),o=v();for(const m of scats){for(let i=0;i<m.instanceMatrix.count;i++){m.getMatrixAt(i,M);M.decompose(o,q,s);if(o.x<-117&&(hypot(o.x-KZ.x,o.z-KZ.z)<112||abs(o.z+2)<20))m.setMatrixAt(i,M.compose(o,q,s.setScalar(0)))}m.instanceMatrix.needsUpdate=true}}
+// Bahçenin çimi bölgeye taşmaz; köprünün öteki başı ve sürünün dibi de 3. bölümün dövüşleri için açık kalır
+{const M=new M4(),q=new Q4(),s=v(),o=v();for(const m of scats){for(let i=0;i<m.instanceMatrix.count;i++){m.getMatrixAt(i,M);M.decompose(o,q,s);if(o.x<-117&&(hypot(o.x-KZ.x,o.z-KZ.z)<112||abs(o.z+2)<20)||hypot(o.x-88,o.z-60)<19||hypot(o.x+50,o.z-3)<12)m.setMatrixAt(i,M.compose(o,q,s.setScalar(0)))}m.instanceMatrix.needsUpdate=true}}
 // Zemin
 {const x0=-116,x1=-334,z1=122,nx=PHONE?104:128,nz=PHONE?112:140,g=new T.PlaneGeometry(1,1,nx,nz);g.rotateX(-PI/2);const p=g.attributes.position,uv=g.attributes.uv,c=[],k=new Color(),A=C('#8a5a34'),G0=C('#6f7f34'),R1=C('#a5512c'),R2=C('#c27a45'),D=C('#4a1d10'),S1=C('#dba869'),T1=C('#8c3a20');
  for(let i=0;i<p.count;i++){const x=lerp(x1,x0,p.getX(i)+.5),z=p.getZ(i)*2*z1,r=hypot(x-TEPE.x,z-TEPE.z);p.setXYZ(i,x,height(x,z),z);uv.setXY(i,x/26,z/26);
@@ -1374,9 +1374,9 @@ const poolY=floorAt(41,14,NY-8).y-1;
 const bon=larvae[0],bonP=bon.o.position.clone(),bonQ=bon.p.clone(),hallP=floorAt(5,3,NY);
 function bonAt(up){bon.o.position.copy(up?hallP:bonP);bon.p.copy(up?hallP:bonQ);bon.p.y+=up?1:0;bon.h.position.copy(bon.p)}
 // Sahneyi kayıttaki yere göre kurar; hem yeni görevde hem oyun yeniden açılınca çağrılır
-function setScene(){const m=S.m,s=S.st;lateItems();bolgeKur();web.visible=m===13&&s<3;web.scale.setScalar(1);kor.on=false;kir.visible=m===6&&(s===3||s===4);isik.visible=false;kelebek(m===6&&(s===2||s===3));if(m!==6&&m!==8&&m!==9)boncukBirak();
+function setScene(){const m=S.m,s=S.st;lateItems();bolgeKur();web.visible=m===13&&s<3;web.scale.setScalar(1);kor.on=false;kir.visible=m===6&&(s===3||s===4);isik.visible=false;isik.material.color.set(m===21?0xff4a2a:0xdfff7a);if(!m||m<21||m>22)for(const k of KZI)kizilSil(k);kelebek(m===6&&(s===2||s===3));if(m!==6&&m!==8&&m!==9)boncukBirak();
  if(m===13&&s<3){put(topal,WEB.x,WEB.z);topal.c.p.y=WEB.y+3.7;topal.c.f.set(.94,.2,-.34).normalize();topal.c.up.set(.2,.1,.97).normalize();topal.hung=true}else if(topal.hung){topal.hung=false;put(topal,WEB.x+2,WEB.z+3)}
- if(m<10)topal.on=false;if(m===20&&s<3){sp.alive=false;sp.g.visible=false;sp.dead=0}if(m===13&&s!==1){sp.alive=false;sp.g.visible=false;sp.dead=0}
+ if(m<10)topal.on=false;if(m>19&&(m>20||s<3)){sp.alive=false;sp.g.visible=false;sp.dead=0}if(m===13&&s!==1){sp.alive=false;sp.g.visible=false;sp.dead=0}
  const grown=ORDER.indexOf(m)>2;bon.o.scale.setScalar(grown?1.9:.8);bon.gone=!ilkB(m);bon.o.visible=!bon.gone&&carry!=='boncuk';bon.t=bon.gone||grown?1e9:0;bonAt(m===14&&s>2);
  dam.forEach((d,i)=>d.visible=!ilkB(m)||(m===14&&i<(s===0?S.n:s<4?2:3)));pool.visible=m===14&&s<4;if(m===14&&!s&&!S.n)S.fl=0;rain(m===14&&s<4)}
 
@@ -1465,7 +1465,7 @@ let fened=0;
 const TAL=v(-26,0,-36);TAL.y=height(TAL.x,TAL.z)+1;
 const talU=r=>bol.filter(m=>ayakta(m)&&hypot(m.c.p.x-TAL.x,m.c.p.z-TAL.z)<r).length,talYet=r=>talU(r)>=max(1,Math.ceil(bol.filter(ayakta).length/2));
 // Kraliçe bölükteki eksik savaşçıları tamamlar; geçici işçiler yerini onlara bırakır
-function birlik(){for(let n=S.bl.filter(b=>BT[b.t].bedel).length;n<3&&bolYer();n++){const a={t:'asker',sv:0};if(S.bl.length<RUT[S.rut].k)S.bl.push(a);else S.bl.splice(S.bl.findIndex(gecici),1,a)}save()}
+function birlik(){let y=0;for(let n=S.bl.filter(b=>BT[b.t].bedel).length;n<3&&bolYer();n++,y++){const a={t:'asker',sv:0};if(S.bl.length<RUT[S.rut].k)S.bl.push(a);else S.bl.splice(S.bl.findIndex(gecici),1,a)}save();if(y&&!inside(P.p))bolKur()}
 const talSp=()=>{spawnSp(v(-24,0,-72));sp.anger=30;sp.lcd=3.2},bekler=()=>{for(const m of bol)if(m.yar>0)m.yar=max(m.yar,20)}; // görevde yaralı kaybedilmez
 const spT=()=>sp.alive?inside(P.p)?outT(P.p,''):{p:sp.c.p,n:'Örümcek',foe:1}:null;
 Object.assign(Q,{20:[
@@ -1479,6 +1479,33 @@ Object.assign(Q,{20:[
  {o:'Örümceği bölüğünle yen',on:'spider',foe:1,go(){if(!sp.alive)talSp();say(['Boncuk','Atlayınca yoruluyor. O zaman “Saldır” de!'])},t:spT,tick(dt){bekler();face(topal,sp.c.p,dt)}},
  {o:'Yaralının yanına git',go(){near(topal,TAL.x+6,TAL.z-5);if(!bol.some(m=>m.yar>0)){const L=bol.filter(ayakta).sort((a,b)=>!!ozel(a)-!!ozel(b)||a.hp-b.hp),m=L[0];if(m){kopar(m);if(m.c.p.distanceTo(P.p)<9)put(m,TAL.x-7,TAL.z+7);m.yar=30}}say(['Boncuk','Biri yerde! Yanına git, kokunu alınca kalkar.'])},
   t:()=>inside(P.p)?outT(P.p,''):null/* yaralının kendi işareti var */,tick(dt){bekler();face(topal,P.p,dt);if(!inside(P.p)&&!bol.some(m=>m.yar>0))prog()}}]});
+// 11. görev: gözcülerin sürüye giden yolu. 12. görev: köprünün öteki başı ve dolananların yolu
+const GOZ=[[2,-72],[15,-54],[3,-36],[-17,-38],[-31,-25],[-44,-12]],KZI=['goz','suru','kacan','dalga','dolan'],KB=v(82,0,64),DOL=[[-12,50],[6,24]];KB.y=height(KB.x,KB.z)+1;
+let gz=0,gzT=0,gzB=0;
+const kzT=(ad,n)=>{const g=kizilG(ad);if(!g||!g.sag.length)return null;if(inside(P.p))return outT(P.p,'');const q=g.sag.reduce((a,b)=>a.c.p.distanceTo(P.p)<b.c.p.distanceTo(P.p)?a:b);return{p:q.c.p,n,foe:g.hal==='saldir'}};
+const kzP=ad=>{const g=kizilG(ad);return g&&g.sag.length?g.sag.reduce((a,q)=>a.add(q.c.p),v()).multiplyScalar(1/g.sag.length):null};
+const kizilD=(T1,x,z,o={})=>{kizilKur('dalga',T1,x,z,{gor:24,kac:[112,30],...o});kizilYuru('dalga',KB.x,KB.z)},SV='savasci';
+Object.assign(Q,{21:[
+ {o:'Çileğin eski yerini kokla',on:'kokla',go(){isik.position.copy(berry.home).setY(height(berry.home.x,berry.home.z)+2);isik.visible=true;say(['Boncuk','Çilek buradaydı. O kırmızı koku hâlâ yerde.'])},t:()=>outT(isik.position,'Yabancı koku'),
+  act(){return!inside(P.p)&&yanda(isik.position,6)&&['Kokla',()=>{burst(isik.position,'#ff5a3c',18,4);isik.visible=false;chime(330,392);ev('kokla')}]}},
+ {o:'Kızıl gözcüleri gizlice izle',go(){gz=0;gzT=0;gzB=1;isik.visible=false;kizilKur('goz',['gozcu','gozcu'],...GOZ[0],{hal:'gozle',gor:12,kac:[-60,-70]});say(['Sen','Koku taze. İki Kızıl gözcü, şurada!'],['Boncuk','Uzaktan izleyelim. Yaklaşırsak kaçarlar.'])},t:()=>kzT('goz','Gözcüler')||outT(w0.set(GOZ[gz][0],1,GOZ[gz][1]),'İz'),
+  tick(dt){const g=kizilG('goz'),q=kzP('goz');gzT-=dt;
+   // Görülürsen gözcüler kaçar, iz bir sonraki noktadan sürer
+   if(!g||!q||g.hal==='kac'){if(gzT<-1){gzT=3.2;toast('Seni gördüler! İzlerini ileride yeniden bulursun.',3)}else if(gzT<=0){while(gz<GOZ.length-1&&yanda(w0.set(GOZ[gz][0],0,GOZ[gz][1]),24))gz++;gzT=0;if(gz===GOZ.length-1&&yanda(w0,24)){prog();return}kizilKur('goz',['gozcu','gozcu'],...GOZ[gz],{hal:'gozle',gor:12,kac:[-60,-70]})}return}
+   const D=q.distanceTo(P.p);if(inside(P.p))return;if(g.hal!=='yuru'&&D<40&&(gzB-=dt)<=0){gzB=2;if(++gz>=GOZ.length){gz--;prog();return}kizilYuru('goz',...GOZ[gz])}
+   if(D<18&&gzT<=0&&toastT<=0){gzT=7;toast('Çok yaklaştın, biraz geride kal.',2)}else gzT=max(gzT,0)}},
+ {o:'Kızılları sürüden kov',go(){const b=stems[1].c.getPoint(0);kizilSil('goz');if(!kizilG('suru'))kizilKur('suru',[SV,SV,SV],b.x+4,b.z+5,{gor:20,esik:1,kac:[SINIR.x,SINIR.z]});say(['Boncuk','Sürümüz! Bitlerimizi sağıyorlar!'],['Sen','Bölük, benimle. Hepsini kovuyoruz.'])},
+  t:()=>kzT('suru','Kızıllar')||outT(w0.copy(stems[1].c.getPoint(.06)),'Sürü'),tick(){const g=kizilG('suru');if(!g||g.hal==='kac'||!g.sag.length)prog()}},
+ {o:'Kaçanı uzaktan izle',go(){const q=kzP('suru')||w1.set(-66,0,-4).clone();kizilSil('suru');kizilKur('kacan',[SV],q.x,q.z,{hal:'gozle',gor:7,kac:[SINIR.x,SINIR.z]});kizilYuru('kacan',SINIR.x+4,SINIR.z);near(topal,SINIR.x+11,SINIR.z+9,1);say(['Boncuk','Biri topallayarak kaçıyor. Bırak gitsin, bizi yuvasına götürsün.'])},
+  t:()=>{const t=kzT('kacan','Kaçan Kızıl');return t&&!yanda(SINIR,30)?t:outT(w0.copy(SINIR).setY(SINIR.y+2),'Sınır taşları')},tick(dt){face(topal,P.p,dt);if(yanda(SINIR,15)){kizilKac('kacan');prog()}}}],
+22:[
+ {o:'Bölükle köprüyü geç',go(){birlik();say(['Kraliçe','Kızıllar suyun ötesindeki tohumlara iniyor. Kışlık tohumlar onlar.'],['Kraliçe','Köprüyü geç ve o kıyıyı tut.'])},t:()=>outT(KB,'Karşı kıyı'),tick(){if(yanda(KB,12))prog()}},
+ {o:'İlk dalgayı durdur',on:'kizil',go(){kizilD([SV,SV,SV,SV],108,22);say(['Boncuk','Doğudan geliyorlar! Bölüğü yerleştir: “Burayı koru”.'])},t:()=>kzT('dalga','Kızıllar')||outT(KB,'Köprü başı')},
+ {o:'İkinci dalgayı durdur',on:'kizil',go(){kizilD([SV,SV,SV,SV,'gozcu'],58,102);say(['Boncuk','Bu kez güneyden! Daha kalabalıklar!'])},t:()=>kzT('dalga','Kızıllar')||outT(KB,'Köprü başı')},
+ {o:'Dolanan Kızılları yuvadan önce kes',on:'kizil',go(){const b=boncuk(74,60);b.bay=false;kizilKur('dolan',[SV,SV,SV],...DOL[0],{gor:20,kac:[-60,60]});kizilYuru('dolan',...DOL[1]);say(['Boncuk','Üçü öteki kıyıdan dolandı, yuvaya gidiyorlar!'],['Boncuk','Köprü bende. Sen koş!'])},t:()=>kzT('dolan','Dolananlar')||mouth(),tick(dt){bekler();const b=boncuk(74,60);if(walkTo(b,74,60,12,dt))face(b,KB,dt)}},
+ {o:'Köprüye dön, Kızıl öncüyü yen',on:'kizil',go(){gz=0;boncuk(74,60);kizilKur('dalga',['oncu',SV,SV],102,38,{gor:24,kac:[112,30]});say(['Boncuk','Komutanları geldi! Onu tek başıma tutamam!'],['Topal','Öncü düşerse ötekiler dağılır. Yanına geç.'])},t:()=>kzT('dalga','Kızıl öncü')||outT(KB,'Köprü başı'),
+  tick(dt){bekler();const g=kizilG('dalga');if(g&&g.hal==='nobet'&&yanda(KB,46)&&!g.git){kzG.dalga.git=1;kizilYuru('dalga',KB.x,KB.z)}if(!gz&&yanda(KB,30)){gz=1;boncukBirak()}else if(!gz){const b=boncuk(74,60);if(walkTo(b,74,60,12,dt))face(b,KB,dt)}}},
+ {o:'Kazandığın tohumu yuvaya götür',type:'seed',on:'deliver',go(){boncukBirak();say(['Boncuk','Kaçıyorlar! Tohumlar bizim.'],['Sen','Bir tane alıp eve dönelim. Kraliçe görsün.'])}}]});
 const nobetci=()=>{const m=uye('boncuk');return m?m.gor:bnk.on};
 const bugT=k=>{let b=null,D=1e9;for(const g of bugs)if(g.on&&g.s<2){const d=g.p.distanceTo(P.p);if(d<D){D=d;b=g}}return b?inside(P.p)?outT(P.p,''):{p:b.p,n:'Uğur böceği',foe:1}:outT(stems[k].c.getPoint(.4),'Sürü')};
 const yakinBit=()=>herd.filter(a=>a.k===1&&a.on).sort((a,b)=>a.p.distanceTo(P.p)-b.p.distanceTo(P.p))[0];
@@ -1486,7 +1513,7 @@ const yakinBit=()=>herd.filter(a=>a.k===1&&a.on).sort((a,b)=>a.p.distanceTo(P.p)
 function akin(dt,cok,k){if((raidT-=dt)>=0||bugs.filter(b=>b.on&&b.s<2).length>=min(cok,(raw().n||1)-S.n))return;raidT=1.6;const i=k();if(alive0(i).length<3)for(const a of herd)if(a.k===i)a.on=1;raid(i)}
 // Boncuk ikinci papatyanın dibindeki nöbet yerine gider
 function boncukNob(dt){const b=boncuk(),s=stems[1].c.getPoint(0);if(walkTo(b,s.x+6,s.z+4,14,dt))face(b,s,dt)}
-const END={20:[['Topal','Kimseyi yerde bırakmadın. İşte buna bölük denir.'],['Boncuk','Çilekteki koku hâlâ burnumda. Yarın izini süreriz.']],6:[['Boncuk','Yarın yine çıkar mıyız?'],['Kraliçe','Yolunu kaybetti ama bir arkadaşla döndü. Bu yeter.']],8:[['Topal','Bir sürü iki oldu. Kış gelince buna çok sevineceğiz.']],9:[['Boncuk','Bir dahaki sefere ben seni korurum. Söz.'],['Kraliçe','Geceyi siz beklediniz, biz uyuduk.']],4:[['Boncuk','Çileğin üstünde bir koku var. Bizden değil.'],['Kraliçe','Kızıllar... Yarın konuşuruz. Bu gece ziyafet var.']],10:[['Kraliçe','İlk yiyeceğimiz. Yuvaya hayat geldi.']],11:[['Kraliçe','Balözü! Bu kokuyu en son eski yuvamda duymuştum.']],12:[['Kraliçe','Boncuk büyüyor. Onda bir asker yüreği var.']],13:[['Kraliçe','Topal evde. Bu yuva kimseyi geride bırakmaz.']],14:[['Topal','O kokuyu tanırım. Batıdaki kızıl yuvadan.'],['Kraliçe','Yuva ayakta. İlk sınavı geçtik, ilk kızım.']]};
+const END={21:[['Topal','Kızıl tepe. Kırk yıllık yuva o. Kuyuları kurumuş... ya da taşmış.'],['Boncuk','Yine gelecekler, değil mi?']],22:[['Kraliçe','Bir kışlık tohum. Ama köprüde çok kardeş yoruldu.'],['Topal','Sınır taşlarından bir ses geliyor. Yaralı biri var gibi.']],20:[['Topal','Kimseyi yerde bırakmadın. İşte buna bölük denir.'],['Boncuk','Çilekteki koku hâlâ burnumda. Yarın izini süreriz.']],6:[['Boncuk','Yarın yine çıkar mıyız?'],['Kraliçe','Yolunu kaybetti ama bir arkadaşla döndü. Bu yeter.']],8:[['Topal','Bir sürü iki oldu. Kış gelince buna çok sevineceğiz.']],9:[['Boncuk','Bir dahaki sefere ben seni korurum. Söz.'],['Kraliçe','Geceyi siz beklediniz, biz uyuduk.']],4:[['Boncuk','Çileğin üstünde bir koku var. Bizden değil.'],['Kraliçe','Kızıllar... Yarın konuşuruz. Bu gece ziyafet var.']],10:[['Kraliçe','İlk yiyeceğimiz. Yuvaya hayat geldi.']],11:[['Kraliçe','Balözü! Bu kokuyu en son eski yuvamda duymuştum.']],12:[['Kraliçe','Boncuk büyüyor. Onda bir asker yüreği var.']],13:[['Kraliçe','Topal evde. Bu yuva kimseyi geride bırakmaz.']],14:[['Topal','O kokuyu tanırım. Batıdaki kızıl yuvadan.'],['Kraliçe','Yuva ayakta. İlk sınavı geçtik, ilk kızım.']]};
 let run=false;
 const raw=()=>Q[S.m]&&Q[S.m][S.st],cur=()=>run&&pend<=0?raw():null,typ=()=>Q[S.m]?(raw()||{}).type:MIS[S.m].type,boss=()=>S.m===13&&S.st===1&&run;
 function stage(){const s=raw();run=true;help.t=0;help.d=1e9;help.n='';s.go&&s.go();hud();save();if(s.on==='take'&&carry===s.type)prog()}
@@ -1527,7 +1554,7 @@ const pickMap=e=>{const g=e.target.closest('[data-r]');if(!g||e.key&&e.key!=='En
 for(const i of['hm','hc'])$(i).addEventListener('click',pickMap);$('hm').addEventListener('keydown',pickMap);
 
 /* ---------- Menü ---------- */
-const CHM=[[10,11,12,13,14],[6,8,9,4],[20]],FOODI=`<svg viewBox="0 0 24 24" aria-hidden="true" style="color:#ffbe3d"><path d="M12 21c-5-3-8-6.5-8-10.5C4 7 7 6 12 6s8 1 8 4.5C20 14.5 17 18 12 21zM12 6c0-2 1-3 3-3.5"/></svg>`;
+const CHM=[[10,11,12,13,14],[6,8,9,4],[20,21,22]],FOODI=`<svg viewBox="0 0 24 24" aria-hidden="true" style="color:#ffbe3d"><path d="M12 21c-5-3-8-6.5-8-10.5C4 7 7 6 12 6s8 1 8 4.5C20 14.5 17 18 12 21zM12 6c0-2 1-3 3-3.5"/></svg>`;
 const mNo=m=>{const c=CHM.findIndex(l=>l.includes(m));return c<0?null:[c+1,CHM[c].indexOf(m)+1]};
 /* k: 'mola' duraklatma, 'ana' ana menü, 'son' hikâye sonu */
 function show(h,s,b,k){const e=$('menu'),no=mNo(S.m),had=S.started||S.m!==10||S.st>0||S.food>0,ana=k==='ana';e.className=ana?'':'mola';e.hidden=false;$('hud').hidden=true;tl.hidden=true;$('h').textContent=h;$('sub').textContent=s;
@@ -1555,7 +1582,7 @@ $('gdev').onclick=()=>{closeTam();$('go').click()};for(const b of document.query
 $('ana').onclick=()=>show('Karınca','','Devam et','ana');
 addEventListener('keydown',e=>{if(mode==='map'&&!e.repeat&&(e.code==='KeyM'&&e.timeStamp!==mapT||e.code==='Escape')){closeMap();return}if(e.code!=='Escape')return;if(mode==='shop')$('bye').click();else if(!$('gor').hidden||!$('set').hidden)closeTam()});
 function pause(){if(mode!=='play')return;mode='pause';inp.fire=false;for(const k in K)delete K[k];stickHome();lk=null;save();if(document.pointerLockElement)document.exitPointerLock();show('Mola','','Devam et','mola')}
-function win(){mode='pause';inp.fire=false;stickHome();lk=null;if(document.pointerLockElement){locked=false;document.exitPointerLock()}chime(523,659,784,1047,1319);const m=S.time/60|0;show('Bölük hazır!',`Koloni ${m?m+' dakikada ':''}${S.colony} karıncaya, bölüğün ${S.bl.length} karıncaya ulaştı. Kızılların izi 11. görevde sürülecek, o zamana kadar bahçe senin.`,'Bahçeye dön','son')}
+function win(){mode='pause';inp.fire=false;stickHome();lk=null;if(document.pointerLockElement){locked=false;document.exitPointerLock()}chime(523,659,784,1047,1319);const m=S.time/60|0;show('Köprü bizim!',`Koloni ${m?m+' dakikada ':''}${S.colony} karıncaya ulaştı, tohumlar yuvada. Sınır taşlarındaki yaralının hikâyesi 13. görevde, o zamana kadar bahçe senin.`,'Bahçeye dön','son')}
 function resetWorld(){run=false;bol=[];izl=[];emir='izle';hedef=nokta=nokB=null;for(const t of tuk){t.e=null;t.m.visible=false}for(const k in kzG)kizilSil(k);for(const q of kz)q.on=false;dvT=20;ayri={};grup='';lines=[];talk=false;toastT=0;$('toast').classList.remove('on');topal.on=topal.hung=kor.on=bnk.on=bnk.bay=false;for(const l of larvae.slice(1))l.t=0;bt.on=bt.mad=false;bt.g.visible=false;bt.seen=-1;for(const b of bugs)b.on=b.g.visible=false;for(const a of herd)a.on=1;glow=0;dayTold='';pend=0;trails=[];berryMid=0;berry.state=0;berry.p.copy(berry.home);berry.c.off=false;berry.g.visible=true;berry.g.scale.setScalar(1);berryPlace();sp.hunt=false;turned=walked=0;spawnSp();for(const i of items){i.off=0;i.g.visible=true}lateItems();for(const d of drops)d.on=d.m.visible=d.r.visible=false}
 function play(){audio();$('menu').hidden=true;$('hud').hidden=false;tl.hidden=false;const first=!S.started;S.started=true;mode='play';if(first){S.started=true;spawnMe()}last=performance.now()}
 function spawnMe(){if(nestNow)layers(false);P.up.copy(Y);P.f.copy(v(CL.x,0,CL.z).normalize());P.put(7,-5);pitch=-.04;hp=100;acid=1;dropLoad();bolKur();if(S.m===10&&S.st<2)enter();begin()}
@@ -1581,7 +1608,7 @@ async function goFull(){const d=document,e=d.documentElement;if(d.fullscreenElem
 $('fs').onclick=()=>{if(document.fullscreenElement){noFs=true;document.exitFullscreen()}else{noFs=false;fsTold=false;goFull()}};
 document.addEventListener('fullscreenchange',()=>{size();$('fs').setAttribute('aria-checked',!!document.fullscreenElement)});
 delete S.started;
-function boot(d){if(d&&Number.isFinite(d.m)){load(d);delete S.started}const had=S.m!==10||S.st>0||S.food>0;if(oldSave&&!had)$('sub').textContent='Yeni hikâye: İlk Kış. Görevler baştan yazıldı, bu yüzden baştan başlıyorsun. Eski kaydın yedeklendi.';$('go').disabled=false;show('Karınca',had?yeni2?'2. bölüm baştan yazıldı, yeni görevlerle oradan başlıyorsun. Kolonin, rütben ve geliştirmelerin duruyor.':yeni3?'3. bölüm başlıyor: İlk birlik. Bölüğünü topla, kraliçe seni bekliyor.':'':$('sub').textContent,had?'Devam et':'Hikâyeye başla','ana');hud();requestAnimationFrame(frame)}
+function boot(d){if(d&&Number.isFinite(d.m)){load(d);delete S.started}const had=S.m!==10||S.st>0||S.food>0;if(oldSave&&!had)$('sub').textContent='Yeni hikâye: İlk Kış. Görevler baştan yazıldı, bu yüzden baştan başlıyorsun. Eski kaydın yedeklendi.';$('go').disabled=false;show('Karınca',had?yeni2?'2. bölüm baştan yazıldı, yeni görevlerle oradan başlıyorsun. Kolonin, rütben ve geliştirmelerin duruyor.':yeni3?`Yeni görev hazır: ${MIS[S.m].t}. Hikâye kaldığın yerden sürüyor.`:'':$('sub').textContent,had?'Devam et':'Hikâyeye başla','ana');hud();requestAnimationFrame(frame)}
 const hot=self.claude?.hot;hot?.snapshot?.(()=>({...S}));
 bake([berry.c,...cat.seg.map(s=>s.c)]);
 /*TEST*/
