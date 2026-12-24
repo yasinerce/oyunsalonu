@@ -3,6 +3,12 @@
 Sürüm kodu `ANA.ÖZELLİK.DÜZELTME` biçimindedir. Yeni özellik ortadaki, denge ve hata düzeltmesi sondaki sayıyı artırır. 1.0.0 tamamlanmış oyundur.
 Kod, `index.html` içindeki `VER` ile Oyun Salonu'ndaki `surumler.json` değerinde aynı olmalıdır.
 
+## 0.26.0 (2026-12-24)
+- 4. bölüm "Uzak diyarlar" başladı. Bölüm kartı ve sonbahar.
+- 16. görev "Yaşlı ağaç": kök geçidinden gövdeye tırman, kovuktaki örümceği yen, öz suyu topla, rüzgârda yarığa sığın, dalın ucundaki sarı yaprağı kes ve yaprakla gölet kıyısına süzül.
+- Esinti önce haber verir; yarığa girmeyen gövdeden savrulur. Düşmek can yakmaz, iki savrulmadan sonra esintiler seyrekleşir.
+- 3. bölümdeki barış ya da sürgün, kök geçidini kimin açtığını değiştirir.
+
 ## 0.25.0 (2026-12-24)
 - Yeni bölge Yaşlı ağaç: 15. görevden sonra kuzeydeki kökler çözülür. Kökler, kabuklu gövde, büyük kovuk, beş sığınak yarığı ve ucuna kadar yürünen yapraklı dal.
 - Dalın ucundan yaprağa tutunup süzülme: bakarak yön verilir, ileri itince alçalır. Düşmek ve inmek can yakmaz.
