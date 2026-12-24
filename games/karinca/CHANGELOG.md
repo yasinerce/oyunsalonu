@@ -3,6 +3,9 @@
 Sürüm kodu `ANA.ÖZELLİK.DÜZELTME` biçimindedir. Yeni özellik ortadaki, denge ve hata düzeltmesi sondaki sayıyı artırır. 1.0.0 tamamlanmış oyundur.
 Kod, `index.html` içindeki `VER` ile Oyun Salonu'ndaki `surumler.json` değerinde aynı olmalıdır.
 
+## 0.37.1 (2026-12-25)
+- Düzeltme: hikâyeyi baştan oynayanlarda 15. görev "Kızıl yuva" takılıyordu. Batı sınırının taşları açılmıyor, karakol kurulamıyordu. Kuşatma bitince artık açılır; takılı kayıtlar kaldığı yerden sürer.
+
 ## 0.37.0 (2026-12-25)
 - Gerçekçi grafikler. Toprak, taş, kabuk, mantar ve yuvanın duvarları yakından bakınca dokulu ve kabartmalı. Otların damarı, kuruyan ucu var; yapraklar güneşi arkadan geçirir.
 - Yeni gökyüzü, daha doğal güneş ve gölge. Uzak odak dışı kalır, güneşe doğru hafif parlama olur, köşeler ve nesnelerin dipleri koyulaşır.

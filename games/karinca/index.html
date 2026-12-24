@@ -284,7 +284,7 @@ function grad(p,o){const e=.12;gp.copy(p);
   gp.z+=e;a=map(gp);gp.z-=2*e;o.z=a-map(gp);
   return o.lengthSq()<1e-10?o.set(0,1,0):o.normalize()}
 /* Bölge tablosu: ana bahçeye eklenen her bölge bir satırdır. acik: girilebilir mi, var: nokta içinde mi (yükseklik de sayılır), h: tavan, g: çizim grubu */
-const BOLGE={kizil:{n:'Kızıl topraklar',taraf:'kizil',h:130,g:new T.Group(),acik:()=>!!S.kz||S.m===5,var:p=>p.y<130&&(hypot(p.x-KZ.x,p.z-KZ.z)<KZ.r||p.x>-148&&p.x<-112&&abs(p.z+2)<11)},
+const BOLGE={kizil:{n:'Kızıl topraklar',taraf:'kizil',h:130,g:new T.Group(),acik:()=>!!(S.kz||S.log[24])||S.m===5,var:p=>p.y<130&&(hypot(p.x-KZ.x,p.z-KZ.z)<KZ.r||p.x>-148&&p.x<-112&&abs(p.z+2)<11)},
  agac:{n:'Yaşlı ağaç',taraf:'bahce',h:122,g:new T.Group(),acik:()=>!!(S.ag||S.log[25]),var:p=>p.y<122&&(hypot(p.x-AG.x,p.z-AG.z)<AG.r||abs(p.x)<11&&p.z<-112&&p.z>-150)},
  golet:{n:'Gölet kıyısı',taraf:'bahce',h:110,g:new T.Group(),acik:()=>!!(S.gl||S.log[30]),var:p=>{const u=(p.x+p.z)*Math.SQRT1_2;return u>108&&p.y<110&&(hypot(p.x-GL.x,p.z-GL.z)<GL.r||abs(p.x-p.z)<14.5&&u<160)&&!(p.y<WG+.55&&u>140&&height(p.x,p.z)<WG-1)}},
  mutfak:{n:'Mutfak',taraf:'bahce',h:100,g:new T.Group(),acik:()=>!!(S.mf||S.log[31]),var:p=>p.x>108&&p.x<277.5&&p.z>-76&&p.z<62&&p.y<60&&(p.x>124||abs(p.z+11)<9)}};
@@ -713,7 +713,7 @@ function hiss(f,t,g,q=1){if(!AC)return;const s=AC.createBufferSource(),b=AC.crea
 const chime=(...a)=>a.forEach((f,i)=>tone(f,.35,.16,'triangle',f,i*.09));
 
 /* ---------- Oyun durumu ---------- */
-const VER='0.37.0'; // CHANGELOG.md ve Oyun Salonu surumler.json ile aynı olmalı
+const VER='0.37.1'; // CHANGELOG.md ve Oyun Salonu surumler.json ile aynı olmalı
 const KEY='karinca-kayit-1';
 const fresh=()=>({m:10,st:0,ch:0,fl:0,n:0,colony:8,food:0,time:0,done:false,tut:0,mt:0,fail:0,dmg:0,low:100,log:[],tips:{},v:6,up:{leg:0,acid:0,shell:0,jaw:0,brood:0,scent:0},clock:20,yer:{},on:0,rut:0,bl:[],gk:{},kay:0,kur:0,us:{},lv:{},ks:[],kz:0,kk:0,ag:0,gl:0,mf:0,dn:0,kr:0,bh:0,kis:0,kor:0,sd:0,gon:0,baris:0});
 const BEST='karinca.best'; // Oyun Salonu kartındaki rekor: biten görev sayısı
