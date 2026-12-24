@@ -3,6 +3,12 @@
 Sürüm kodu `ANA.ÖZELLİK.DÜZELTME` biçimindedir. Yeni özellik ortadaki, denge ve hata düzeltmesi sondaki sayıyı artırır. 1.0.0 tamamlanmış oyundur.
 Kod, `index.html` içindeki `VER` ile Oyun Salonu'ndaki `surumler.json` değerinde aynı olmalıdır.
 
+## 0.9.1 (2026-12-24)
+- Denge: "Topal nerede?" görevindeki ilk örümcek öğretici dövüşe uygun hale geldi. Canı 135 yerine 110, vuruşları üçte bir daha hafif, atlamadan önceki uyarısı 0,6 yerine 0,85 saniye.
+- Bu dövüşte art arda iki kez atlamıyor, yarı canda hızlanmıyor ve yorgunluğu 1,9 saniye sürüyor.
+- Bayılınca canını geri kazanmıyor. Kolaylaşma üçüncü değil, ilk bayılmadan sonra başlıyor.
+- Sonraki örümcekler ve yer böceği değişmedi. Kayıtlar korunur.
+
 ## 0.9.0 (2026-12-24)
 - Ana menü sadeleşti: "Devam et" hangi görevde olduğunu yazar, karınca ve yiyecek sayısı üstünde.
 - Mola ekranı şimdiki görevi, hedefi ve aşamayı gösterir. Ana menüye dönülebilir.

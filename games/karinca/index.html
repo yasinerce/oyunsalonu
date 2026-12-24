@@ -448,7 +448,7 @@ function hiss(f,t,g,q=1){if(!AC)return;const s=AC.createBufferSource(),b=AC.crea
 const chime=(...a)=>a.forEach((f,i)=>tone(f,.35,.16,'triangle',f,i*.09));
 
 /* ---------- Oyun durumu ---------- */
-const VER='0.9.0'; // CHANGELOG.md ve Oyun Salonu surumler.json ile aynı olmalı
+const VER='0.9.1'; // CHANGELOG.md ve Oyun Salonu surumler.json ile aynı olmalı
 const KEY='karinca-kayit-1';
 const fresh=()=>({m:10,st:0,ch:0,fl:0,n:0,colony:8,food:0,time:0,done:false,tut:0,mt:0,fail:0,dmg:0,low:100,log:[],tips:{},v:5,up:{leg:0,acid:0,shell:0,jaw:0,brood:0,scent:0},clock:20});
 const BEST='karinca.best'; // Oyun Salonu kartındaki rekor: biten görev sayısı
@@ -466,7 +466,7 @@ const MIS={
 const ORDER=[10,11,12,13,14,8,9,4],NEXT={10:11,11:12,12:13,13:14,14:8,8:9,9:4,4:5},armed=()=>S.done||ORDER.indexOf(S.m)>1||S.m===5||(S.m===11&&S.st>2);
 const P=new Crawler(.62);let pitch=0,hp=100,acid=1,hurtT=0,sinceHurt=9,shotCd=0,trails=[],carry=null,path=[],pathOk=true,airT=0,stepD=0,walkA=0,speed=0,shake=0,jaw=0,roll=0,rollCd=0,safeT=0,biteQ=null;const rd=v(),w1=v();
 // Dövüş kolaylığı: aynı görevde üçüncü bayılmadan sonra düşman kademeli zayıflar
-const ease=()=>clamp(S.fail-2,0,3);
+const ease=()=>clamp(S.fail-(boss()?0:2),0,3); // ilk büyük dövüşte ilk bayılmadan başlar
 const inp={x:0,y:0,fire:false};
 function toast(t,s=4,h,force){if(!t||(talk&&(toastT>0||lines.length)&&!h&&!force))return;talk=false;const e=$('toast'),d=document.createElement('span');d.textContent=t;e.replaceChildren(d);e.classList.toggle('kim',!!h);if(h){const b=document.createElement('b'),i=document.createElement('i');b.textContent=h;d.prepend(b);i.innerHTML=ANT;i.style.setProperty('--k',KIM[h]||'#c3e04a');e.prepend(i)}e.classList.add('on');toastT=s}
 const ANT='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5.5" r="2.5"/><circle cx="12" cy="10.7" r="1.9"/><ellipse cx="12" cy="17" rx="3.2" ry="4"/><path d="M10 10 5.5 7M14 10l4.5-3M10 11.5H5M14 11.5h5M10.5 13l-4.5 5M13.5 13l4.5 5"/></svg>',KIM={Topal:'#b5dcf5',Boncuk:'#ffb3a0','Kraliçe':'#ffbe3d'},SKY={gun:['Gündüz','#ffe08a','<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/>'],aksam:['Akşam','#ffa25e','<path d="M7 17a5 5 0 0 1 10 0M3 17h18M12 5v3M5.5 9.5 7 11M18.5 9.5 17 11M8 21h8"/>'],gece:['Gece','#b5dcf5','<path d="M19 14.5A8 8 0 1 1 10 4.5a6.5 6.5 0 0 0 9 10z"/>']};
@@ -485,7 +485,7 @@ function deliver(){const ty=carry;const gc=isNight();S.food+=(5+3*S.up.jaw)*(gc?
  if(pathOk&&path.length>6){trails=trails.filter(t=>t.type!==ty);if(trails.length>2)trails.shift();trails.push({type:ty,pts:path.reverse(),life:100+40*S.up.scent,w:[...Array(min(15,3+min(6,S.colony/4|0)+2*S.up.brood))].map((_,i)=>-i*5)});toast('Koku izi hazır! İşçiler yolunu izleyip taşıyor.',4)}
  else toast(pathOk?gc?'Gece teslimatı! İki kat yiyecek.':'Koloni doyuyor.':'Teslim edildi. Uzun düşüş koku izini kopardı.',3);
  dropLoad();ev('deliver',ty);hud();save()}
-function hit(d,why){if(mode!=='play'||(cat.ride>0&&d<40&&/böce|Örüm/.test(why))||safeT>0)return;d*=(1-.15*ease())*(1-.12*S.up.shell);hp-=d;S.dmg+=d;S.low=max(0,min(S.low,hp));try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}hurtT=1;sinceHurt=0;shake=1;tone(140,.25,.3,'sawtooth',60);if(hp<=0){S.fail++;hp=100;if(sp.alive){if(ease())sp.max*=.88;sp.hp=min(sp.max,sp.hp+sp.max/2);spCalm()}dropLoad();if(nestNow)layers(false);P.put(0,9);P.f.set(0,0,-1);P.setUp(P.up);P.lag.identity();acid=1;sp.goal.copy(sp.home);sp.cd=3;if(bt.on){bt.s='roam';bt.t=-2;bt.cd=3;bt.goal.set(56,0,-6);if(ease())bt.max*=.88;bt.hp=min(bt.max,bt.hp+bt.max/2)}toast(why+' Kardeşlerin seni yuvaya taşıdı.',5,'',1)}}
+function hit(d,why){if(mode!=='play'||(cat.ride>0&&d<40&&/böce|Örüm/.test(why))||safeT>0)return;d*=(1-.15*ease())*(1-.12*S.up.shell);hp-=d;S.dmg+=d;S.low=max(0,min(S.low,hp));try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}hurtT=1;sinceHurt=0;shake=1;tone(140,.25,.3,'sawtooth',60);if(hp<=0){S.fail++;hp=100;if(sp.alive){if(ease())sp.max*=.88;sp.hp=min(sp.max,sp.hp+(boss()?0:sp.max/2));spCalm()}dropLoad();if(nestNow)layers(false);P.put(0,9);P.f.set(0,0,-1);P.setUp(P.up);P.lag.identity();acid=1;sp.goal.copy(sp.home);sp.cd=3;if(bt.on){bt.s='roam';bt.t=-2;bt.cd=3;bt.goal.set(56,0,-6);if(ease())bt.max*=.88;bt.hp=min(bt.max,bt.hp+bt.max/2)}toast(why+' Kardeşlerin seni yuvaya taşıdı.',5,'',1)}}
 // Atılma: yerde yana ya da geri giderken zıpla düğmesi. Kısa süre hasar almazsın.
 function jump(){if(P.air||mode!=='play'||roll>0)return;if(rollCd<=0&&P.up.y>.5&&!inside(P.p)&&mdir.lengthSq()>.5&&(inp.y<-.35||abs(inp.x)>.5&&inp.y<.6)){roll=.24;safeT=.34;rollCd=1.5;rd.copy(mdir);burst(P.p,'#c9a878',10,3);hiss(1100,.22,.35,1.2);return}P.air=true;airT=0;P.vel.copy(P.up).multiplyScalar(11).addScaledVector(mdir,speed);if(P.up.y<-.2)P.vel.y=min(P.vel.y,-2);tone(300,.12,.08,'triangle',520)}
 // Isırık: dibindeki düşmana asit yerine çene
@@ -497,7 +497,7 @@ function fire(){if(shotCd>0)return;if(biteQ){bite(biteQ);return}if(acid<sip())re
  const d=v(0,0,-1).applyQuaternion(cam.quaternion);s.m.position.copy(cam.position).addScaledVector(d,.8);
  let bd=.955,aim=null;for(const q of[sp.alive&&sp.c.p,bt.on&&bt.c.p,...bugs.map(b=>b.on&&b.s<2&&b.p)]){if(!q)continue;const a=q.clone().sub(s.m.position),D=a.length();a.normalize();const k=a.dot(d);if(D<45&&k>bd){bd=k;aim=a.addScaledVector(Y,D*.0032)}}if(aim)d.copy(aim);
  s.v.copy(d).multiplyScalar(46);s.l=1.4;s.m.visible=true;hiss(3200,.16,.35,1.5)}
-const SPH=135;
+const SPH=110; // hikâyedeki ilk örümcek; öğretici dövüş
 function spCalm(){sp.wind=sp.dash=sp.twice=sp.rest=sp.stun=sp.stg=0;sp.did=false}
 const spOpen=()=>sp.rest>0||sp.stun>0;
 // Zayıf nokta: arka karın. Atlayıştan sonra yorulunca yanları da açılır; üst üste isabet sersemletir.
@@ -726,16 +726,16 @@ function spider(dt){const c=sp.c;sp.cd-=dt;sp.flash=max(0,sp.flash-dt*5);sp.ange
  if(!sp.alive){sp.dead+=dt;if(sp.dead>1.6)sp.g.visible=false;if(S.m!==4&&S.m!==13&&sp.dead>75)spawnSp();return}
  const D=c.p.distanceTo(P.p),safe=hypot(P.p.x,P.p.z)<20||inside(P.p),see=(boss()||sp.hunt?34:19)+(sp.anger>0?30:0);let v0=4.5,go=sp.goal;sp.lcd-=dt;const still=spOpen();if(still){sp.rest-=dt;sp.stun-=dt;sp.cd=max(sp.cd,.9)/* toparlanırken geri çekilme payı */}
  if(safe&&(boss()||S.m===4))sp.hp=min(sp.max,sp.hp+sp.max*.03*dt);
- if(!safe&&D<see){if(!sp.ch){sp.ch=true;hiss(1500,.7,.4,2);tone(90,.6,.25,'sawtooth',140)}go=P.p;v0=sp.hp<sp.max/2?11:9.6;if(!still&&!(sp.wind>0)&&!(sp.dash>0)&&sp.lcd<0&&(D>8||sp.twice||sp.lcd<-1.6)&&D<19){sp.wind=.6;hiss(2600,.55,.45,3);tone(180,.55,.16,'sawtooth',420)}}else sp.ch=false;
+ if(!safe&&D<see){if(!sp.ch){sp.ch=true;hiss(1500,.7,.4,2);tone(90,.6,.25,'sawtooth',140)}go=P.p;v0=sp.hp<sp.max/2&&!boss()?11:9.6;if(!still&&!(sp.wind>0)&&!(sp.dash>0)&&sp.lcd<0&&(D>8||sp.twice||sp.lcd<-1.6)&&D<19){sp.wind=boss()?.85:.6;hiss(2600,.55,.45,3);tone(180,.55,.16,'sawtooth',420)}}else sp.ch=false;
  if(!sp.ch&&hypot(c.p.x-sp.goal.x,c.p.z-sp.goal.z)<5){const a=R()*7;sp.goal.set(sp.home.x+cos(a)*20,0,sp.home.z+sin(a)*16)}
  /* sıçrama yönü .3 sn önceden kilitlenir ve koşan hedefin önünü tutar; atılma bunu boşa çıkarır */
  if(sp.wind>.3&&sp.wind-dt<=.3){w0.copy(P.p).addScaledVector(mdir,roll>0?0:speed*(.3+min(.42,D/30))).sub(c.p);w0.addScaledVector(c.up,-w0.dot(c.up));if(w0.lengthSq()>1)c.f.copy(w0.normalize())}
- if(sp.wind>0&&(sp.wind-=dt)<=0){sp.dash=.42;sp.did=false;sp.stg=0;sp.twice=sp.hp<sp.max/2&&!sp.twice;sp.lcd=sp.twice?.5:sp.hp<sp.max/2?2.6:4.2;hiss(900,.3,.4)}if(sp.dash>0&&(sp.dash-=dt)<=0){sp.dash=0;if(!sp.twice){sp.rest=sp.hp<sp.max/2?1.4:1.7;hiss(1300,1.1,.22,2)}}
+ if(sp.wind>0&&(sp.wind-=dt)<=0){sp.dash=.42;sp.did=false;sp.stg=0;sp.twice=!boss()&&sp.hp<sp.max/2&&!sp.twice;sp.lcd=sp.twice?.5:sp.hp<sp.max/2?2.6:4.2;hiss(900,.3,.4)}if(sp.dash>0&&(sp.dash-=dt)<=0){sp.dash=0;if(!sp.twice){sp.rest=boss()?1.9:sp.hp<sp.max/2?1.4:1.7;hiss(1300,1.1,.22,2)}}
  w0.copy(go).sub(c.p);if(!sp.ch)w0.y=0;const far=w0.length();w0.addScaledVector(c.up,-w0.dot(c.up));if(sp.ch&&D>5&&w0.length()<far*.5)sp.round=.7;if((sp.round=(sp.round||0)-dt)>0)w0.copy(c.f);
  let v1=0;if(w0.length()>.5&&!still){w0.normalize();if(!(sp.dash>0||sp.wind>0&&sp.wind<=.3))c.f.lerp(w0,min(1,dt*4));c.f.addScaledVector(c.up,-c.f.dot(c.up));if(c.f.lengthSq()<.01)c.f.crossVectors(c.up,w0);c.f.normalize();
   if(!(sp.ch&&D<(sp.dash>0?2.6:4.6))&&!(hypot(c.p.x,c.p.z)<21&&c.p.x*c.f.x+c.p.z*c.f.z<0)){v1=sp.wind>0?0:sp.dash>0?27:v0;if(v1)c.walk(c.f.clone(),v1*dt)}}
  if(!sp.ch){sp.st=(sp.st||0)+dt;if(sp.st>14){sp.st=0;sp.goal.copy(sp.home)}}
- if(sp.ch&&!still&&!(sp.wind>0)&&!(safeT>0)&&D<5.6&&sp.cd<=0&&w0.copy(P.p).sub(c.p).dot(c.f)>-.2*D){sp.cd=1.5;sp.lunge=1;hit(sp.dash>0?28:15,'Örümcek seni yakaladı.');hiss(700,.25,.5)}
+ if(sp.ch&&!still&&!(sp.wind>0)&&!(safeT>0)&&D<5.6&&sp.cd<=0&&w0.copy(P.p).sub(c.p).dot(c.f)>-.2*D){sp.cd=1.5;sp.lunge=1;hit((sp.dash>0?28:15)*(boss()?.65:1),'Örümcek seni yakaladı.');hiss(700,.25,.5)}
  sp.lunge=max(0,(sp.lunge||0)-dt*3);sp.t+=v1*dt*1.1;c.lag.slerp(rq.identity(),1-exp(-6*dt))}
 let berryMid=0;
 function berryStep(dt){const b=berry;if(S.m===4&&b.state===0&&b.p.distanceTo(P.p)<14){b.state=1;berryMid=0;toast(`${min(S.colony,14)} işçi geldi. Çileğin yanından ayrılma!`,4);chime(392,523,659)}
@@ -763,7 +763,7 @@ function pose(dt){uT.value+=dt;const t=uT.value;nA=nL=0;
  ants.count=nA;loads.count=nL;ants.instanceMatrix.needsUpdate=loads.instanceMatrix.needsUpdate=true;if(loads.instanceColor)loads.instanceColor.needsUpdate=true;
  const need=carry?null:typ();for(const i of items){const o=!carry&&(Q[S.m]?need===i.type:!need||need===i.type);i.h.scale.setScalar(o?3.2+.7*sin(t*4):1.5);i.g.children[0].rotation.y=t*.4}
  // örümcek
- {const c=sp.c;basis(c.p,c.up,c.f,1,bm);qa.setFromRotationMatrix(bm);sp.g.quaternion.copy(c.lag).multiply(qa);sp.g.position.copy(c.p).addScaledVector(c.f,(sp.lunge||0)*1.6).addScaledVector(c.up,sin(sp.t*2)*.12+(sp.dash>0?sin(sp.dash/.42*PI)*2.2:0));if(sp.wind>0)sp.g.quaternion.multiply(qb.setFromAxisAngle(X,min(1,(.6-sp.wind)*6)*.5));if(!sp.alive){const q=min(1,sp.dead*2);sp.g.quaternion.multiply(qb.setFromAxisAngle(v(0,0,1),q*PI));sp.g.scale.setScalar(max(.01,1-max(0,sp.dead-1)*1.6))}
+ {const c=sp.c;basis(c.p,c.up,c.f,1,bm);qa.setFromRotationMatrix(bm);sp.g.quaternion.copy(c.lag).multiply(qa);sp.g.position.copy(c.p).addScaledVector(c.f,(sp.lunge||0)*1.6).addScaledVector(c.up,sin(sp.t*2)*.12+(sp.dash>0?sin(sp.dash/.42*PI)*2.2:0));if(sp.wind>0)sp.g.quaternion.multiply(qb.setFromAxisAngle(X,clamp((.6-sp.wind)*6)*.5));if(!sp.alive){const q=min(1,sp.dead*2);sp.g.quaternion.multiply(qb.setFromAxisAngle(v(0,0,1),q*PI));sp.g.scale.setScalar(max(.01,1-max(0,sp.dead-1)*1.6))}
   {const o=sp.alive&&spOpen()?.3+.22*sin(t*14):0;sp.body.material.emissive.setRGB(sp.flash*.5+o,sp.flash*.5+o*.3,0);if(o){sp.g.position.addScaledVector(c.up,-.7);if(sp.stun>0)sp.g.quaternion.multiply(qb.setFromAxisAngle(v(0,0,1),sin(t*26)*.09))}}for(const l of sp.legs){const u=l.userData,a=sp.t+u.ph,w=sp.alive?1:0;l.rotation.set(0,(u.s>0?0:PI)+(u.b+sin(a)*.24*w)*u.s,0,'YXZ');l.children[0].rotation.z=max(0,cos(a))*.2*w+(sp.alive?0:.5)}}
  // kamera
  if(mode==='menu'&&!S.started){const a=t*.05+2.5;cam.position.set(cos(a)*25,7.5+sin(t*.2),sin(a)*25);cam.lookAt(0,7.5,0);body.visible=false}
