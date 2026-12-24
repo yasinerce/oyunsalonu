@@ -13,4 +13,6 @@ the published games in a browser is permitted.
 İstisna / Exception: games/pota/vendor, games/pota/fonts, games/dehliz/vendor,
 games/dehliz/fonts ve games/acik-deniz/vendor içindeki (ve games/acik-deniz/assets
 içine derlenmiş three.js) üçüncü taraf dosyalar kendi lisanslarına tabidir
-(Matter.js — MIT; fontlar — SIL OFL 1.1; three.js — MIT).
+(Matter.js — MIT; fontlar — SIL OFL 1.1; three.js — MIT). games/son-inis/vendor (three.js — MIT)
+ve games/son-inis/c içindeki MakeHuman kaynaklı karakter modelleri ile dokuları da kendi
+lisanslarına tabidir.
