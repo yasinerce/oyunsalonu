@@ -3,6 +3,11 @@
 Sürüm kodu `ANA.ÖZELLİK.DÜZELTME` biçimindedir. Yeni özellik ortadaki, denge ve hata düzeltmesi sondaki sayıyı artırır. 1.0.0 tamamlanmış oyundur.
 Kod, `index.html` içindeki `VER` ile Oyun Salonu'ndaki `surumler.json` değerinde aynı olmalıdır.
 
+## 0.39.2 (2026-12-25)
+- "Test sonucunu kopyala" Ayarlar ekranının en üstüne taşındı ve ilk görev bitmeden de görünür. Önceden sayfanın en altındaydı ve hiç görev bitirmemiş oyuncuda gizliydi.
+- Kopyalamaya izin vermeyen tarayıcıda ikinci bir yol denenir, o da olmazsa metin seçilebilir olarak açılır.
+- Test metninde iPhone ayrıca yazılır.
+
 ## 0.39.1 (2026-12-25)
 - iPhone: tam ekran düğmesi salonun üst çubuğunu gizler, oyun sayfanın tamamını kaplar. iPhone'a uymayan "Chrome ile aç" uyarısı düzeltildi.
 
