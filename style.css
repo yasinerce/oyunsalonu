@@ -18,3 +18,9 @@ body{isolation:isolate}.library-title strong{display:block;font-size:13px;font-w
 /* Tam ekranda salon çubuğu gizlenir, oyun bütün ekranı alır. Çıkış: Esc ya da telefonun geri hareketi. Seçiciler ayrı: biri tanınmazsa öbürü bozulmasın. */
 .player:fullscreen .player-bar{display:none}.player:-webkit-full-screen .player-bar{display:none}.player:fullscreen .loading{inset:0}.player:-webkit-full-screen .loading{inset:0}
 @media(orientation:landscape) and (max-height:600px){body[data-game=acik-deniz] .player-bar{height:38px;padding:0 max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));gap:8px}body[data-game=acik-deniz] .player-icon{width:27px;height:27px;font-size:15px}body[data-game=acik-deniz] .back-button{font-size:10px;padding:5px 0}body[data-game=acik-deniz] #player-title{font-size:9px}body[data-game=acik-deniz] .loading{inset:38px 0 0}}
+
+/* Tam ekran izni olmayan tarayıcılar (iPhone): üst çubuk gizlenir, oyun sayfaya yayılır */
+.player{padding-top:env(safe-area-inset-top)}.home{padding-top:env(safe-area-inset-top)}
+.player.wide .player-bar{display:none}.player.wide .loading{inset:0!important}
+.exit-wide{position:absolute;z-index:2;top:env(safe-area-inset-top);left:50%;transform:translateX(-50%);width:56px;height:24px;padding:0;display:grid;place-items:center;background:#111722a6;border-radius:0 0 12px 12px;color:#e6ebf3;opacity:.6}.exit-wide svg{width:20px;height:10px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.install-dialog>p{font-size:13px;line-height:1.7;color:#b7c1d1;margin:0 0 16px}.install-dialog ol{margin:0;padding-left:20px;font-size:13px;line-height:1.7;color:#dfe5ee}.install-dialog li{margin-bottom:9px}.install-dialog>.dialog-note{font-size:11px;margin:18px 0 0}

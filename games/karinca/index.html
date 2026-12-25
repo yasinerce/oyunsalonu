@@ -186,7 +186,7 @@ button{transition:scale .12s,background-color .15s,color .15s}button:active:not(
 <div id="hr" class="tam" hidden><div class="ust"><button class="geri" aria-label="Geri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Harita</h2><span class="kz">Kuzey ↑</span></div><div id="hm"></div><div id="hy"><div id="hl"></div><div id="hc" role="group" aria-label="Bölgeler"></div><div id="hi" aria-live="polite"></div><button id="hg" hidden></button><button id="hd">Oyuna dön</button></div></div>
 <div id="gor" class="tam" hidden><div class="ust"><button class="geri" aria-label="Geri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Görevler</h2></div><div id="gi"></div><button id="gdev">Göreve devam et</button></div>
 <div id="set" class="tam" hidden><div><div class="ust"><button class="geri" aria-label="Geri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Ayarlar</h2></div>
- <div class="kutu"><h3>Ses ve ekran</h3><button id="snd" class="sat" role="switch" aria-checked="true">Ses<i></i></button><button id="fs" class="sat" role="switch" aria-checked="false"><span>Tam ekran<small id="fsn" hidden>Bu uygulama tam ekrana izin vermedi. Bağlantıyı Chrome ile açmayı dene.</small></span><i></i></button></div>
+ <div class="kutu"><h3>Ses ve ekran</h3><button id="snd" class="sat" role="switch" aria-checked="true">Ses<i></i></button><button id="fs" class="sat" role="switch" aria-checked="false"><span>Tam ekran<small id="fsn" hidden>Bu tarayıcı tam ekrana izin vermedi. iPhone'da sayfayı Ana Ekrana ekle, Android'de Chrome ile aç.</small></span><i></i></button></div>
  <div class="kutu"><h3>Kamera ve grafik</h3><div class="hiz"><span id="shl">Bakış hızı</span><div id="sens" role="group" aria-labelledby="shl"><button>Yavaş</button><button>Orta</button><button>Hızlı</button></div></div><div class="hiz"><span id="gkl">Grafik</span><div id="gks" role="group" aria-labelledby="gkl"><button>Hızlı</button><button>Otomatik</button><button>Yüksek</button></div></div><button id="calm" class="sat" role="switch" aria-checked="false"><span>Sakin kamera<small>Tırmanırken sallantıyı azaltır</small></span><i></i></button><button id="titr" class="sat" role="switch" aria-checked="true"><span>Titreşim<small>Isırık, darbe ve sert inişte</small></span><i></i></button></div>
  <div class="kutu"><h3>Nasıl oynanır</h3><dl id="keys"></dl></div>
  <div class="alt"><button id="copy" hidden>Test sonucunu kopyala</button><pre id="rap" hidden></pre><button id="new" hidden>Baştan başla</button></div><small id="ver"></small></div></div>
@@ -725,7 +725,7 @@ function hiss(f,t,g,q=1){if(!AC)return;const s=AC.createBufferSource(),b=AC.crea
 const chime=(...a)=>a.forEach((f,i)=>tone(f,.35,.16,'triangle',f,i*.09));
 
 /* ---------- Oyun durumu ---------- */
-const VER='0.39.0'; // CHANGELOG.md ve Oyun Salonu surumler.json ile aynı olmalı
+const VER='0.39.1'; // CHANGELOG.md ve Oyun Salonu surumler.json ile aynı olmalı
 const KEY='karinca-kayit-1';
 const fresh=()=>({m:10,st:0,ch:0,fl:0,n:0,colony:8,food:0,time:0,done:false,tut:0,mt:0,fail:0,dmg:0,low:100,log:[],tips:{},v:6,up:{leg:0,acid:0,shell:0,jaw:0,brood:0,scent:0},clock:20,yer:{},on:0,rut:0,bl:[],gk:{},kay:0,kur:0,us:{},lv:{},ks:[],kz:0,kk:0,ag:0,gl:0,mf:0,dn:0,kr:0,bh:0,kis:0,kor:0,sd:0,gon:0,baris:0});
 const BEST='karinca.best'; // Oyun Salonu kartındaki rekor: biten görev sayısı
@@ -1305,6 +1305,7 @@ let hubHeld=false,heldPlay=false;
 if(window.parent!==window){
  addEventListener('message',e=>{if(e.source!==window.parent||e.origin!==location.origin)return;const t=e.data?.type;
   if(t==='hub:pause'){if(hubHeld)return;hubHeld=true;heldPlay=mode==='play';if(heldPlay)pause();else save();AC&&AC.suspend()}
+  else if(t==='hub:wide-on'||t==='hub:wide-off'){noFs=t==='hub:wide-off';$('fs').setAttribute('aria-checked',!noFs)}
   else if(t==='hub:resume'){if(!hubHeld)return;hubHeld=false;size();if(heldPlay&&mode==='pause')play();else if(mode==='shop'&&AC)AC.resume();heldPlay=false;last=performance.now()}});
  addEventListener('keydown',e=>{if(e.code==='Escape'){e.preventDefault();e.stopImmediatePropagation();window.parent.postMessage({type:'hub:menu'},location.origin==='null'?'*':location.origin)}},true)}
 let locked=false;document.addEventListener('pointerlockchange',()=>{const l=document.pointerLockElement===tl;if(locked&&!l)pause();if(l)lk=null;locked=l});
@@ -2938,10 +2939,13 @@ $('ps').onclick=$('ps2').onclick=()=>pause();$('hb').onclick=$('hb2').onclick=op
 const setMute=b=>{muted=b;$('snd').setAttribute('aria-checked',!b);if(master)master.gain.value=b?0:.55};
 $('snd').onclick=()=>{setMute(!muted);try{localStorage.setItem('karinca-sessiz',muted?1:0)}catch(e){}};try{setMute(localStorage.getItem('karinca-sessiz')==='1')}catch(e){}
 let noFs=false,fsTold=false;
-async function goFull(){const d=document,e=d.documentElement;if(d.fullscreenElement||d.webkitFullscreenElement)return;
+// iPhone sayfaya tam ekran izni vermez; salon içindeysek üst çubuğu gizlemesini isteriz (yanıt: hub:wide-on/off)
+const askHub=auto=>{if(window.parent===window||document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen)return false;
+ window.parent.postMessage({type:'hub:fullscreen',auto},location.origin==='null'?'*':location.origin);return true};
+async function goFull(){const d=document,e=d.documentElement;if(d.fullscreenElement||d.webkitFullscreenElement||askHub(true))return;
  try{if(e.requestFullscreen)await e.requestFullscreen({navigationUI:'hide'});else if(e.webkitRequestFullscreen)e.webkitRequestFullscreen();else throw 0}
- catch(_){if(mode!=='play')$('fsn').hidden=false;else if(!fsTold){fsTold=true;toast('Bu uygulama tam ekrana izin vermedi. Bağlantıyı Chrome ile açmayı dene.',6)}}}
-$('fs').onclick=()=>{if(document.fullscreenElement){noFs=true;document.exitFullscreen()}else{noFs=false;fsTold=false;goFull()}};
+ catch(_){if(mode!=='play')$('fsn').hidden=false;else if(!fsTold){fsTold=true;toast('Bu tarayıcı tam ekrana izin vermedi. iPhone\'da sayfayı Ana Ekrana ekle, Android\'de Chrome ile aç.',6)}}}
+$('fs').onclick=()=>{if(askHub(false))return;if(document.fullscreenElement){noFs=true;document.exitFullscreen()}else{noFs=false;fsTold=false;goFull()}};
 document.addEventListener('fullscreenchange',()=>{size();$('fs').setAttribute('aria-checked',!!document.fullscreenElement)});
 delete S.started;
 function boot(d){if(d&&Number.isFinite(d.m)){load(d);delete S.started}const had=S.m!==10||S.st>0||S.food>0;if(oldSave&&!had)$('sub').textContent='Yeni hikâye: İlk Kış. Görevler baştan yazıldı, bu yüzden baştan başlıyorsun. Eski kaydın yedeklendi.';$('go').disabled=false;show('Karınca',had?yeni2?'2. bölüm baştan yazıldı, yeni görevlerle oradan başlıyorsun. Kolonin, rütben ve geliştirmelerin duruyor.':yeni3?`Yeni görev hazır: ${MIS[S.m].t}. Hikâye kaldığın yerden sürüyor.`:'':$('sub').textContent,had?'Devam et':'Hikâyeye başla','ana');hud();requestAnimationFrame(frame)}

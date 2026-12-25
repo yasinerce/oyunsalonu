@@ -8,7 +8,7 @@ function cue(freq,duration=.08,volume=.035){if(!sound)return;try{if(!audio)audio
 function soundUi(){$('sound').classList.toggle('off',!sound);$('sound').setAttribute('aria-label',sound?'Sesi kapat':'Sesi aç');$('sound').setAttribute('aria-pressed',String(sound));}
 $('sound').onclick=()=>{sound=!sound;store.set('sound',sound?'1':'0');soundUi();};soundUi();
 function message(text){$('message').textContent=text;msgUntil=clock+1.7;}
-$('fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if($('app').requestFullscreen)await $('app').requestFullscreen();else message('Tam ekran desteklenmiyor.');}catch{message('Tam ekran açılamadı.');}};
+$('fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if($('app').requestFullscreen)await $('app').requestFullscreen();else if(window.parent!==window)window.parent.postMessage({type:'hub:fullscreen'},location.origin==='null'?'*':location.origin);else message('Tam ekran desteklenmiyor.');}catch{message('Tam ekran açılamadı.');}};
 function hud(){$('score').textContent=game.score;$('best').textContent=best;$('multiplier').textContent=game.hits+' İSABET';}
 function show(kind){overlay.hidden=false;$('legend').hidden=true;$('result').hidden=kind!=='over';
  if(kind==='pause'){$('eyebrow').textContent='HEDEF SENİ BEKLER';$('title').innerHTML='DURAKLADI';$('description').textContent='Hazır olduğunda devam et.';$('play').innerHTML='DEVAM ET <span>↑</span>';}

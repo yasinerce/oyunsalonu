@@ -168,6 +168,7 @@
     $('player').hidden = true;
     $('home').hidden = false;
     document.body.classList.remove('player-open');
+    setWide(false);
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     select(selected, true);
   }
@@ -177,6 +178,31 @@
     $('player-notice').hidden = false;
     noticeTimer = setTimeout(() => ($('player-notice').hidden = true), 3500);
   }
+
+  /* ── Tam ekran ──────────────────────────────────────────────────────────
+     iPhone tarayıcıları (hepsi WebKit) sayfaya tam ekran izni vermez; yalnızca
+     videoda çalışır. Orada üst çubuğu gizleyip oyunu sayfanın tamamına yayarız.
+     Tarayıcının kendi çubukları ancak salon Ana Ekran'dan açılınca kalkar. */
+  const canFullscreen = !!$('player').requestFullscreen && document.fullscreenEnabled !== false;
+  const iPhone = /iPhone|iPod/.test(navigator.userAgent);
+  const installed = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  let wide = false;
+  function setWide(on) {
+    if (wide === on) return;
+    wide = on;
+    $('player').classList.toggle('wide', on);
+    $('exit-wide').hidden = !on;
+    frames.forEach(f => send(f, on ? 'hub:wide-on' : 'hub:wide-off'));
+  }
+  function toggleWide() {
+    setWide(!wide);
+    if (!wide || installed) return;
+    if (!iPhone) notice('Bu tarayıcı tam ekranı desteklemiyor. Üst çubuk gizlendi.');
+    else if (!read('installSeen', false)) { save('installSeen', true); openDialog('install-dialog'); }
+  }
+  $('exit-wide').onclick = () => setWide(false);
+  $('install-setting').hidden = !iPhone || installed;
+  $('install-open').onclick = () => { $('settings-dialog').close(); openDialog('install-dialog'); };
 
   $('launch').onclick = launch;
   $('info-button').onclick = info;
@@ -197,8 +223,8 @@
   $('fullscreen-game').onclick = async () => {
     try {
       if (document.fullscreenElement) await document.exitFullscreen();
-      else if ($('player').requestFullscreen) await $('player').requestFullscreen();
-      else notice('Bu tarayıcı tam ekranı desteklemiyor.');
+      else if (canFullscreen) await $('player').requestFullscreen();
+      else toggleWide();
     } catch { notice('Tam ekran açılamadı.'); }
   };
 
@@ -235,7 +261,11 @@
   window.addEventListener('message', e => {
     const entry = [...frames].find(([, f]) => f.contentWindow === e.source);
     if (!entry || e.origin !== location.origin) return;
-    if (e.data?.type === 'hub:menu' && entry[0] === active) menu();
+    if (entry[0] !== active) return;
+    if (e.data?.type === 'hub:menu') menu();
+    // Oyun içindeki tam ekran düğmesi, tarayıcı desteklemiyorsa salondan ister.
+    // auto: oyun başlarken kendiliğinden istenir; pencere açıp oyunu bölmez.
+    if (e.data?.type === 'hub:fullscreen' && !canFullscreen) { if (e.data.auto) setWide(true); else toggleWide(); }
   });
   window.addEventListener('storage', () => select(selected));   // başka sekmede rekor değişirse
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !active) select(selected); });

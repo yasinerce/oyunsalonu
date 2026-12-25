@@ -3,6 +3,9 @@
 Sürüm kodu `ANA.ÖZELLİK.DÜZELTME` biçimindedir. Yeni özellik ortadaki, denge ve hata düzeltmesi sondaki sayıyı artırır. 1.0.0 tamamlanmış oyundur.
 Kod, `index.html` içindeki `VER` ile Oyun Salonu'ndaki `surumler.json` değerinde aynı olmalıdır.
 
+## 0.39.1 (2026-12-25)
+- iPhone: tam ekran düğmesi salonun üst çubuğunu gizler, oyun sayfanın tamamını kaplar. iPhone'a uymayan "Chrome ile aç" uyarısı düzeltildi.
+
 ## 0.39.0 (2026-12-25)
 - Harita baştan çizildi: renkli, gerçek ölçekte ve kuzey hep üstte. Yerlerin adı üzerinde yazar (Yuva, Piknik örtüsü, Birikinti, İskele, Batık çizme...).
 - "Sen" ve "Hedef" yazıyla gösterilir, aralarında yol çizgisi vardır. Altta hedefin adı, uzaklığı ve yönü okunur. Hedef görünen yerin dışındaysa işaret kenarda hangi bölgede olduğunu söyler.
