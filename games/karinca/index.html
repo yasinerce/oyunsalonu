@@ -714,7 +714,7 @@ function hiss(f,t,g,q=1){if(!AC)return;const s=AC.createBufferSource(),b=AC.crea
 const chime=(...a)=>a.forEach((f,i)=>tone(f,.35,.16,'triangle',f,i*.09));
 
 /* ---------- Oyun durumu ---------- */
-const VER='0.38.0'; // CHANGELOG.md ve Oyun Salonu surumler.json ile aynı olmalı
+const VER='0.38.1'; // CHANGELOG.md ve Oyun Salonu surumler.json ile aynı olmalı
 const KEY='karinca-kayit-1';
 const fresh=()=>({m:10,st:0,ch:0,fl:0,n:0,colony:8,food:0,time:0,done:false,tut:0,mt:0,fail:0,dmg:0,low:100,log:[],tips:{},v:6,up:{leg:0,acid:0,shell:0,jaw:0,brood:0,scent:0},clock:20,yer:{},on:0,rut:0,bl:[],gk:{},kay:0,kur:0,us:{},lv:{},ks:[],kz:0,kk:0,ag:0,gl:0,mf:0,dn:0,kr:0,bh:0,kis:0,kor:0,sd:0,gon:0,baris:0});
 const BEST='karinca.best'; // Oyun Salonu kartındaki rekor: biten görev sayısı
@@ -827,7 +827,7 @@ let raining=false;function rain(b){raining=b;if(rainG)rainG.gain.linearRampToVal
 let pend=0;const help={t:0,d:1e9,n:''};
 function next(){if(S.m===5&&!S.done){S.done=true;save();begin();win()}else begin()}
 let bitT=0;function bitti(m,o){const e=$('bit'),n=mNo(m),l=S.log[m];if(!n)return;e.children[0].textContent=`${n[0]}. Bölüm, ${n[1]}. görev tamamlandı`;e.children[1].textContent=MIS[m].t;e.children[2].innerHTML=`<span>Süre ${dur(l[0])}</span>${o>0?`<span class="o">+${o} onur</span>`:''}${haber?`<span class="o">Yeni rütben hazır</span>`:''}`;$('onr').classList.remove('on');e.hidden=true;void e.offsetWidth;e.hidden=false;clearTimeout(bitT);bitT=setTimeout(()=>e.hidden=true,3400)}
-function complete(w=1.5){const bm=S.m,bo=S.on;S.log[S.m]=[Math.round(S.mt),S.fail,Math.round(S.dmg),Math.round(S.low),Math.round(S.ft||0),S.tas||0];S.tas=S.mt=S.fail=S.dmg=S.ft=0;S.low=100;if(!S.tek||S.m>9||S.m===6)onur(20);bitti(bm,S.on-bo);S.m=NEXT[S.m];if(S.m===5)S.kz=1;S.n=0;S.st=0;run=false;chime(523,659,784,1047);pend=w;hud();save()}
+function complete(w=1.5){const bm=S.m,bo=S.on;S.log[S.m]=[Math.round(S.mt),S.fail,Math.round(S.dmg),Math.round(S.low),Math.round(S.ft||0),S.tas||0,Math.round(S.sog||0)];S.sog=S.tas=S.mt=S.fail=S.dmg=S.ft=0;S.low=100;if(!S.tek||S.m>9||S.m===6)onur(20);bitti(bm,S.on-bo);S.m=NEXT[S.m];if(S.m===5)S.kz=1;S.n=0;S.st=0;run=false;chime(523,659,784,1047);pend=w;hud();save()}
 let sonY=null;function dropLoad(){carry=null;held.clear();path=[]}
 function take(it){if(it.ev){it.p.copy(it.ev);it.g.position.copy(it.ev);it.ev=null}sonY=it;carry=it.type;it.off=9;it.g.visible=false;held.clear();held.add(new T.Mesh(foodG[it.type],foodM[it.type]));held.children[0].frustumCulled=false;path=[];pathOk=true;burst(it.p,TYPES[it.type].c,8,2);chime(660,880);jaw=1;toast(`${cap1(TYPES[it.type].n)} aldın, yuvaya götür.`,2.5);ev('take',it.type)}
 const cap1=s=>s[0].toLocaleUpperCase('tr')+s.slice(1);
@@ -854,7 +854,7 @@ const spOpen=()=>sp.rest>0||sp.stun>0;
 function spHit(k,from){const c=sp.c;w1.copy(from).sub(c.p);const weak=w1.dot(c.f)<(spOpen()?.35:-.3)*w1.length();sp.hp-=weak?k*2:k;sp.flash=1;hisIsabet(c.p,weak);sp.anger=8;
  if(weak){tone(330,.16,.2,'square',95);burst(w1.copy(c.p).addScaledVector(c.f,-2.5).addScaledVector(c.up,1.5),'#ff9a4a',14,6);sp.stg+=k>1?1:.5;if(sp.stg>=3&&!sp.did&&sp.hp>0){sp.did=true;sp.stun=1.6;sp.rest=sp.wind=sp.dash=sp.twice=0;sp.lcd=3;tone(820,.5,.2,'triangle',180);if(!S.tips.stun){S.tips.stun=1;toast('Sersemledi! Durmadan ısır.',2.5)}}}
  else tone(500,.12,.14,'square',180);hud();if(sp.hp<=0)killSp()}
-function spawnSp(near){sp.alive=true;sp.max=(boss()?SPH+10*S.up.acid:(S.m===4?[36,46,64,84,100,115]:S.m===20||S.m===40?[80,80,80,80,80,80]:S.m===30?[80,80,90,110,120,130]:[30,52,105,155,195,230])[S.rut]*yalniz())*(1-.12*ease());sp.hp=sp.max;spCalm();sp.lcd=2;sp.dead=0;sp.g.visible=true;sp.g.scale.setScalar(1);const p=near||sp.home;sp.c.up.copy(Y);sp.c.put(p.x,p.z);sp.goal.copy(sp.home);hud()}
+function spawnSp(near){sp.alive=true;sp.max=(boss()?SPH+10*S.up.acid:(S.m===4?[36,46,64,84,100,115]:S.m===20?[80,80,80,80,80,80]:S.m===40?[80,80,82,88,94,98]:S.m===30?[80,80,95,125,145,155]:[30,52,105,155,195,230])[S.rut]*yalniz())*(1-.12*ease());sp.hp=sp.max;spCalm();sp.lcd=2;sp.dead=0;sp.g.visible=true;sp.g.scale.setScalar(1);const p=near||sp.home;sp.c.up.copy(Y);sp.c.put(p.x,p.z);sp.goal.copy(sp.home);hud()}
 function killSp(){sp.alive=false;sp.dead=0;his.agir=.45;titre([20,40,30]);S.food+=10;burst(sp.c.p,'#dcff3c',30,7);tone(200,.7,.25,'sawtooth',50);toast('Örümcek yenildi!',3);onur(30,'sp');zafer();ev('spider');hud()}
 
 /* ---------- Yuvaya girip çıkma, kraliçe, larvalar ---------- */
@@ -1116,7 +1116,7 @@ function spider(dt){const c=sp.c;sp.cd-=dt;sp.flash=max(0,sp.flash-dt*5);sp.ange
  let v1=0;if(w0.length()>.5&&!still){w0.normalize();if(!(sp.dash>0||sp.wind>0&&sp.wind<=.3))c.f.lerp(w0,min(1,dt*4));c.f.addScaledVector(c.up,-c.f.dot(c.up));if(c.f.lengthSq()<.01)c.f.crossVectors(c.up,w0);c.f.normalize();
   if(!(sp.ch&&D<(sp.dash>0?2.6:4.6))&&(!(hypot(c.p.x,c.p.z)<21&&c.p.x*c.f.x+c.p.z*c.f.z<0)||!sp.ch&&!(sp.dash>0)&&(sinirDis(c,sp.goal,38),0))){v1=sp.wind>0?0:sp.dash>0?27:v0*yavas(DUSMAN.sp);if(v1)c.walk(c.f.clone(),v1*dt)}}
  if(!sp.ch){sp.st=(sp.st||0)+dt;if(sp.st>14){sp.st=0;sp.goal.copy(sp.home)}}
- if(sp.ch&&!still&&!(sp.wind>0)&&!(safeT>0)&&D<5.6&&sp.cd<=0&&w0.copy(P.p).sub(c.p).dot(c.f)>-.2*D){sp.cd=1.5;sp.lunge=1;hit((sp.dash>0?28:15)*(boss()?.65:S.m===4||S.m===20?.7:S.m===40?.6:1),'Örümcek seni yakaladı.');hiss(700,.25,.5)}
+ if(sp.ch&&!still&&!(sp.wind>0)&&!(safeT>0)&&D<5.6&&sp.cd<=0&&w0.copy(P.p).sub(c.p).dot(c.f)>-.2*D){sp.cd=1.5;sp.lunge=1;hit((sp.dash>0?28:15)*(boss()?.65:S.m===4||S.m===20?.7:S.m===40?.65:1),'Örümcek seni yakaladı.');hiss(700,.25,.5)}
  sp.lunge=max(0,(sp.lunge||0)-dt*3);sp.t+=v1*dt*1.1;c.lag.slerp(rq.identity(),1-exp(-6*dt))}
 let berryMid=0;
 function berryStep(dt){const b=berry;if(S.m===4&&S.st===2&&run&&b.state===0&&b.p.distanceTo(P.p)<14){b.state=1;berryMid=0;toast(`${min(S.colony,14)} işçi geldi. Çileğin yanından ayrılma!`,4);chime(392,523,659)}
@@ -1703,7 +1703,7 @@ function kurStep(dt){const k=kur;k.isi=max(0,k.isi-dt*4);if(k.s===0){if(!k.n||!k
  k.t-=dt;
  if(k.s===1&&k.t<=0){if(k.n<2){if(!kurGor()||P.p.distanceTo(k.p)>42)kurDal();else k.t=.6;return}k.s=2;k.t=1.7;tone(180,.5,.16,'sawtooth',420)}
  else if(k.s===2){if(!kurGor()||P.p.distanceTo(k.p)>46){kurDal();return}if(k.t>k.kl){k.ada=P.sal?0:adaNo(P.p);k.h.set(P.p.x+(P.sal?salV.x*.15:0),P.p.y-P.r+.12,P.p.z+(P.sal?salV.z*.15:0))}if(k.t<=0){k.s=3;k.t=.16;hiss(1800,.2,.5,2);tone(700,.12,.25,'square',200)}}
- else if(k.s===3&&k.t<=0){const D=hypot(P.p.x-k.h.x,P.p.z-k.h.z);shake=max(shake,.35);burst(k.h,k.ada?'#9cc45a':'#cfeee2',18,6);if(D<3.1&&abs(P.p.y-k.h.y)<5){if(P.sal)salV.add(w0.set(P.p.x-k.p.x,0,P.p.z-k.p.z).setLength(9));k.s=5;k.t=.35;hit(14,'Kurbağa diliyle vurdu.');ev('dil')}else{ev('dilbos');if(k.ada){k.s=4;k.t=2.2;if(!S.tips.dil){S.tips.dil=1;toast('Dili yaprağa yapıştı. Isır!',2.2,'',true)}}else{k.s=5;k.t=.35}}}
+ else if(k.s===3&&k.t<=0){const D=hypot(P.p.x-k.h.x,P.p.z-k.h.z);shake=max(shake,.35);burst(k.h,k.ada?'#9cc45a':'#cfeee2',18,6);if(D<3.1&&abs(P.p.y-k.h.y)<5){if(P.sal)salV.add(w0.set(P.p.x-k.p.x,0,P.p.z-k.p.z).setLength(9));k.s=5;k.t=.35;hit(S.m===31?18:14,'Kurbağa diliyle vurdu.');ev('dil')}else{ev('dilbos');if(k.ada){k.s=4;k.t=2.2;if(!S.tips.dil){S.tips.dil=1;toast('Dili yaprağa yapıştı. Isır!',2.2,'',true)}}else{k.s=5;k.t=.35}}}
  else if(k.s===4&&k.t<=0){k.s=5;k.t=.35}
  else if(k.s===5&&k.t<=0)kurDal();
  else if(k.s===6&&k.t<=0){k.s=0;k.t=k.uz?70:kurAra();k.uz=0}}
@@ -1852,9 +1852,9 @@ function mutIc(dt){const x=P.p.x-MX,z=P.p.z-MZ,yer=P.p.y<MY+2.4&&!P.air&&!P.ip;
  if(mut.sup){mut.sx+=mut.sd*(mut.sup===1?0:25)*dt;if(mut.sup===1){if((mut.st-=dt)<0){mut.sup=2;hiss(900,1,.5,1)}}else{if(R()<dt*8)hiss(1200+R()*500,.16,.22,1);if(yer&&!mutSiper()&&abs(x-mut.sx)<4&&abs(z-mut.sz)<14&&!(safeT>0)){hit(9,'Süpürge seni savurdu.');if(mutfakta()){P.air=true;airT=.2;P.vel.set(mut.sd*17,9,0);safeT=.8}ev('supurge')}if(abs(mut.sx)>84)mut.sup=0}return}
  if(!mut.on){mut.s=0;return}
  if(mut.s===0){if((mut.a-=dt)>0)return;const gor=!mutSiper();if(!Q[S.m]&&R()<.25){mut.sup=1;mut.st=1.5;mut.sd=x>0?-1:1;mut.sx=-mut.sd*80;mut.sz=clamp(z,-50,72);if(mut.sz<8&&mut.sz>-56)mut.sz=26;return}
-  let X0=gor?x+mdir.x*speed*.5:R()*70-40,Z0=gor?z+mdir.z*speed*.5:14+R()*56;X0=clamp(X0,-74,34);if(Z0<16&&X0>-70&&X0<14)Z0=max(Z0,X0<-34?14:16);Z0=clamp(Z0,-52,70);mut.p.set(MX+X0,MY,MZ+Z0);mut.r=gor?Math.atan2(mdir.x||P.f.x,mdir.z||P.f.z)+PI/2+R()-.5:R()*7;mut.yan*=-1;mut.s=1;mut.a=mut.sure;tone(46,.5,.3,'sine',36);return}
+  let X0=gor?x+mdir.x*speed*.5:R()*70-40,Z0=gor?z+mdir.z*speed*.5:14+R()*56;X0=clamp(X0,-74,34);if(Z0<16&&X0>-70&&X0<14)Z0=max(Z0,X0<-34?14:16);Z0=clamp(Z0,-52,70);mut.p.set(MX+X0,MY,MZ+Z0);mut.r=gor?Math.atan2(mdir.x||P.f.x,mdir.z||P.f.z)+PI/2+R()-.5:R()*7;mut.yan*=-1;mut.s=1;mut.a=mut.sure*(S.m===32?.86:1);tone(46,.5,.3,'sine',36);return}
  mut.a-=dt;if(mut.s===1&&mut.a<=0){mut.s=2;mut.a=.9;tone(52,.3,.6,'sine',30);hiss(180,.4,.7,1);shake=max(shake,.9*clamp(1.3-mut.p.distanceTo(P.p)/70));burst(mut.p,'#d8c9a8',24,8);const X1=P.p.x-mut.p.x,Z1=P.p.z-mut.p.z,c=cos(mut.r),s=sin(mut.r),a=X1*c-Z1*s,b=X1*s+Z1*c;if(P.p.y<MY+7&&!P.ip&&!mutSiper()&&hypot(a/(TAB[0]+.6),b/(TAB[1]+.6))<1){yukDus();hit(24,'Terlik seni ezdi.');ev('ayak')}else ev('ayakbos')}
- else if(mut.s===2&&mut.a<=0){mut.s=0;mut.a=Q[S.m]?.7:.9+R()*.8}}
+ else if(mut.s===2&&mut.a<=0){mut.s=0;mut.a=Q[S.m]?.5:.9+R()*.8}}
 function mutStep(dt){if(!mutAcik())return;if(mutfakta()){mutIc(dt);if(mutfakta())yolcuStep(dt);return}if(!S.yer.mutfak&&P.p.x>140&&P.p.z>-80&&P.p.z<70&&!inside(P.p)){S.yer.mutfak=1;chime(262,330,392,523);toast('Teras. Taşların arasındaki yol evin kapısına gider.',4.5,'',true);hud();save()}}
 function mutKur(){mut.on=0;mut.k=0;mut.s=0;mut.sup=0;P.ip=0;P.tz=0;mut.sure=1.6;mutYolcu(false);mutYigin(0);for(const i of items)if(i.ev){i.p.copy(i.ev);i.g.position.copy(i.ev);i.ev=null}}
 const HL=[C(0x8fa8e8),C(0xfff0d8)],SL=[C(0xa8c0ff),C(0xffdca8)],FL=[C(0x0e1626),C(0xb79a72)],AYV=v(-.35,.62,-.7).normalize(),LAV=v(-.12,.97,.2).normalize();
@@ -1942,7 +1942,7 @@ function buzStep(dt){if(!BUZ.on)return;const b=buzda()&&!P.air;if(!b){if(!P.air)
  else BUZ.cat=max(0,BUZ.cat-dt*.45)}
 function donStep(dt){if(!don.soguk&&S.dn&&S.m===5)don.hedef=.45*nightK;else if(!don.soguk&&!Q[S.m])don.hedef=0;don.k+=clamp(don.hedef-don.k,-dt*.25,dt*.25);buzStep(dt);
  if(!don.soguk){don.us=max(0,don.us-dt*.3);return}const s=sicakta();don.us=clamp(don.us+(s?-don.isin:don.hiz)*dt);
- if(s&&don.us<=0)don.usudu=false;if(don.us>=1&&!s){if(!don.usudu){don.usudu=true;tone(220,.6,.2,'triangle',90);if(!S.tips.don){S.tips.don=1;toast('Donuyorsun! Turuncu ışıklı bir yere gir.',3.5,'',true)}ev('usudu')}if(hp>18){hp=max(18,hp-2.2*dt);S.low=min(S.low,hp);sinceHurt=min(sinceHurt,3)}}
+ if(s&&don.us<=0)don.usudu=false;if(don.us>=1&&!s){if(!don.usudu){don.usudu=true;tone(220,.6,.2,'triangle',90);if(!S.tips.don){S.tips.don=1;toast('Donuyorsun! Turuncu ışıklı bir yere gir.',3.5,'',true)}ev('usudu')}if(hp>18){const e=hp;hp=max(18,hp-2.2*dt);S.sog=(S.sog||0)+e-hp;S.low=min(S.low,hp);sinceHurt=min(sinceHurt,3)}}
  for(const u of usy)if(u.d===2&&(u.t+=dt)>9&&u.p.distanceTo(P.p)>34)u.d=0}
 /* Hedefe giderken buzun ortasından dolaşılır */
 function buzYol(t){if(segD(P.p,t.p,BUZ.oz.x,BUZ.oz.z)>BUZ.ic+2.5||hypot(t.p.x-BUZ.oz.x,t.p.z-BUZ.oz.z)<BUZ.ic)return t;const dx=t.p.x-P.p.x,dz=t.p.z-P.p.z,L=hypot(dx,dz),k=clamp(((BUZ.oz.x-P.p.x)*dx+(BUZ.oz.z-P.p.z)*dz)/(L*L));let nx=P.p.x+dx*k-BUZ.oz.x,nz=P.p.z+dz*k-BUZ.oz.z;const l=hypot(nx,nz);if(l<.5){nx=-dz/L;nz=dx/L}else{nx/=l;nz/=l}return{p:w0.set(BUZ.oz.x+nx*(BUZ.ic+4),WATER+1.5,BUZ.oz.z+nz*(BUZ.ic+4)),n:t.n}}
@@ -2497,7 +2497,7 @@ let gz=0,gzT=0,gzB=0;
 const kzT=(ad,n)=>{const g=kizilG(ad);if(!g||!g.sag.length)return null;if(inside(P.p))return outT(P.p,'');const q=g.sag.reduce((a,b)=>a.c.p.distanceTo(P.p)<b.c.p.distanceTo(P.p)?a:b);return{p:q.c.p,n,foe:g.hal==='saldir'}};
 const kzP=ad=>{const g=kizilG(ad);return g&&g.sag.length?g.sag.reduce((a,q)=>a.add(q.c.p),v()).multiplyScalar(1/g.sag.length):null};
 // Kalabalık bölüğe kalabalık düşman: bölükte dördü geçen her karınca için bir savaşçı, en çok üç
-const ek=(...L)=>[...L,...Array(clamp(S.bl.filter(b=>!BT[b.t].sifa).length-4,0,3)).fill('savasci')];
+const ek=(...L)=>[...L,...Array(clamp(S.bl.filter(b=>!BT[b.t].sifa).length-4,0,S.m===25?5:3)).fill('savasci')]; // 15. görevde büyük bölüğe karşı iki Kızıl daha
 const kizilD=(T1,x,z,o={})=>{kizilKur('dalga',T1,x,z,{gor:24,kac:[112,30],...o});kizilYuru('dalga',KB.x,KB.z)},SV='savasci';
 Object.assign(Q,{21:[
  {o:'Çileğin eski yerini kokla',on:'kokla',go(){isik.position.copy(berry.home).setY(height(berry.home.x,berry.home.z)+2);isik.visible=true;say(['Boncuk','Çilek buradaydı. O kırmızı koku hâlâ yerde.'])},t:()=>outT(isik.position,'Yabancı koku'),
@@ -2567,17 +2567,18 @@ const KY=YUVA.kizil,KIR=USY.kizil.p,girisi=()=>S.kor===1?'gizli':'top',girT=()=>
  kizT=(q,n,k)=>kizilda()?kway(q,n,k):girT(),KFT=(n='Kızıl Kraliçe')=>kizT(w1.copy(KY.KF).setY(KY.KF.y+3),n,'kralice'),
  kizIcT=(ad,n)=>{const g=kizilG(ad);if(!g||!g.sag.length||!kizilda())return null;const q=g.sag.reduce((a,b)=>a.c.p.distanceTo(P.p)<b.c.p.distanceTo(P.p)?a:b).c.p;return gorus(P.p,q)?{p:q,n,foe:1}:kway(q,n,Object.keys(KY.oda).reduce((a,b)=>KY.oda[a].distanceTo(q)<KY.oda[b].distanceTo(q)?a:b))},
  acK=()=>{const n=girisi()==='gizli'?2:1;if(!(S.kk&n))kapiAc(S.kk|n)},PAY=20,pay=()=>min(PAY,S.food);
+const onc=()=>S.bl.length>7?'oncu':SV; // büyük bölüğe karşı savaşçılardan biri Öncü olur
 Object.assign(Q,{25:[
  {o:'Bölüğünü sınır taşlarına götür',go(){birlik();near(topal,SINIR.x+7,SINIR.z+6);say(['Topal','Tünelleri kapanmadan karşılarına çıkalım. Sınır taşlarındayım.'],['Kraliçe','Bölüğünü al. Bu kapıyı kapatmadan kışa giremeyiz.'])},t:()=>outT(w0.copy(SINIR).setY(SINIR.y+3),'Sınır taşları'),
   tick(dt){bekler();face(topal,P.p,dt);if(yanda(SINIR,14)){if(usSv('kizil'))S.st++;prog()}}},
  {o:'Çatlak toprakta karakol kur',on:'karakol',go(){say(['Topal','Kraliçe malzemeyi yolladı. Yuvadan uzakta sığınacak bir yer gerek.'])},t:()=>outT(w0.copy(KIR).setY(KIR.y+3),'Karakol yeri'),
   tick(){bekler();if(usSv('kizil'))prog()},act(){return!usSv('kizil')&&yanda(KIR,10)&&['Karakolu kur',()=>usYap('kizil',true)]}},
  {get o(){return S.kor===1?'Kor’un peşinden git':'Ana kapının nöbetçilerini yen'},go(){gz=0;if(S.kor===1){near(kor,KIR.x-9,KIR.z+4);if(!kizilG('dere'))kizilKur('dere',ek(SV,SV),-222,40,{gor:24});say(['Kor','Ana kapıda bekleyen çok. Kuru derede bir giriş daha var, gel.'])}
-   else{if(!kizilG('kapi'))kizilKur('kapi',ek('muhafiz','tukurucu',SV,SV),TEPE.x+9,TEPE.z+3,{gor:26});say(['Topal','Tek yol tepenin üstündeki ana kapı. Nöbetçileri var.'],['Boncuk','Kalkanlıyı yandan ısırırız. Yaparız.'])}},
+   else{if(!kizilG('kapi'))kizilKur('kapi',ek('muhafiz','tukurucu',onc(),SV),TEPE.x+9,TEPE.z+3,{gor:26});say(['Topal','Tek yol tepenin üstündeki ana kapı. Nöbetçileri var.'],['Boncuk','Kalkanlıyı yandan ısırırız. Yaparız.'])}},
   t:()=>S.kor===1?kizilG('dere')?.hal==='saldir'?kzT('dere','Kızıllar'):outT(w0.copy(kor.c.p).setY(kor.c.p.y+2),'Kor'):kzT('kapi','Kızıllar'),
   tick(dt){bekler();if(S.kor!==1){if(!kizilG('kapi'))prog();return}if(kizilG('dere')?.hal==='saldir'){face(kor,P.p,dt);return}const g=KAPI.gizli.p;if(lead(kor,[[-222,38],[g.x-7,g.z+7]],13,26,dt)){face(kor,P.p,dt);if(yanda(g,20))prog()}}},
  {get o(){return S.kor===1?'Gizli girişten içeri gir':'Kızıl yuvaya gir'},on:'kizilgir',go(){acK();if(S.kor===1){const g=KAPI.gizli.p;near(kor,g.x-7,g.z+7)}bolIceri(true);say(S.kor===1?['Kor','Taşı ittim. Benim yüzümü görmesinler, burada beklerim.']:['Topal','Yol açık. İçeride yayılmayın, birbirinizi görün.'])},t:girT,tick(dt){bekler();if(S.kor===1)face(kor,P.p,dt)}},
- {o:'Kızıl Kraliçe’nin odasını bul',go(){acK();gz=0;bolIceri(true);if(S.kor!==1&&!kizilG('nob'))kizilIc('nob',ek(SV,SV),'alt','alt');say(['Boncuk','Ambarları bomboş. Buraya hiç yiyecek girmemiş.'])},
+ {o:'Kızıl Kraliçe’nin odasını bul',go(){acK();gz=0;bolIceri(true);if(S.kor!==1&&!kizilG('nob'))kizilIc('nob',ek(onc(),SV),'alt','alt');say(['Boncuk','Ambarları bomboş. Buraya hiç yiyecek girmemiş.'])},
   t:()=>{const k=kizIcT('nob','Kızıllar');return k&&k.foe?k:KFT('Derin oda')},
   tick(){bekler();if(!kizilda())return;if(!gz&&kizSu()){gz=1;say(['Boncuk','Sel burayı da basmış. Bütün alt kat su içinde.'])}const g=kizilG('nob');if(P.p.distanceTo(KY.KF)<19&&gorus(P.p,w0.copy(KY.KF).setY(KY.KF.y+3))&&(!g||g.hal!=='saldir')){kizilSil('nob');prog()}}},
  {o:'Kızıl Kraliçe’yle konuş',go(){acK();bolIceri(true);say(['Boncuk','Asker yok. Yalnız larvalar var, hepsi aç.'],['Kızıl Kraliçe','Ben de kışı düşünüyorum. Senin kraliçen gibi.'])},t:()=>KFT(),tick:bekler,
@@ -2638,7 +2639,7 @@ Object.assign(Q,{31:[
  {o:'İkinci nilüferin nektarını topla',go(){glS(1,1);say(['Boncuk','Suda iki göz gördüm. Bize bakıyordu...'])},t:()=>cicT(1,'Nilüfer'),tick:salT,act:()=>cicek(1)},
  {o:'Uzaktaki son nilüfere çık',go(){glS(1,1);say(['Boncuk','Sonuncusu en büyüğü. Ama su orada çok sessiz.'])},t:()=>cicT(2,'Son nilüfer'),tick(dt){salT(dt);if(!P.air&&adaNo(P.p)===3)prog()}},
  {o:'Kurbağanın dilini üç kez ısır',n:3,on:'dilisir',foe:1,go(){glS(1,2);kurD=S.dmg;kurV=0;say(['Boncuk','Kurbağa! Halkadan kaç!'],['Boncuk','Dili yaprağa yapışınca ısır!'])},t:()=>{const a=adaNo(P.p);if(inside(P.p)||!a||a===9)return cicT(2,'Son nilüfer');if(kur.s===4)return{p:w0.copy(kur.h).add(v(0,1.5,0)),n:'Dili ısır',foe:1};return kur.s>0&&kur.s<6?{p:w0.copy(kur.p).add(v(0,6,0)),n:'Kurbağa',foe:1}:null},
-  tick(dt){salT(dt);if(S.dmg>kurD+1){kurD=S.dmg;if(++kurV===2)toast('Halka kırmızı olunca yana koş.',3,'',1)}kur.kl=min(1.1,.8-.07*S.n+.08*kurV)}},
+  tick(dt){salT(dt);if(S.dmg>kurD+1){kurD=S.dmg;if(++kurV===2)toast('Halka kırmızı olunca yana koş.',3,'',1)}kur.kl=min(1.1,.7-.07*S.n+.08*kurV)}},
  {o:'Son nektarı al',on:'take',type:'nektar',go(){glS(1);const t=items.filter(o=>o.type==='nektar').sort((a,b)=>a.p.distanceTo(GLY.cicek[2])-b.p.distanceTo(GLY.cicek[2]))[0];if(t){t.off=0;t.g.visible=true}say(['Boncuk','Pes etti, daldı! Nektarı al, bu damla Kraliçe’ye.'])},t:()=>cicT(2,'Nektar'),tick:salT},
  {o:'Nektarı yuvaya götür',on:'deliver',keep:'nektar',back:7,lost(){toast('Nektar düştü. Çiçekte bir damla daha var.',3)},go(){glS(1,1);say(['Boncuk','Bak, uzaktan bakıyor. Bir daha dilini uzatmaz.'])},t:mouth,tick:salT}]});
 /* ---------- 18. görev: Taş ev ----------
@@ -2665,7 +2666,7 @@ Object.assign(Q,{32:[
    Dövüş yok, düşman soğuk. Dört üşüyen işçi sırayla bulunur ve en yakın sıcak yere ya da yuvaya bırakılır.
    donKur her aşamada yeniden kurulur; dolma hızı (don.hiz) görev ilerledikçe artar. Bitince S.dn=1: serbest gecelerde hafif kırağı. */
 let dnU=0;
-const dnS=(k,sn,soguk=true)=>{donKur(k,soguk);don.hiz=1/sn;dnU=0;sp.alive=false;sp.g.visible=false},
+const dnS=(k,sn,soguk=true)=>{donKur(k,soguk);don.hiz=1/(sn*.8);dnU=0;sp.alive=false;sp.g.visible=false},
  dnT=()=>{bekler();if(don.us<.3)dnU=0;else if(don.us>.72&&!dnU&&!sicakta()){dnU=1;toast(`Üşüyorsun! En yakın sıcak yer: ${sicakYer().n.toLocaleLowerCase('tr')}.`,3,'',true)}},
  dnBul=(i,o,k,sn,...soz)=>({o,on:'isci',go(){dnS(k,sn);if(carry!=='isci'){sirtta=-1;usuyen(i,1)}say(...soz)},t:()=>outT(w0.copy(usy[i].p).add(v(0,2.5,0)),'Üşüyen işçi'),tick:dnT}),
  dnGot=(i,k,sn,...soz)=>({o:i===3?'Don bastırmadan onu yuvaya yetiştir':i%2?'İşçiyi yuvaya taşı':'İşçiyi sıcak bir yere götür',yuva:i%2,on:'isindi',keep:'isci',back:2*i+1,hold:1,lost(){toast('İşçi soğukta kaldı. Ona geri dön.',3,'',true)},go(){dnS(k,sn);say(...soz)},t(){if(i%2)return mouth();const s=sicakYer();return outT(w0.copy(s.p).add(v(0,3,0)),s.n)},tick:dnT,
@@ -2723,7 +2724,7 @@ const KTO=[[15,11],[-16,9]],TOPY=[[0,-11],[-16,-22],[-34,-16],[-54,-24],[-78,-22
  ktM=KTO.map(()=>{const g=new T.Group();for(let i=0;i<4;i++){const m=new T.Mesh(foodG.seed,foodM.seed);m.position.set([-.7,.7,0,.1][i],i===3?1:.4,[0,.1,1,.4][i]);m.rotation.y=i*1.3;m.castShadow=true;g.add(m)}g.scale.setScalar(1.35);g.visible=false;scene.add(g);return g});
 foodG.topal=antGeo('topal',1).clone().scale(.5,.5,.5).rotateZ(.5);foodM.topal=foodM.isci;
 let izY=0,yigK=0,isK=0;const ATES=SICAK.find(s=>s.tur==='ates'),TOPK=[[-72,-13],[-84,-14],[-78,-22]];
-const kpS=(t,kapi,soguk)=>{karKur(1,.7+.3*t,kar.k<.4);tipi(t);ruzYon(1,.35);S.kr=1;sp.alive=false;sp.g.visible=false;kapiOr(kapi,.25+.15*kapi);donKur(soguk?.8:.4,!!soguk);don.hiz=1/(soguk||99);dnU=0;for(const m of kum0)m.visible=false;
+const kpS=(t,kapi,soguk)=>{karKur(1,.7+.3*t,kar.k<.4);tipi(t);ruzYon(1,.35);S.kr=1;sp.alive=false;sp.g.visible=false;kapiOr(kapi,.25+.15*kapi);donKur(soguk?.8:.4,!!soguk);don.hiz=1/(soguk?soguk*.8:99);dnU=0;for(const m of kum0)m.visible=false;
   ktM.forEach((g,i)=>{const[x,z]=KTO[i];g.position.set(x,height(x,z)+.1,z);g.visible=S.st===1||S.st>6})},
  kpAl=i=>{const[x,z]=KTO[i];return!carry&&yanda(v(x,0,z),5.5)&&['Tohumu al',()=>grab('seed','Yuvanın ağzına götür.')]},
  kpT=(i,n='Tohum yığını')=>{const[x,z]=KTO[i];return outT(w0.set(x,height(x,z)+3,z),n)},
@@ -2883,7 +2884,7 @@ $('sens').onclick=e=>{const i=[...$('sens').children].indexOf(e.target);if(i<0)r
 try{const k=localStorage.getItem('karinca-bakis');if(k!==null&&$('sens').children[+k])setSens(+k)}catch(e){}
 const dur=t=>t<60?`${t} sn`:`${t/60|0} dk ${t%60} sn`;
 const errs=[];addEventListener('error',e=>errs.length<3&&errs.push(String(e.message).slice(0,120)));addEventListener('unhandledrejection',e=>errs.length<3&&errs.push(String(e.reason?.message||e.reason).slice(0,120)));
-const report=()=>[`Karınca test sonucu (sürüm ${VER}, ${PHONE?'telefon':'bilgisayar'}, ${/github\.io$/.test(location.hostname)?'salon':'bağlantı'})`,...ORDER.filter(i=>S.log[i]).map(i=>`${ORDER.indexOf(i)+1}. ${MIS[i].t}: ${dur(S.log[i][0])}, ${S.log[i][1]} bayılma${S.log[i].length>2?`, ${S.log[i][2]} hasar, en düşük can ${S.log[i][3]}`:''}${S.log[i][4]?`, dövüş ${dur(S.log[i][4])}`:''}${S.log[i][5]?`, ${S.log[i][5]} su taşması`:''}`),...(MIS[S.m]&&S.m!==5&&(S.st||S.mt>1)?[`Sürüyor: ${ORDER.indexOf(S.m)+1}. ${MIS[S.m].t}${Q[S.m]?`, aşama ${S.st+1}`:''}, ${dur(Math.round(S.mt))}, ${S.fail} bayılma, ${Math.round(S.dmg)} hasar, en düşük can ${Math.round(S.low)}${S.ft>=1?`, dövüş ${dur(Math.round(S.ft))}`:''}${S.tas?`, ${S.tas} su taşması`:''}`]:[]),...(kizilAcik()&&S.yer.kizil?[`Kızıl topraklar: karakol seviye ${usSv('kizil')}`]:[]),...(mutAcik()&&S.yer.mutfak?[`Mutfak: karakol seviye ${usSv('mutfak')}`]:[]),...(goletAcik()&&S.yer.golet?[`Gölet kıyısı: karakol seviye ${usSv('golet')}`]:[]),...(agacAcik()&&S.yer.agac?[`Yaşlı ağaç: karakol seviye ${usSv('agac')}`]:[]),...(S.kor?[`Seçim: Kor ${S.kor===1?'yuvaya taşındı':'bırakıldı'}${S.baris?`, Kızıllar ${S.baris===1?'sürüldü':'ile barış yapıldı'}`:''}`]:[]),`Koloni: ${S.colony} karınca, ${S.food} yiyecek, geliştirme ${Object.values(S.up).join('-')}`,`Rütbe: ${rutYaz()}, türler ${Object.keys(YUK).filter(t=>lvl(t).some(Boolean)).map(t=>BT[t].n+' '+lvl(t).join('-')).join(', ')||'yükseltme yok'}, bölük ${S.bl.length} (${S.bl.map(b=>BT[b.t].n).join(', ')||'boş'})${S.ks.length?`, kışla ${S.ks.map(b=>BT[b.t].n).join(', ')}`:''}, ${S.kay} kayıp, ${S.kur} kurtarılan yaralı`,`Hız: ${fps?Math.round(fps):'?'} kare/sn, çözünürlük x${pxr.toFixed(2)}${hi===1?', yüksek kalite':''}`,`Ekran: ${innerWidth}x${innerHeight}`,`Hatalar: ${errs.join(' | ')||'yok'}`].join('\n');
+const report=()=>[`Karınca test sonucu (sürüm ${VER}, ${PHONE?'telefon':'bilgisayar'}, ${/github\.io$/.test(location.hostname)?'salon':'bağlantı'})`,...ORDER.filter(i=>S.log[i]).map(i=>`${ORDER.indexOf(i)+1}. ${MIS[i].t}: ${dur(S.log[i][0])}, ${S.log[i][1]} bayılma${S.log[i].length>2?`, ${S.log[i][2]} hasar, en düşük can ${S.log[i][3]}`:''}${S.log[i][4]?`, dövüş ${dur(S.log[i][4])}`:''}${S.log[i][5]?`, ${S.log[i][5]} su taşması`:''}${S.log[i][6]?`, soğuktan ${S.log[i][6]}`:''}`),...(MIS[S.m]&&S.m!==5&&(S.st||S.mt>1)?[`Sürüyor: ${ORDER.indexOf(S.m)+1}. ${MIS[S.m].t}${Q[S.m]?`, aşama ${S.st+1}`:''}, ${dur(Math.round(S.mt))}, ${S.fail} bayılma, ${Math.round(S.dmg)} hasar, en düşük can ${Math.round(S.low)}${S.ft>=1?`, dövüş ${dur(Math.round(S.ft))}`:''}${S.tas?`, ${S.tas} su taşması`:''}${S.sog>=1?`, soğuktan ${Math.round(S.sog)}`:''}`]:[]),...(kizilAcik()&&S.yer.kizil?[`Kızıl topraklar: karakol seviye ${usSv('kizil')}`]:[]),...(mutAcik()&&S.yer.mutfak?[`Mutfak: karakol seviye ${usSv('mutfak')}`]:[]),...(goletAcik()&&S.yer.golet?[`Gölet kıyısı: karakol seviye ${usSv('golet')}`]:[]),...(agacAcik()&&S.yer.agac?[`Yaşlı ağaç: karakol seviye ${usSv('agac')}`]:[]),...(S.kor?[`Seçim: Kor ${S.kor===1?'yuvaya taşındı':'bırakıldı'}${S.baris?`, Kızıllar ${S.baris===1?'sürüldü':'ile barış yapıldı'}`:''}`]:[]),`Koloni: ${S.colony} karınca, ${S.food} yiyecek, geliştirme ${Object.values(S.up).join('-')}`,`Rütbe: ${rutYaz()}, türler ${Object.keys(YUK).filter(t=>lvl(t).some(Boolean)).map(t=>BT[t].n+' '+lvl(t).join('-')).join(', ')||'yükseltme yok'}, bölük ${S.bl.length} (${S.bl.map(b=>BT[b.t].n).join(', ')||'boş'})${S.ks.length?`, kışla ${S.ks.map(b=>BT[b.t].n).join(', ')}`:''}, ${S.kay} kayıp, ${S.kur} kurtarılan yaralı`,`Hız: ${fps?Math.round(fps):'?'} kare/sn, çözünürlük x${pxr.toFixed(2)}${hi===1?', yüksek kalite':''}`,`Ekran: ${innerWidth}x${innerHeight}`,`Hatalar: ${errs.join(' | ')||'yok'}`].join('\n');
 $('copy').onclick=async()=>{const t=report();try{await navigator.clipboard.writeText(t);$('copy').textContent='Kopyalandı'}catch(e){$('rap').hidden=false;$('rap').textContent=t;$('copy').textContent='Metni seçip kopyala';$('rap').scrollIntoView({block:'center'})}};
 $('ps').onclick=$('ps2').onclick=()=>pause();$('hb').onclick=$('hb2').onclick=openMap;$('hd').onclick=closeMap;$('hg').onclick=()=>{const h={b:'kizil',a:'agac',d:'golet',c:'mutfak'}[mapR]||'yuva';closeMap();gec(h)};$('hr').querySelector('.geri').onclick=closeMap;
 const setMute=b=>{muted=b;$('snd').setAttribute('aria-checked',!b);if(master)master.gain.value=b?0:.55};

@@ -3,6 +3,14 @@
 Sürüm kodu `ANA.ÖZELLİK.DÜZELTME` biçimindedir. Yeni özellik ortadaki, denge ve hata düzeltmesi sondaki sayıyı artırır. 1.0.0 tamamlanmış oyundur.
 Kod, `index.html` içindeki `VER` ile Oyun Salonu'ndaki `surumler.json` değerinde aynı olmalıdır.
 
+## 0.38.1 (2026-12-25)
+- Denge: hikâyenin ikinci yarısı telefonda fazla kolaydı (15-22. görevlerde toplam 100 hasar), tehlikeli yerler biraz sertleşti.
+- Kızıl yuva: büyük bölüğe karşı iki Kızıl daha gelir, bölükte sekiz ve üstü karınca varsa ana kapıda ve alt katta birer Öncü bekler.
+- Yaşlı ağaç ve Dolu depo: örümceklerin canı yüksek rütbelerde arttı, Dolu depo'da vuruşu biraz güçlendi.
+- Gölet kıyısı: kurbağa nişanını daha geç kilitler, dili daha çok acıtır. Taş ev: terlik daha çabuk iner. İlk don ve Kapıyı kapat: soğuk beşte bir oranında daha hızlı üşütür.
+- İlk 14 görev, Kanatlar ve serbest bahçe değişmedi.
+- Test sonucunda soğuğun aldığı can ayrı yazılır.
+
 ## 0.38.0 (2026-12-25)
 - İç içe geçme giderildi. Karıncalar, Kızıllar, örümcek, yer böceği ve oyuncu artık birbirinin içinden yürümez; yakın dövüşte yalnızca kısa temaslar kalır. Dostların sana yol verir, düşman seni durdurur, atılınca aralarından geçersin.
 - Karıncalar önlerindeki yüzeye yatar, burunları taşa ve duvara girmez. Tünellerde gidiş ve dönüş ayrı şeritten yürür, dar saplarda bölük tek sıra olur. Kendi çenen ve yükün de duvara girmez.
