@@ -15,7 +15,7 @@ function audioCue(freq,length=.08,type='sine',vol=.04){
 }
 function updateSound(){ $('sound').classList.toggle('off',!sound);$('sound').setAttribute('aria-label',sound?'Sesi kapat':'Sesi aç');$('sound').setAttribute('aria-pressed',String(sound)); }
 $('sound').onclick=()=>{sound=!sound;store.set('sound',sound?'1':'0');updateSound();};updateSound();
-$('fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if($('app').requestFullscreen)await $('app').requestFullscreen();else message('Bu tarayıcı tam ekranı desteklemiyor.');}catch{message('Tam ekran açılamadı.');}};
+$('fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if($('app').requestFullscreen)await $('app').requestFullscreen();else if(window.parent!==window)window.parent.postMessage({type:'hub:fullscreen'},location.origin==='null'?'*':location.origin);else message('Bu tarayıcı tam ekranı desteklemiyor.');}catch{message('Tam ekran açılamadı.');}};
 function message(text){$('message').textContent=text;messageUntil=visualTime+2;}
 function updateHud(){ $('score').textContent=game.score;$('best').textContent=best;$('multiplier').textContent='×'+game.multiplier;peak=Math.max(peak,game.multiplier); }
 // Zaman çizelgesi: yeni tehlikelerin ve elipsin geleceği saniyeler. Geçilenler yanar.
