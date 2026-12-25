@@ -3,6 +3,13 @@
 Sürüm kodu `ANA.ÖZELLİK.DÜZELTME` biçimindedir. Yeni özellik ortadaki, denge ve hata düzeltmesi sondaki sayıyı artırır. 1.0.0 tamamlanmış oyundur.
 Kod, `index.html` içindeki `VER` ile Oyun Salonu'ndaki `surumler.json` değerinde aynı olmalıdır.
 
+## 0.39.0 (2026-12-25)
+- Harita baştan çizildi: renkli, gerçek ölçekte ve kuzey hep üstte. Yerlerin adı üzerinde yazar (Yuva, Piknik örtüsü, Birikinti, İskele, Batık çizme...).
+- "Sen" ve "Hedef" yazıyla gösterilir, aralarında yol çizgisi vardır. Altta hedefin adı, uzaklığı ve yönü okunur. Hedef görünen yerin dışındaysa işaret kenarda hangi bölgede olduğunu söyler.
+- "Bütün bahçe" görünümü bütün bölgeleri birlikte gösterir, bir bölgeye dokununca yakına gelir. Hedef başka bölgedeyse harita bu görünümle açılır.
+- Keşfedilmemiş yerler soru işareti, kapalı bölgeler kilit ve nasıl açılacağı ile görünür. Yaralı, düşman, yiyecek ve koku izi işaretlerinin açıklaması haritanın altında yazar.
+- Yazılar her ekranda aynı boyda kalır ve birbirinin üstüne gelmez.
+
 ## 0.38.1 (2026-12-25)
 - Denge: hikâyenin ikinci yarısı telefonda fazla kolaydı (15-22. görevlerde toplam 100 hasar), tehlikeli yerler biraz sertleşti.
 - Kızıl yuva: büyük bölüğe karşı iki Kızıl daha gelir, bölükte sekiz ve üstü karınca varsa ana kapıda ve alt katta birer Öncü bekler.
