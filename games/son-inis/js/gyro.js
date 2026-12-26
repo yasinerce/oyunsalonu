@@ -19,10 +19,10 @@ const heard = ms => new Promise(r => { if (seen) return r(true); waiters.push(r)
 const within = (p, ms) => Promise.race([p, new Promise(r => setTimeout(r, ms, null))]);
 const pref = v => { try { if (v === undefined) return localStorage.getItem('son-inis-gyro'); localStorage.setItem('son-inis-gyro', v); } catch { } return null; };
 export const Gyro = {
-  coarse, get live() { return on && seen > 0; }, get free() { return this.live || drag[0] !== 0 || drag[1] !== 0; },
-  get yaw() { return clamp((this.live ? raw[0] - off[0] : 0) + drag[0], YAW); }, get pitch() { return clamp((this.live ? raw[1] - off[1] : 0) + drag[1], PITCH); },
+  coarse, sens: 1, get live() { return on && seen > 0; }, get free() { return this.live || drag[0] !== 0 || drag[1] !== 0; },
+  get yaw() { return clamp((this.live ? (raw[0] - off[0]) * this.sens : 0) + drag[0], YAW); }, get pitch() { return clamp((this.live ? (raw[1] - off[1]) * this.sens : 0) + drag[1], PITCH); },
   center() { ref = null; drag = [0, 0]; raw = [0, 0]; off = [0, 0]; },
-  drag(dx, dy) { drag = [clamp(drag[0] + dx * 1.3, YAW), clamp(drag[1] - dy * .8, PITCH)]; },
+  drag(dx, dy) { drag = [clamp(drag[0] + dx * 1.3 * this.sens, YAW), clamp(drag[1] - dy * .8 * this.sens, PITCH)]; },
   // Quietly on where the browser needs no question. Inside Claude, listening itself raises a question, so there the button starts it
   boot() { if (coarse && DOE && (pref() === '1' || pref() === null && !window.claude?.use) && !matchMedia('(prefers-reduced-motion:reduce)').matches) { listen(true); return heard(1500); } return Promise.resolve(false); },
   stop() { pref('0'); listen(false); drag = [0, 0]; },

@@ -1,6 +1,7 @@
 // Realistic people: skinned MakeHuman (CC0) meshes with procedural walk, run and monster poses.
 import * as THREE from 'three';
-import { S } from './tex.js?v=4';
+import { S } from './tex.js?v=5';
+import { stain, dress, jaws } from './monster.js?v=5';
 
 export const CAST = {
   suit: { shoes: 'shoes03', eye: 'brown', hair: 'short04', brow: '001' }, office: { shoes: 'shoes03', eye: 'green', hair: 'bob01', brow: '010' },
@@ -55,7 +56,7 @@ export function load(id) {
   })());
 }
 
-const X = new THREE.Vector3(1, 0, 0), Z = new THREE.Vector3(0, 0, 1), q1 = new THREE.Quaternion(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3();
+const X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3(0, 0, 1), q1 = new THREE.Quaternion(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3();
 const cl = (x, a, b) => Math.min(b, Math.max(a, x)), smooth = x => x * x * (3 - 2 * x);
 
 // Repaint the face: shared UV layout, so the same coordinates work on everyone. Up on the face is -u.
@@ -72,7 +73,7 @@ function badFace(d, kind) {
     for (const y of [.478, .553]) { blob(.84, y, .027, .024, 'rgba(6,2,3', .5); for (let i = 0; i < 5; i++) blob(.86 + i * .017, y + (i % 2 ? .003 : -.002), .02, .0045 - i * .0004, 'rgba(20,3,4', .4); }
     blob(.91, .516, .014, .03, 'rgba(50,10,12', .2);
   }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return faceCache[key] = t;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const old = Object.keys(faceCache); if (old.length > 9) { faceCache[old[0]].dispose(); delete faceCache[old[0]]; } return faceCache[key] = t;
 }
 
 // Melt nose, lips and eye sockets into a smooth surface (Laplacian smoothing of the face region)
@@ -115,11 +116,28 @@ function accessories(A, d) {
   const hang = (s, g) => { A.g.add(g); (A.hang ||= []).push([s, g]); }, bx = (g, w, h, dd, m, x, y, z) => { const o = new T3.Mesh(new T3.BoxGeometry(w, h, dd), m); o.position.set(x, y, z); o.castShadow = true; g.add(o); return o; };
   if (id === 'suit') { const g = new T3.Group(); bx(g, .085, .29, .4, M.leather(), 0, -.22, 0); bx(g, .09, .012, .405, M.black(), 0, -.16, 0); for (const z of [-.1, .1]) bx(g, .094, .03, .03, M.gold(), 0, -.16, z); const h = new T3.Mesh(new T3.TorusGeometry(.045, .008, 8, 20, Math.PI), M.leather()); h.position.y = -.075; h.rotation.y = Math.PI / 2; g.add(h); hang('l', g); }
   if (id === 'grandma') { const g = new T3.Group(); const o = new T3.Mesh(new T3.CapsuleGeometry(.075, .1, 5, 16), M.black()); o.rotation.x = Math.PI / 2; o.scale.set(.6, 1, 1); o.position.y = -.24; o.castShadow = true; g.add(o); const h = new T3.Mesh(new T3.TorusGeometry(.085, .006, 8, 24, Math.PI), M.black()); h.position.y = -.16; h.rotation.y = Math.PI / 2; h.scale.y = 1.6; g.add(h); bx(g, .02, .02, .05, M.gold(), .04, -.17, 0); hang('l', g); }
+  if (PROP[id]) { const g = new T3.Group(); PROP[id][1](g); hang(PROP[id][0], g); }
   if (id === 'grandpa') { const g = new T3.Group(), st = new T3.Mesh(new T3.CylinderGeometry(.011, .008, 1, 12).translate(0, -.5, 0), M.wood()); st.castShadow = true; g.add(st); const h = new T3.Mesh(new T3.TorusGeometry(.035, .011, 8, 18, Math.PI), M.wood()); h.position.set(0, 0, -.035); h.rotation.y = Math.PI / 2; g.add(h); g.userData.cane = st; hang('r', g); }
 }
+// belongings that hang from the hand; never red, never on the head or back, so no witness clue changes
+const PROP = {
+  office: ['l', g => { sheet(g, .012, .3, .23, mats3.navy(), .012, -.1, 0); sheet(g, .008, .285, .215, mats3.white(), .02, -.095, 0); }], teacher: ['l', g => { sheet(g, .035, .22, .16, AM('bookg', { color: 0x24452f, roughness: .7 }), .015, -.085, 0); sheet(g, .028, .19, .15, mats3.white(), .017, -.075, .008); sheet(g, .022, .2, .14, AM('bookb', { color: 0x59431f, roughness: .7 }), .045, -.085, 0); }],
+  mechanic: ['r', g => { const m = mats3.metal(); sheet(g, .009, .26, .022, m, 0, -.05, .0); for (const y of [-.19, .09]) { const o = new T3.Mesh(new T3.TorusGeometry(.02, .008, 8, 16, y < 0 ? 4.6 : 6.3), m); o.position.set(0, y, 0); o.rotation.set(0, Math.PI / 2, 0); o.castShadow = true; g.add(o); } }],
+  worker: ['l', g => { const m = AM('tool', { color: 0x2c4a63, roughness: .4, metalness: .4 }); sheet(g, .13, .13, .3, m, 0, -.2, 0); sheet(g, .135, .012, .305, mats3.black(), 0, -.15, 0); const h = new T3.Mesh(new T3.TorusGeometry(.055, .008, 8, 20, Math.PI), mats3.metal()); h.position.y = -.135; h.rotation.y = Math.PI / 2; h.scale.y = 1.9; g.add(h); }],
+  courier: ['l', g => { const m = AM('box', { color: 0x9a7348, roughness: .85 }); sheet(g, .15, .2, .24, m, .02, -.15, 0); sheet(g, .152, .202, .035, AM('tape', { color: 0xc9b48a, roughness: .3 }), .02, -.15, 0); }],
+  runner: ['r', g => { const o = new T3.Mesh(new T3.CapsuleGeometry(.03, .11, 5, 16), AM('bottle', { color: 0x3f7f9a, roughness: .25, transparent: true, opacity: .8 })); o.position.y = -.05; g.add(o); const c = new T3.Mesh(new T3.CylinderGeometry(.018, .02, .03, 14), mats3.black()); c.position.y = .045; g.add(c); }],
+  guard: ['r', g => { const m = mats3.black(), o = new T3.Mesh(new T3.CylinderGeometry(.017, .017, .2, 16), m), h = new T3.Mesh(new T3.CylinderGeometry(.028, .018, .05, 18), m); o.position.y = -.06; h.position.y = -.18; h.rotation.x = Math.PI; g.add(o, h); }],
+  stripe: ['l', g => { sheet(g, .035, .27, .37, mats3.black(), 0, -.21, 0); const h = new T3.Mesh(new T3.TorusGeometry(.045, .007, 8, 20, Math.PI), mats3.black()); h.position.y = -.075; h.rotation.y = Math.PI / 2; g.add(h); }],
+  student: ['l', g => { sheet(g, .045, .24, .18, AM('bookt', { color: 0x1f4f58, roughness: .6 }), .02, -.09, 0); sheet(g, .036, .205, .17, mats3.white(), .022, -.08, .009); }],
+  girl: ['l', g => { sheet(g, .012, .34, .27, AM('pad', { color: 0x4b4238, roughness: .9 }), .015, -.13, 0); sheet(g, .008, .32, .26, mats3.white(), .024, -.128, 0); }],
+  uncle: ['r', g => { const m = mats3.gold(), o = new T3.Mesh(new T3.TorusGeometry(.024, .003, 6, 20), mats3.metal()); o.position.y = -.04; o.rotation.y = 1.2; g.add(o); for (let i = 0; i < 4; i++) { const k = sheet(g, .003, .055, .012, i % 2 ? m : mats3.metal(), (i - 1.5) * .008, -.09, (i - 1.5) * .009); k.rotation.x = (i - 1.5) * .2; } }],
+};
+function sheet(g, w, h, dd, m, x, y, z) { const o = new T3.Mesh(new T3.BoxGeometry(w, h, dd), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; g.add(o); return o; }
+// a small habit each person repeats while standing at the door: [arm, [swing, bend, out, twist], every n seconds, for how long]
+const FACE = [.95, 2.1, 0, .6], CHEST = [.3, 1.95, .05, .95], HIP = [-.35, 1.35, .62, 1.25], WATCH = [.45, 1.6, .1, .85], HABIT = { suit: ['r', WATCH, 5.5, 1.7], office: ['r', FACE, 6.5, 1.3], worker: ['r', FACE, 6, 1.4], girl: ['r', CHEST, 5, 2.2], stripe: ['r', CHEST, 5.8, 1.5], teacher: ['r', FACE, 6.6, 1.2], courier: ['r', WATCH, 4.6, 1.3], uncle: ['l', HIP, 5.2, 2.6], mechanic: ['l', HIP, 6, 2.2], musician: ['r', CHEST, 5, 2.4], nurse: ['r', CHEST, 6, 1.8], guard: ['l', HIP, 6, 3], grandma: ['r', CHEST, 5.5, 2.4] };
 const look3 = new T3.Vector3();
 
-const LOOKS = ['human', 'double', 'absent', 'liar', 'copy', 'ghost', 'mask', 'cold', 'killer'];
+const LOOKS = ['human', 'double', 'absent', 'liar', 'copy', 'ghost', 'mask', 'cold', 'killer', 'shift', 'home', 'dead'];
 export class Actor {
   constructor(d, kind = 'human') {
     this.d = d; this.kind = kind; this.g = new THREE.Group(); this.phase = Math.random(); this.speed = 0; this.t = Math.random() * 9; this.mouth = 0; this.smile = 0; this.fear = 0; this.look = 1; this.stepCb = null; this.b = {}; this.blinkAt = 2;
@@ -133,7 +151,7 @@ export class Actor {
       let m = d.mats[p.name];
       if (mon) { m = m.clone(); this.own.push(m); if (p.name === 'skin') { m.color.set(kind === 'void' ? 0xd9d6cf : 0xaeb3ab); m.roughness = .4; if (kind === 'faceless') m.map = badFace(d, 'blank'); if (kind === 'void') m.map = badFace(d, 'void'); } if (p.name === 'eyes' && kind !== 'void') { m.color.set(0xffffff); m.emissive.set(0x221a10); } if (p.name === 'cloth') m.color.multiplyScalar(.62);
         if (p.name === 'skin') skinShade(m); if (kind === 'wet') { m.roughness = .12; if (p.name === 'skin') m.color.set(0x7fa3a0); else if (p.name === 'eyes') { m.map = null; m.color.set(0xdfe9e4); m.emissive.set(0x39504a); } else if (p.name === 'hair') m.color.set(0x27302c); else m.color.multiplyScalar(.55); }
-        if (kind === 'burnt') { if (p.name === 'eyes') { m.map = null; m.color.set(0); m.emissive.set(0xff5a12); m.emissiveIntensity = 3; } else if (p.name !== 'teeth') { m.color.set(p.name === 'skin' ? 0x2a1d18 : 0x120f0e); m.roughness = .85; m.emissiveMap = embers(); m.emissive.set(0xffffff); m.emissiveIntensity = p.name === 'skin' ? 2.6 : 1.5; } } }
+        if (kind === 'burnt') { if (p.name === 'eyes') { m.map = null; m.color.set(0); m.emissive.set(0xff5a12); m.emissiveIntensity = 3; } else if (p.name !== 'teeth') { m.color.set(p.name === 'skin' ? 0x2a1d18 : 0x120f0e); m.roughness = .85; m.emissiveMap = embers(); m.emissive.set(0xffffff); m.emissiveIntensity = p.name === 'skin' ? 2.6 : 1.5; } } if (kind === 'still' && p.name === 'eyes') { m.map = null; m.color.set(0x050506); m.emissive.set(0); } if (/skin|cloth/.test(p.name)) { stain(m, p.name, kind, P[d.bones.findIndex(b => b[0] === 'eye_l')].y - .066); (this.st ||= []).push(m.userData.st); } }
       const o = new THREE.SkinnedMesh(kind === 'faceless' && p.name === 'skin' ? meltFace(d) : p.geo, m); o.bind(sk, I); o.frustumCulled = false; o.castShadow = !/eyes|teeth|brow|lash/.test(p.name); o.receiveShadow = true; if (p.name === 'brow' || p.name === 'lash') o.renderOrder = 1; this.g.add(o); if (o.morphTargetInfluences) this.morphs.push(o);
     }
     this.sk = sk; const ix = n => P[d.bones.findIndex(b => b[0] === n)];
@@ -147,16 +165,17 @@ export class Actor {
       this.arm[s] = { qA, qB: new THREE.Quaternion().setFromUnitVectors(db, da), e: X.clone().applyQuaternion(qA.clone().invert()), sg };
       for (const f of ['index', 'middle', 'ring', 'pinky']) for (const k of [1, 2, 3]) { const b = this.b[`${f}_0${k}_${s}`]; if (b) b.rotation.z = -sg * (.16 + k * .06 + (f === 'pinky' ? .08 : 0)); }
     }
-    if (kind !== 'burnt' && kind !== 'copy') accessories(this, d); this.gaze = 1; this.wave = 0;
+    if (kind !== 'burnt' && kind !== 'copy') accessories(this, d); if (mon) dress(this, d, kind); if (kind === 'long' && this.hang) { this.hang.forEach(h => h[1].removeFromParent()); this.hang = null; } this.gaze = 1; this.wave = 0;
     this.hip = this.P[d.bones.findIndex(b => b[0] === 'pelvis')];
     if (kind === 'long') { for (const s of ['l', 'r']) { this.b['lowerarm_' + s].position.multiplyScalar(1.75); this.b['hand_' + s].position.multiplyScalar(1.9); for (const f of ['index', 'middle', 'ring', 'pinky', 'thumb']) for (const k of [2, 3]) this.b[`${f}_0${k}_${s}`]?.position.multiplyScalar(1.9); } this.b.neck_01.position.multiplyScalar(1.15); this.b.head.position.multiplyScalar(2.1); this.g.scale.setScalar(1.17); }
+    this.g.userData.heat = alike && !/dead|cold/.test(kind) ? 'warm' : 'cold'; // for the heat camera
     if (kind === 'absent') this.look = 0; if (kind === 'neck') this.b.head.position.multiplyScalar(1.7);
     if (mon && kind !== 'long') for (const s of ['l', 'r']) for (const f of ['index', 'middle', 'ring', 'pinky']) this.b[`${f}_01_${s}`].rotation.z *= -.6;
   }
   get z() { return this.g.position.z; }
   headPos(v) { return this.b.head.getWorldPosition(v); }
-  setArm(s, swing, bend, out = 0) {
-    const a = this.arm[s]; this.b['upperarm_' + s].quaternion.setFromAxisAngle(X, -swing).multiply(q1.setFromAxisAngle(Z, a.sg * out)).multiply(a.qA);
+  setArm(s, swing, bend, out = 0, twist = 0) { // twist turns the forearm inwards, across the body
+    const a = this.arm[s]; this.b['upperarm_' + s].quaternion.setFromAxisAngle(X, -swing).multiply(q1.setFromAxisAngle(Z, a.sg * out)); if (twist) this.b['upperarm_' + s].quaternion.multiply(q1.setFromAxisAngle(Y, -a.sg * twist)); this.b['upperarm_' + s].quaternion.multiply(a.qA);
     this.b['lowerarm_' + s].quaternion.setFromAxisAngle(a.e, -bend).multiply(a.qB);
   }
   update(dt, v) { // v: signed ground speed, m/s
@@ -190,6 +209,10 @@ export class Actor {
       if (this.reach) { sw = mixr(sw, 1.35 + c * .1, this.reach); bend = mixr(bend, .35, this.reach); out = this.reach * .25; }
       this.setArm(s, sw, bend, out); b['hand_' + s].rotation.set(0, 0, 0);
     }
+    if (move < .05 && LOOKS.includes(k) && !this.reach && !this.pose) { // standing: a personal habit, and weight shifting from foot to foot
+      const h = HABIT[this.d.id], u = this.idle = (this.idle || 0) + dt; b.spine_01.rotation.z += Math.sin(u * .7) * .025; if (this.d.id === 'student' || this.d.id === 'musician') b.head.rotation.x += Math.max(0, Math.sin(u * 5.2)) * .09; if (this.d.id === 'runner') b.pelvis.position.y -= Math.abs(Math.sin(u * 5)) * .012;
+      if (h) { const [s, m, every, len] = h, q = (u + every - 1.6) % every, w = smooth(cl(Math.min(q, len - q) * 3.2, 0, 1)); if (w > 0) this.setArm(s, mixr(-.02, m[0], w), mixr(.18, m[1], w), m[2] * w, m[3] * w); }
+    }
     if (this.wave > 0) { this.wave -= dt; const w = cl(Math.min(this.wave, 2.2 - this.wave) * 4, 0, 1); this.setArm('r', 2.55 * w, .5 + Math.sin(t * 11) * .3 * w, .35 * w); }
     // eyes, then head, follow the person in the lift
     if (Actor.eye && !/neck|backward|long|still|crawl/.test(k)) {
@@ -197,29 +220,29 @@ export class Actor {
       const yaw = lz > .1 ? cl(Math.atan2(lx, lz), -.8, .8) : 0, pit = cl(Math.atan2((this.d.h - .1) * sc - Actor.eye.y, Math.max(.4, D)), -.35, .4); this.hy = mixr(this.hy || 0, yaw * att, 1 - Math.exp(-5 * dt)); b.head.rotation.y += this.hy * .6; b.neck_01.rotation.y += this.hy * .3; b.head.rotation.x += pit * .5 * att;
       if (this.back) b.head.rotation.y += Math.max(0, Math.sin(t * 2.6)) * 1.0; const ey = cl(yaw - this.hy * .9 - tw * .7, -.45, .45) * (D < 12 ? 1 : 0), dart = Math.sin(t * 3.1) * Math.sin(t * 1.3) > .75 ? .12 : 0; b.eye_l.rotation.set(pit * .5, ey + dart, 0); b.eye_r.rotation.set(pit * .5, ey + dart, 0);
     }
-    if (k === 'neck') { b.neck_01.rotation.z = .55; b.head.rotation.set(.1, 0, 1.25 + Math.sin(t * 2.1) * .06 + jerk * 4); }
-    if (k === 'backward') { b.neck_01.rotation.y = 1.25; b.head.rotation.set(.06, 1.75 + Math.sin(t * 1.3) * .08, .08); }
+    if (k === 'neck') { const c = this.crane || 0; b.neck_01.rotation.set(c * .5, 0, .55 * (1 - c * .6)); b.head.rotation.set(.1 - c * .5, 0, mixr(1.25, .5, c) + Math.sin(t * (2.1 + c * 9)) * .06 + jerk * 4); if (c) b.head.position.copy(b.head.userData.rest).multiplyScalar(1.7 + c * 2.1); }
+    if (k === 'backward') { b.neck_01.rotation.y = 1.25; b.head.rotation.set(.06, 1.75 + Math.sin(t * 1.3) * .08, .08 + (this.snap || 0) * (.5 + Math.sin(t * 31) * .12)); }
     if (k === 'long') { b.spine_02.rotation.x += .28; b.spine_03.rotation.x += .3; b.neck_01.rotation.x = -.15; b.head.rotation.set(-.35, 0, Math.sin(t * 1.1) * .22); }
     if (k === 'void' || k === 'faceless') { b.head.rotation.z += .1 + jerk; b.head.rotation.x += .1; }
     if (k === 'wet') { b.head.rotation.x += .32; b.head.rotation.z += Math.sin(t * .8) * .2; b.spine_02.rotation.x += .14; } if (k === 'burnt') { b.head.rotation.z += Math.sin(t * 5) * .09 + .15; b.spine_02.rotation.z += .12; b.spine_03.rotation.x += Math.sin(t * 9) * .02; } if (k === 'still') { b.head.rotation.set(-.1, 0, -.35); }
     if (k === 'jaw') { b.head.rotation.x -= this.mouth * .12; b.head.rotation.z += Math.sin(t * 30) * .05 * this.mouth; }
-    this.face(dt);
+    this.pose?.(this, dt); this.face(dt);
     if (this.hang) { this.g.updateMatrixWorld(true); for (const [s, o] of this.hang) { b['middle_01_' + s].getWorldPosition(look3); this.g.worldToLocal(look3); if (o.userData.cane) { o.position.copy(look3); o.rotation.set(-.08, 0, 0); o.userData.cane.scale.y = Math.max(.3, look3.y); } else { o.position.copy(look3); o.position.y += .02; o.rotation.set(Math.sin(ph * 6.283) * .12 * move, 0, 0); } } }
   }
   crawl(dt, v) {
     if (this.hang) { this.hang.forEach(h => h[1].visible = false); this.hang = null; }
     const b = this.b, t = this.t, old = this.phase; this.phase += dt * Math.max(.35, Math.abs(v) * .62); if (this.stepCb && Math.floor(old * 4) !== Math.floor(this.phase * 4)) this.stepCb(this);
-    const p = this.phase * 6.283; b.pelvis.position.copy(b.pelvis.userData.rest); b.pelvis.position.y = .6 + Math.sin(p * 2) * .03; b.pelvis.rotation.set(1.5, 0, Math.sin(p) * .16);
+    const p = this.phase * 6.283; b.pelvis.position.copy(b.pelvis.userData.rest); b.pelvis.position.y = .6 - (this.crouch || 0) * .2 + Math.sin(p * 2) * .03; b.pelvis.rotation.set(1.5, 0, Math.sin(p) * .16);
     b.spine_01.rotation.set(.06, 0, Math.sin(p) * -.12); b.spine_02.rotation.set(.04, 0, Math.sin(p) * -.14); b.spine_03.rotation.set(-.05, 0, 0);
     b.neck_01.rotation.set(-.7, 0, 0); b.head.rotation.set(-.8, Math.sin(t * 3) * .12, Math.sin(t * 17) * .05 + .35);
     for (const s of ['l', 'r']) { const f = s === 'l' ? 0 : Math.PI, c = Math.cos(p + f), l = Math.max(0, Math.sin(p + f)), sg = s === 'l' ? 1 : -1;
       this.setArm(s, 1.62 + c * .42, .18 + l * .8, .3); b['hand_' + s].rotation.set(-1.1, 0, 0);
       b['thigh_' + s].rotation.set(-2.35 + c * .4, 0, sg * .75); b['calf_' + s].rotation.x = 1.95 + l * .35; b['foot_' + s].rotation.x = -.6; }
-    this.face(dt);
+    this.pose?.(this, dt); this.face(dt);
   }
   face(dt) {
     if (this.t > this.blinkAt) this.blinkAt = this.t + 1.5 + Math.random() * 4; const bl = LOOKS.includes(this.kind) ? cl(1 - Math.abs(this.blinkAt - this.t - .08) / .08, 0, 1) : 0;
-    for (const m of this.morphs) { const i = m.morphTargetInfluences; i[0] = this.mouth; i[1] = this.smile; i[2] = this.kind === 'faceless' ? 1 : bl; i[3] = this.fear; }
+    for (const m of this.morphs) { const i = m.morphTargetInfluences; i[0] = this.mouth; i[1] = this.smile; i[2] = this.kind === 'faceless' ? 1 : bl; i[3] = this.fear; } jaws(this);
   }
   dispose() { this.g.removeFromParent(); this.own.forEach(m => m.dispose()); this.sk.dispose(); }
 }
