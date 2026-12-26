@@ -3,6 +3,14 @@
 Sürüm kodu `ANA.ÖZELLİK.DÜZELTME` biçimindedir. Yeni özellik ortadaki, denge ve hata düzeltmesi sondaki sayıyı artırır. 1.0.0 tamamlanmış oyundur.
 Kod, `index.html` içindeki `VER` ile Oyun Salonu'ndaki `surumler.json` değerinde aynı olmalıdır.
 
+## 0.40.0 (2026-12-26)
+- 6. bölüm "Filiz'in yurdu" başladı, ilk görevi 23. görev "İlk oda": Filiz'in yuvasını birlikte kuruyorsunuz.
+- Yeni iş, toprağı yoklamak: antenin tık sesi yumuşak toprağa yaklaştıkça sıklaşır, hedef yazısı da toprağın sertliğini söyler. 45 saniyede bulunmazsa işaret çıkar.
+- Yeni iş, kazmak: Filiz'in ilk odasını açarsın, yağmurda da suyu yuvadan uzaklaştıran kanalı kazarsın. Su odaya dolarsa görev kaybedilmez.
+- "İlk Kış" bitince özet ekranından yeni bölüme geçilir. Hikâyeyi bitirmiş kayıtlar doğrudan 23. görevden sürer.
+- Filiz'in yuvası görevden sonra bahçede ve haritada kalır.
+- Altyapı: FY, yakYer, kaz1, fyPose, filKan, bekB.
+
 ## 0.39.2 (2026-12-25)
 - "Test sonucunu kopyala" Ayarlar ekranının en üstüne taşındı ve ilk görev bitmeden de görünür. Önceden sayfanın en altındaydı ve hiç görev bitirmemiş oyuncuda gizliydi.
 - Kopyalamaya izin vermeyen tarayıcıda ikinci bir yol denenir, o da olmazsa metin seçilebilir olarak açılır.
