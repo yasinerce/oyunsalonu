@@ -3,6 +3,13 @@
 Sürüm kodu `ANA.ÖZELLİK.DÜZELTME` biçimindedir. Yeni özellik ortadaki, denge ve hata düzeltmesi sondaki sayıyı artırır. 1.0.0 tamamlanmış oyundur.
 Kod, `index.html` içindeki `VER` ile Oyun Salonu'ndaki `surumler.json` değerinde aynı olmalıdır.
 
+## 0.41.0 (2026-12-26)
+- Kayıt yedeği: Ayarlar'da "Kaydı kopyala" kaydı bir metne çevirir, "Yedekten yükle" onu başka tarayıcıda ya da cihazda açar. Eksik ya da bozuk metin reddedilir, yüklemeden önce iki kayıt da gösterilip onay istenir.
+- "Önceki kayda dön": yedek yükleyince ya da "Baştan başla" deyince eldeki kayıt silinmez, bir önceki kayıt olarak saklanır.
+- Bölgenin sonunda karınca görünmez duvara yapışıp kalmaz, kenar boyunca kayar. Gölette kıyıdan yürürken de geçerli.
+- Denge, dünyanın dizilimi ve görevler değişmedi.
+- Altyapı: Crawler.kenar, P.kay, kopya, yYaz, yOku, yGec, ONC. Denemeler: tutun.mjs (tutunma ve takılma), yedek.mjs, gidis.mjs, eski.mjs.
+
 ## 0.40.0 (2026-12-26)
 - 6. bölüm "Filiz'in yurdu" başladı, ilk görevi 23. görev "İlk oda": Filiz'in yuvasını birlikte kuruyorsunuz.
 - Yeni iş, toprağı yoklamak: antenin tık sesi yumuşak toprağa yaklaştıkça sıklaşır, hedef yazısı da toprağın sertliğini söyler. 45 saniyede bulunmazsa işaret çıkar.
