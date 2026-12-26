@@ -3,6 +3,12 @@
 Sürüm kodu `ANA.ÖZELLİK.DÜZELTME` biçimindedir. Yeni özellik ortadaki, denge ve hata düzeltmesi sondaki sayıyı artırır. 1.0.0 tamamlanmış oyundur.
 Kod, `index.html` içindeki `VER` ile Oyun Salonu'ndaki `surumler.json` değerinde aynı olmalıdır.
 
+## 0.42.0 (2026-12-26)
+- 24. görev "Geceki dev": gece Filiz'in kapısına gelen yer böceğini saklanıp izliyor, topallayarak inine dönerken uzaktan takip ediyorsun. Yeni iş ürkütmeden yaklaşmak: başı eğikken yürünür, başını kaldırınca durulur. Ürkme çubuğu dolarsa böcek seni iter ama can gitmez.
+- Seçim: bölük kokuyla yatıştırılıp uzakta bekler ya da yanında kalır. İkincide böcek bir kez daha ürker ve ikinci kez doyurulur. Seçim test sonucunda yazar.
+- Görev bitince yer böceği dost olur, adı Kömür, serbest bahçede Filiz'in yanında durur. Artık geceleri düşman yer böceği çıkmaz.
+- Altyapı: bt.dost (düşman sayılmayan böcek), kmr, S.ur ürkme, S.yb seçim, aşamada urk:1 çubuğu açar. Denemeler: m24.mjs, m24d.mjs (hiç durmayan oyuncu), m24e.mjs, esk24.mjs, ser24.mjs.
+
 ## 0.41.0 (2026-12-26)
 - Kayıt yedeği: Ayarlar'da "Kaydı kopyala" kaydı bir metne çevirir, "Yedekten yükle" onu başka tarayıcıda ya da cihazda açar. Eksik ya da bozuk metin reddedilir, yüklemeden önce iki kayıt da gösterilip onay istenir.
 - "Önceki kayda dön": yedek yükleyince ya da "Baştan başla" deyince eldeki kayıt silinmez, bir önceki kayıt olarak saklanır.
