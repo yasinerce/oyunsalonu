@@ -3,6 +3,14 @@
 Sürüm kodu `ANA.ÖZELLİK.DÜZELTME` biçimindedir. Yeni özellik ortadaki, denge ve hata düzeltmesi sondaki sayıyı artırır. 1.0.0 tamamlanmış oyundur.
 Kod, `index.html` içindeki `VER` ile Oyun Salonu'ndaki `surumler.json` değerinde aynı olmalıdır.
 
+## 0.43.0 (2026-12-26)
+- 6. bölümün kalan üç görevi birlikte geldi, "Filiz'in yurdu" tamamlandı.
+- 25. görev "Kırık kabuk": yaralı Kömür'ün çevresine koku çemberi çiziyorsun. Çembere giren örümcek sersemliyor ve o parça siliniyor, çember tazelenmeli. Kabuk çubuğu biterse Filiz araya girer, aşama yeniden başlar.
+- 26. görev "Sırtında": Kömür'e ilk kez biniliyor. Baktığın yöne yürür, zıplama düğmesi hücuma döner; taşları devirir, örümceği ezer, Topal'ı taşır. Görevden sonra serbest bahçede de binilir.
+- 27. görev "Vızıltı": ilk uçan düşman, eşekarısı. Dalmadan önce asılı kalıp vızıldar, asitle kanadı ıslanınca düşer, yerde ısırılır ya da ezilir. Arı yuvasının bağı kemirilir, yuva Kömür'le ezilir.
+- Düzeltme: tırtıl artık Filiz'in yuvasından ve Kömür'ün içinden geçmez. Kömür gündüz daha az mavi parlar. Binekteyken alınan zarar azalır.
+- Altyapı: BINEK (binek türleri), dv (devrilecekler), ar (uçan düşman), cem (koku çemberi). Denemeler: m25.mjs, m26.mjs <tam|asama|bay> <53|54>, gor26, gor27, ser26, gir.
+
 ## 0.42.0 (2026-12-26)
 - 24. görev "Geceki dev": gece Filiz'in kapısına gelen yer böceğini saklanıp izliyor, topallayarak inine dönerken uzaktan takip ediyorsun. Yeni iş ürkütmeden yaklaşmak: başı eğikken yürünür, başını kaldırınca durulur. Ürkme çubuğu dolarsa böcek seni iter ama can gitmez.
 - Seçim: bölük kokuyla yatıştırılıp uzakta bekler ya da yanında kalır. İkincide böcek bir kez daha ürker ve ikinci kez doyurulur. Seçim test sonucunda yazar.
