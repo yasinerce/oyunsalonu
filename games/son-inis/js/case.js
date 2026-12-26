@@ -21,15 +21,23 @@ export const REC = {
 };
 export const ASK = [['Kaçıncı kat?', 'Kaçıncı katta oturuyorsun?'], ['Ne iş yapar?', 'Ne iş yapıyorsun?'], ['Kiminle yaşar?', 'Evde kiminle yaşıyorsun?']];
 export const COPY = ['teacher', 'uncle', 'stripe', 'worker', 'guard', 'student', 'girl']; // people whose missing item is easy to spot
-export const LOOK = ['liar', 'copy', 'ghost', 'mask', 'cold', 'killer', 'double', 'absent']; // monsters that pass for a person
+export const LOOK = ['shift', 'home', 'dead', 'liar', 'copy', 'ghost', 'mask', 'cold', 'killer', 'double', 'absent']; // monsters that pass for a person
 
 export function flats(ids) { const f = shuf(Array.from({ length: 36 }, (_, i) => i + 3)), o = {}; ids.forEach((id, i) => o[id] = f[i]); return o; }
-export function statement(id, flat, lies = 0) { // three answers; `lies` of them contradict the record
+export function statement(id, flat, lies = 0, shifty = false) { // three answers; `lies` of them contradict the record. again: the same questions asked twice; a shifty one learnt the record by heart but loses the thread
   const bad = shuf([0, 1, 2]).slice(0, lies), others = Object.keys(REC).filter(x => x !== id), say = [];
   let n = flat; if (bad.includes(0)) do n = flat + pick([-10, -7, -4, -3, 3, 4, 7, 10]); while (n < 2 || n > 39);
   say[0] = pick([`${n}. katta oturuyorum.`, `${n}. kat.`, `${n}. kat, asansörün yanı.`]);
   say[1] = REC[bad.includes(1) ? pick(others) : id][1]; say[2] = REC[bad.includes(2) ? pick(others) : id][3];
-  return { say, bad };
+  const twist = i => i === 0 ? `${flat + pick(flat > 30 ? [-9, -6, -4] : flat < 14 ? [4, 6, 9] : [-6, -4, 4, 6])}. kat.` : REC[pick(others)][i === 1 ? 1 : 3];
+  const pre = pick(['Dedim ya.', 'Söyledim ya.', 'Yine mi?']), again = say.map((x, i) => `${pre} ${shifty ? twist(i) : i ? x : `${n}. kat.`}`); return { say, bad, again };
+}
+// ---- the telephone: who picks up at home, and what they say ----
+const HOME = { suit: 'Eşi', worker: 'Kızı', girl: 'Annesi', student: 'Ev arkadaşı', teacher: 'Kız kardeşi', courier: 'Annesi', mechanic: 'Oğlu', musician: 'Grup arkadaşı', runner: 'Halası', nurse: 'Nişanlısı', guard: 'Babası' };
+export const HOMES = Object.keys(HOME);
+export function phone(id, there) { // there: the real one is at home, so whoever stands at the door is not them
+  if (!HOME[id]) return ['Telefon', 'Çalıyor, açan yok.'];
+  return [HOME[id], pick(there ? ['Burada, yan odada uyuyor.', 'Evde, karşımda oturuyor.', 'Yanımda. Akşamdan beri evdeyiz.'] : ['Daha gelmedi, bekliyoruz.', 'Henüz eve gelmedi.', 'Yolda olmalı, evde değil.'])];
 }
 // ---- witness clues ----
 const T = { suit: '', office: '', worker: 'baş yüz', grandpa: 'baş yaşlı', grandma: 'yaşlı', girl: 'kırmızı', student: '', stripe: 'gözlük', teacher: 'gözlük uzun', courier: 'sırt', uncle: 'gözlük yüz', mechanic: 'yüz', musician: 'yüz uzun sırt', runner: 'kırmızı', nurse: '', guard: 'baş' };
