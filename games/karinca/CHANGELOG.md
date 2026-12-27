@@ -3,6 +3,16 @@
 Sürüm kodu `ANA.ÖZELLİK.DÜZELTME` biçimindedir. Yeni özellik ortadaki, denge ve hata düzeltmesi sondaki sayıyı artırır. 1.0.0 tamamlanmış oyundur.
 Kod, `index.html` içindeki `VER` ile Oyun Salonu'ndaki `surumler.json` değerinde aynı olmalıdır.
 
+## 0.44.0 (2026-12-28)
+- Serbest bahçeye ilk büyük iş paketi geldi: "Bahçe ve bölük". Yuvadaki Koku duvarından ya da Görevler ekranından seçilir, 22. görev bitince açılır.
+- Sürünün çobanı (özel görev): "Kayıp yavrular", "Solan papatya", "Kızıl ana". Yeni iş gütmek: yaprak bitleri senden kaçar, arkalarına geçip sürersin.
+- Bölük okulu (özel görev, 4. rütbe): "Sessiz emir", "Boncuk komutan", "Yedi dalga". Yedi dalgada her aradan sonra bir güç seçilir, yediden sonrası sınırsız, rekor yazılır.
+- Kısa işler: yolunu şaşıran işçi, sürü nöbeti, tepe koşusu, dilek listesi. Her oyun günü üçü çıkar, üçü de bitince ek onur gelir.
+- Onur dükkânı: bölük flaması, mevsim taşı, büyük kışla. Harcanan onur ayrı sayılır, rütbe düşmez.
+- Hikâye yarıda bırakılıp bahçeye geçilebilir, sonra aynı aşamadan sürer. İş sürerken Kömür'e binilmez.
+- Test sonucuna serbest işlerin süresi, bayılması ve hasarı eklendi.
+- Altyapı: IS (iş tablosu), SERI, S.is, S.ib, S.il, S.hr, S.hm. Denemeler: serbest/j.mjs, d.mjs, gor.mjs, ac.mjs.
+
 ## 0.43.0 (2026-12-26)
 - 6. bölümün kalan üç görevi birlikte geldi, "Filiz'in yurdu" tamamlandı.
 - 25. görev "Kırık kabuk": yaralı Kömür'ün çevresine koku çemberi çiziyorsun. Çembere giren örümcek sersemliyor ve o parça siliniyor, çember tazelenmeli. Kabuk çubuğu biterse Filiz araya girer, aşama yeniden başlar.
