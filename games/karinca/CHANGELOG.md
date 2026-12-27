@@ -3,6 +3,11 @@
 Sürüm kodu `ANA.ÖZELLİK.DÜZELTME` biçimindedir. Yeni özellik ortadaki, denge ve hata düzeltmesi sondaki sayıyı artırır. 1.0.0 tamamlanmış oyundur.
 Kod, `index.html` içindeki `VER` ile Oyun Salonu'ndaki `surumler.json` değerinde aynı olmalıdır.
 
+## 0.46.0 (2026-12-28)
+- Konuşmalar film altyazısı gibi: ekranın alt kısmında, ortada, arka plansız. Konuşanın adı kendi renginde yazar. Kısa ipuçları da aynı yerde çıkar.
+- Üstteki konuşma kutusu kalktı, görev ve düşman canı satırının altı boş kalır. Uyarı ("Yana kaç!") çıkınca konuşma artık gizlenmez.
+- Altyazı düğmelerin üstüne binmez, düğme çıkınca yukarı kayar. Hedef ve yaralı işaretleri de altyazıya yer açar.
+
 ## 0.45.0 (2026-12-28)
 - 7. bölüm "Kanat" başladı, dört yeni görev birden geldi. Bitmiş kayıtlar "Devam et" ile 28. görevden sürer.
 - 28. görev "Islak kanat": çiy damlası yuvarlanıp ışık lekesine oturtulur, sonra damlanın arkasına geçilerek ışık yavru arı Pır'ın kanadına tutulur.
