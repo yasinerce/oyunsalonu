@@ -3,6 +3,15 @@
 Sürüm kodu `ANA.ÖZELLİK.DÜZELTME` biçimindedir. Yeni özellik ortadaki, denge ve hata düzeltmesi sondaki sayıyı artırır. 1.0.0 tamamlanmış oyundur.
 Kod, `index.html` içindeki `VER` ile Oyun Salonu'ndaki `surumler.json` değerinde aynı olmalıdır.
 
+## 0.47.0 (2026-12-28)
+- 7. bölüm "Kanat" tamamlandı, son dört görev birden geldi. Bitmiş kayıtlar "Devam et" ile 32. görevden sürer.
+- 32. görev "İnce iplik": Pır ağa yapışır. İpliklere dokunup gevşek olan bulunur ve kesilir, gergin iplik örümceği uyandırır. Sonunda örümcek bağışlanır ya da ezilir.
+- 33. görev "İlk uçuş": Pır'ın sırtına binilir. Her çırpış gücünü azaltır, süzülmek ve ışıltılı rüzgâr sütunları doldurur.
+- 34. görev "Hava postası": fırtına gelmeden üç dosta havadan haber verilir. Rüzgâr giderek sertleşir.
+- 35. görev "Gökyüzü": eşekarısı kraliçesi Pır'ın sırtından asitle düşürülür, yerdeyken Kömür'ün hücumuyla ezilir. Bağışlanan örümcek savaşta ağ atar, ezilenin ipliği Pır'ı sarsıntıdan korur.
+- Hikâye bitince bahçede Pır'a istediğin zaman binilir.
+- Sebze bahçesi telefonda daha hafif çizilir. Test metnine örümcek seçimi eklendi.
+
 ## 0.46.0 (2026-12-28)
 - Konuşmalar film altyazısı gibi: ekranın alt kısmında, ortada, arka plansız. Konuşanın adı kendi renginde yazar. Kısa ipuçları da aynı yerde çıkar.
 - Üstteki konuşma kutusu kalktı, görev ve düşman canı satırının altı boş kalır. Uyarı ("Yana kaç!") çıkınca konuşma artık gizlenmez.
