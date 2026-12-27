@@ -3,6 +3,15 @@
 Sürüm kodu `ANA.ÖZELLİK.DÜZELTME` biçimindedir. Yeni özellik ortadaki, denge ve hata düzeltmesi sondaki sayıyı artırır. 1.0.0 tamamlanmış oyundur.
 Kod, `index.html` içindeki `VER` ile Oyun Salonu'ndaki `surumler.json` değerinde aynı olmalıdır.
 
+## 0.45.0 (2026-12-28)
+- 7. bölüm "Kanat" başladı, dört yeni görev birden geldi. Bitmiş kayıtlar "Devam et" ile 28. görevden sürer.
+- 28. görev "Islak kanat": çiy damlası yuvarlanıp ışık lekesine oturtulur, sonra damlanın arkasına geçilerek ışık yavru arı Pır'ın kanadına tutulur.
+- 29. görev "Arı dansı": Pır'ın koştuğu yön çiçeğin yönünü, titreme sayısı uzaklığını anlatır. İki yanlıştan sonra ya da uzun süre bulunamayınca doğru çiçek işaretlenir.
+- 30. görev "Sebze bahçesi": Kömür'le kapı taşı devrilir, ürken uğur böcekleri yaprak bitlerinin üstüne sürülür, domates sırığının tepesine tırmanılır.
+- 31. görev "Yerin altındaki dev": gözü görmeyen köstebek sese gelir. Asit uzağa atılarak kandırılır, gömülen üç işçi kazılır, köstebek solucan yığınına götürülür. İlk hayvan dostluğu.
+- Yeni bölge: güneybatıda Sebze bahçesi. Domates sırıklarına tırmanılır, bir karakol yeri vardır, haritada ayrı sayfası çizilir.
+- Altyapı: sebK/sebH (arazi), SBY (noktalar), pir (yavru arı), ciy (damla), ub (dost uğur böcekleri), kst (köstebek), S.sb, S.pr. Denemeler: m28.mjs tam|asama|bay 60-63, ser28.mjs, gor28.mjs.
+
 ## 0.44.0 (2026-12-28)
 - Serbest bahçeye ilk büyük iş paketi geldi: "Bahçe ve bölük". Yuvadaki Koku duvarından ya da Görevler ekranından seçilir, 22. görev bitince açılır.
 - Sürünün çobanı (özel görev): "Kayıp yavrular", "Solan papatya", "Kızıl ana". Yeni iş gütmek: yaprak bitleri senden kaçar, arkalarına geçip sürersin.
