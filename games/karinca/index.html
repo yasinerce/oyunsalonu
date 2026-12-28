@@ -745,7 +745,7 @@ function hiss(f,t,g,q=1){if(!AC)return;const s=AC.createBufferSource(),b=AC.crea
 const chime=(...a)=>a.forEach((f,i)=>tone(f,.35,.16,'triangle',f,i*.09));
 
 /* ---------- Oyun durumu ---------- */
-const VER='0.47.1'; // CHANGELOG.md ve Oyun Salonu surumler.json ile aynı olmalı
+const VER='0.47.2'; // CHANGELOG.md ve Oyun Salonu surumler.json ile aynı olmalı
 const KEY='karinca-kayit-1';
 const fresh=()=>({m:10,st:0,ch:0,fl:0,n:0,colony:8,food:0,time:0,done:false,tut:0,mt:0,fail:0,dmg:0,low:100,log:[],tips:{},v:6,up:{leg:0,acid:0,shell:0,jaw:0,brood:0,scent:0},clock:20,yer:{},on:0,rut:0,bl:[],gk:{},kay:0,kur:0,us:{},lv:{},ks:[],kz:0,kk:0,ag:0,gl:0,mf:0,dn:0,kr:0,bh:0,kis:0,kor:0,sd:0,gon:0,baris:0,yb:0,ur:0,kc:1,sb:0,pr:0,or:0,pe:0,ez:0,is:'',isp:{},ib:{},il:[],gun:-1,hr:0,al:{},hm:0,hd:{},mv:'',fk:'',rk:0,su:0,an:0});
 const BEST='karinca.best'; // Oyun Salonu kartındaki rekor: biten görev sayısı
@@ -3333,7 +3333,7 @@ function ubStep(dt,hed){if(inside(P.p))return;const o=ubO();let ye=0;ubK.set(o.x
   for(const e of ub)if(e!==b&&e.on){w0.set(b.p.x-e.p.x,0,b.p.z-e.p.z);const l=w0.length();if(l<3.6)w1.addScaledVector(w0.normalize(),(3.6-l)*2.6)}
   if(w1.length()>12)w1.setLength(12);b.v.lerp(w1,min(1,dt*4));b.p.addScaledVector(b.v,dt);
   const r=hypot(b.p.x-SB.x,b.p.z-SB.z);if(r>SB.r-9){b.p.x=SB.x+(b.p.x-SB.x)*(SB.r-9)/r;b.p.z=SB.z+(b.p.z-SB.z)*(SB.r-9)/r}
-  b.p.y=height(b.p.x,b.p.z)+1.1;for(let i=0;i<2;i++){const m=map(b.p);if(m<1){grad(b.p,n0);n0.y=0;if(n0.lengthSq()>.01)b.p.addScaledVector(n0.normalize(),1-m);b.p.y=height(b.p.x,b.p.z)+1.1}}
+  b.p.y=height(b.p.x,b.p.z)+1.1;for(let i=0;i<2;i++){const m=map(b.p);if(m<.9){grad(b.p,n0);n0.y=0;if(n0.lengthSq()>.01)b.p.addScaledVector(n0.normalize(),.9-m);b.p.y=height(b.p.x,b.p.z)+1.1}}
   if(b.v.lengthSq()>.6)b.f.lerp(w0.copy(b.v).setY(0).normalize(),min(1,dt*6)).normalize()}
  return ye}
 const sbS0=(x=-116,z=116)=>{S.sb=1;baharKur(1,true);S.bh=1;S.kr=0;rain(false);dvSil();ciy.on=false;sebKapi();if(P.bin&&(S.m>62||S.st>1))binIn();if(!P.bin&&(!bt.dost||kmD()>110))kmKoy(x,z,x-4,z+4);boncuk(SBY.bon.x,SBY.bon.z)},sbT=(p,n,h=3)=>outT(w0.copy(p).setY(p.y+h),n);
