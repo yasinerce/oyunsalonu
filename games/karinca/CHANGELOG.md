@@ -3,6 +3,10 @@
 Sürüm kodu `ANA.ÖZELLİK.DÜZELTME` biçimindedir. Yeni özellik ortadaki, denge ve hata düzeltmesi sondaki sayıyı artırır. 1.0.0 tamamlanmış oyundur.
 Kod, `index.html` içindeki `VER` ile Oyun Salonu'ndaki `surumler.json` değerinde aynı olmalıdır.
 
+## 0.47.1 (2026-12-29)
+- Düzeltme: 30. görev "Sebze bahçesi"nde uğur böcekleri dağılıp oyuncunun çevresinde kalıyor, yaprak bitlerine sürülemiyordu. Artık sürü birlikte tek yöne kaçar ve bitlere yaklaşınca kendisi gider.
+- 35 saniye bite ulaşamayan sürü bitlerin kokusunu alıp kendisi yürür, görevde takılıp kalınmaz.
+
 ## 0.47.0 (2026-12-28)
 - 7. bölüm "Kanat" tamamlandı, son dört görev birden geldi. Bitmiş kayıtlar "Devam et" ile 32. görevden sürer.
 - 32. görev "İnce iplik": Pır ağa yapışır. İpliklere dokunup gevşek olan bulunur ve kesilir, gergin iplik örümceği uyandırır. Sonunda örümcek bağışlanır ya da ezilir.
