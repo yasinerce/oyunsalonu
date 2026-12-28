@@ -3,6 +3,9 @@
 Sürüm kodu `ANA.ÖZELLİK.DÜZELTME` biçimindedir. Yeni özellik ortadaki, denge ve hata düzeltmesi sondaki sayıyı artırır. 1.0.0 tamamlanmış oyundur.
 Kod, `index.html` içindeki `VER` ile Oyun Salonu'ndaki `surumler.json` değerinde aynı olmalıdır.
 
+## 0.47.2 (2026-12-29)
+- Düzeltme: Uğur böcekleri artık yokuş çıkıyor. Zemin onları her karede yokuş aşağı itiyordu; saniyedeki kare sayısı yüksek telefonlarda sürü çukurda kalıyor, 30. görev bitmiyordu. Hareketleri artık kare hızına bağlı değil.
+
 ## 0.47.1 (2026-12-29)
 - Düzeltme: 30. görev "Sebze bahçesi"nde uğur böcekleri dağılıp oyuncunun çevresinde kalıyor, yaprak bitlerine sürülemiyordu. Artık sürü birlikte tek yöne kaçar ve bitlere yaklaşınca kendisi gider.
 - 35 saniye bite ulaşamayan sürü bitlerin kokusunu alıp kendisi yürür, görevde takılıp kalınmaz.
