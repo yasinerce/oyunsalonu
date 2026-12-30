@@ -3,6 +3,12 @@
 Sürüm kodu `ANA.ÖZELLİK.DÜZELTME` biçimindedir. Yeni özellik ortadaki, denge ve hata düzeltmesi sondaki sayıyı artırır. 1.0.0 tamamlanmış oyundur.
 Kod, `index.html` içindeki `VER` ile Oyun Salonu'ndaki `surumler.json` değerinde aynı olmalıdır.
 
+## 0.49.1 (2026-12-31)
+- Rütben yükselip bölüğün büyüyünce kışlada bekleyen karıncalar bölüğe kendiliğinden katılır. Önceden kışlada kalıyorlardı.
+- Bölüğüm ekranında yeni düğme: boş yer varsa "Kışladan N karınca al" bölüğü tek dokunuşla doldurur. Tür sınırları geçerlidir.
+- Bir tür açılınca en düşük seviyeli yükseltmesi seçili gelir. Önceden hep ilk yükseltme seçiliydi.
+- Yeni karınca bölüğe sığmayacaksa düğme bunu önceden söyler: "Kışlaya yetiştir".
+
 ## 0.49.0 (2026-12-30)
 - 8. bölüm "Sahte koku": sekiz yeni görev (36-43). Yuvadan yumurtalar kayboluyor, kapı kapalıydı ve suçlu içeriden biri.
 - İpuçlarını işaret olmadan bul, gece beş bacaklı izi sür, kraliçenin üç vuruşluk şarkısını sahtesinden ayır, birini suçla.
