@@ -3,6 +3,20 @@
 Sürüm kodu `ANA.ÖZELLİK.DÜZELTME` biçimindedir. Yeni özellik ortadaki, denge ve hata düzeltmesi sondaki sayıyı artırır. 1.0.0 tamamlanmış oyundur.
 Kod, `index.html` içindeki `VER` ile Oyun Salonu'ndaki `surumler.json` değerinde aynı olmalıdır.
 
+## 0.49.0 (2026-12-30)
+- 8. bölüm "Sahte koku": sekiz yeni görev (36-43). Yuvadan yumurtalar kayboluyor, kapı kapalıydı ve suçlu içeriden biri.
+- İpuçlarını işaret olmadan bul, gece beş bacaklı izi sür, kraliçenin üç vuruşluk şarkısını sahtesinden ayır, birini suçla.
+- İki görevde başkasını oynarsın: yuvaya sızan Mavi ve gençken yuvası çöken Topal.
+- Deli koku: kardeşlerin seni düşman görür, ısırmadan anten selamıyla yatıştırılır.
+- İki kalıcı seçim: suçlanan yuvadan gider ve geri çağrılır; koza yaşarsa serbest bahçede mavi kelebek uçar.
+- Suçlanan ve kozanın sonu test metninde yazar.
+
+## 0.48.0 (2026-12-30)
+- Hikâye artık kesilmeden akıyor. "Görev tamamlandı" afişi kalktı, görevler arasındaki 8-9 saniyelik bekleme en çok 2 saniyeye indi. Yeni hedef, kapanış sözleri sürerken gelir.
+- Bölüm kartları oyunu durdurmaz: bölümün adı film başlığı gibi görünüp söner. Yalnız oyunun ilk kartı düğme bekler.
+- 22. görevden sonraki "İlk Kış bitti" ekranı kalktı. Hikâyenin en sonundaki özet duruyor.
+- Serbest işlerin bitişi de afiş yerine küçük bir yazıyla geçer. Görev süreleri test metninde ve kayıtta duruyor.
+
 ## 0.47.2 (2026-12-29)
 - Düzeltme: Uğur böcekleri artık yokuş çıkıyor. Zemin onları her karede yokuş aşağı itiyordu; saniyedeki kare sayısı yüksek telefonlarda sürü çukurda kalıyor, 30. görev bitmiyordu. Hareketleri artık kare hızına bağlı değil.
 
