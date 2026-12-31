@@ -172,3 +172,37 @@ body.portal #toast{font-size:14px}
 body.portal #dash-sub{display:none} /* halka ve alttaki yazı aynı bilgiyi verir */
 /* Portaldaki ad küçük harfli: g'nin kuyruğu alt yazıya binmesin. */
 body.portal .menu h1{line-height:1.22;margin:4px 0 8px}
+
+/* Tek HUD şeridi: solda puan, ortada ışık, sağda kabuk. Oyun alanı şeridin altında başlar. */
+.hero-art{display:none}
+body .menu{background:linear-gradient(90deg,#0a0b15f0 0,#0a0b15c4 34%,#0a0b1500 66%)}
+body.playing .wordmark,body.playing #run-label,#clock{display:none}
+body.training.playing #run-label{display:block}
+body:not(.compact-landscape) #hud{inset:0 0 auto;height:78px;padding:15px 190px 0 28px;display:grid;grid-template-columns:1fr minmax(180px,340px) 1fr;gap:26px;align-items:start;background:linear-gradient(#0a0b15f5 55%,#0a0b1500)}
+body.playing .topbar{background:none}
+body:not(.compact-landscape) .scorebox{display:flex;align-items:center;gap:14px}
+body .scorebox>span{display:none}
+body:not(.compact-landscape) .scorebox strong{font-size:36px;line-height:1;margin:0}
+body #flow{visibility:hidden;margin:0}
+body #flow.active{visibility:visible}
+body:not(.compact-landscape) #flow{width:74px}
+body #flow span{display:none}
+body .delivery{width:auto;border:0;padding:0}
+body .delivery .track{height:7px;border-radius:4px;background:#ffffff1a}
+body .delivery .track i{border-radius:4px;box-shadow:0 0 12px #e7bf8366}
+body:not(.compact-landscape) .delivery>div:first-child{font-size:12px}
+body:not(.compact-landscape) .shell{position:static;margin:2px 0 0;font-size:12px;justify-self:end;justify-content:flex-end;text-align:right}
+body:not(.compact-landscape) #read-label{margin:0;font-size:13px}
+body:not(.compact-landscape) #evolution{top:84px}
+#equipped{display:none}
+#dash.glow-full~#equipped{display:block}
+#sound[aria-pressed=false]{opacity:.5;text-decoration:line-through}
+body #death-habit{color:#dccbff;font-style:italic;margin-top:-6px}
+#death-habit:empty{display:none}
+@media(max-width:760px){body:not(.compact-landscape) #hud{padding:15px 96px 0 16px;gap:12px;grid-template-columns:auto 1fr auto}body:not(.compact-landscape) .scorebox strong{font-size:28px}body:not(.compact-landscape) #evolution{left:50%;right:auto;transform:translateX(-50%)}}
+body.playing .top-right{margin-left:auto}
+.compact-landscape #hud::before{content:'';position:fixed;inset:0 0 auto;height:62px;z-index:-1;background:linear-gradient(#0a0b15f5 60%,#0a0b1500)}
+.compact-landscape .delivery,.compact-landscape .scorebox{background:none}
+body .mechanics summary{font-family:var(--serif);font-style:italic;font-size:15px;color:var(--ember);cursor:pointer;padding:8px 0}
+#evolution b{white-space:nowrap}@media(max-width:760px){body:not(.compact-landscape) #evolution{width:250px}}
+body:not(.compact-landscape) #toast{bottom:34px}
