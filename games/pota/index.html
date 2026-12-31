@@ -9,13 +9,13 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<!-- Oyun scriptleri ve fontlar yereldir. Dış bağlantı yalnızca günlük sıralama (Supabase, tablo.js) içindir. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://xuumdrxqqhfxobduhbdk.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
+<!-- Oyun scriptleri ve fontlar yereldir; dış bağlantı yoktur. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="dark">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="fonts/fonts.css?v=1.5.1">
+<link rel="stylesheet" href="fonts/fonts.css?v=1.6.0">
 <style>
   :root{
     --iron:#1B1D24; --soot:#0C0E13; --plate:#262A33; --edge:#3D4450;
@@ -170,13 +170,6 @@
   .elcard-rules li::before{content:'· ';color:var(--accent)}
   .elcard .btnrow{margin-top:4px}
   #i-dbg{display:none}          /* hata ayıklama: D tuşuyla açılır */
-  .modes{display:flex;gap:1px;margin-top:26px}
-  .mode{
-    background:#191D24;border:1px solid var(--edge);color:var(--dim);cursor:pointer;
-    font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.2em;
-    padding:9px 18px;text-transform:uppercase;
-  }
-  .mode.on{background:var(--brass);border-color:var(--brass);color:#1B1206}
   .seedline{font-size:9px;letter-spacing:.2em;color:var(--dim);margin-top:12px;line-height:1.8}
   body.star-lab{flex-direction:column;gap:8px}
   #wrap.star-evolved{border-color:#8d604d;box-shadow:0 12px 56px #0008,0 0 26px #aa60413c}
@@ -191,7 +184,7 @@
   #wrap.star-evolved #corner .icon{border-color:#926c57;border-radius:4px;background:#261e2a}
   .salon-pota #toast.chain{font-size:clamp(16px,7cqw,29px);font-weight:900;color:#fff0bc;background:#231816f2;border:1px solid #ebb370;border-radius:10px;padding:5px 12px;text-shadow:0 0 12px #e89840aa}
 </style>
-<link rel="stylesheet" href="../../game-theme.css?v=menu70">
+<link rel="stylesheet" href="../../game-theme.css?v=menu71">
 <style id="ui-forge">
   /* DÖVME ATÖLYESİ: isli demir, pirinç, perçin, şablon boya. Parlak cam ve yuvarlak kart yok. */
   body.salon-pota{background:radial-gradient(ellipse at 50% 108%,#5a240c66,transparent 60%),radial-gradient(ellipse at 50% 0%,#1d1714,#0b0908 70%);color:#e9dcc6}
@@ -250,8 +243,6 @@
   body.salon-pota .btn:hover{background:radial-gradient(ellipse at 50% 120%,#fff1c0,transparent 60%),linear-gradient(180deg,#ffb35e,#e05a14 55%,#932806);transform:none}
   body.salon-pota .btn:active{transform:translateY(3px);box-shadow:inset 0 1px 0 #ffe2b0,0 2px 0 #3a0e02}
   body.salon-pota .btn.ghost{color:#d9ccb6;background:linear-gradient(180deg,#45403a,#2c2824 48%,#1c1916);box-shadow:inset 0 1px 0 #ffffff1f,inset 0 -3px 0 #0000008c,0 5px 0 #0a0807,0 10px 18px #000c}
-  body.salon-pota .mode{border:0;border-radius:3px;font-family:'IBM Plex Mono',monospace;color:#b3a48c;background:linear-gradient(180deg,#3a3530,#211e1b);box-shadow:inset 0 1px 0 #ffffff1a,0 3px 0 #0a0807,0 6px 12px #000a}
-  body.salon-pota .mode.on{color:#2a1a06;background:linear-gradient(180deg,#f0d892,#b38a3a 55%,#6e5018);box-shadow:inset 0 1px 0 #fff3c8,0 3px 0 #3a280c,0 6px 12px #000a}
 
   #wrap.star-evolved{border:0!important;box-shadow:0 0 0 2px #0a0807,0 24px 70px #000e,0 0 34px #aa60413c!important}
   #wrap.star-evolved #console .tool{border:0;border-radius:3px;color:#ffe1c2;
@@ -307,48 +298,85 @@
   body.salon-pota #toast,body.salon-pota #toast.chain{top:47%;background:none;border:0;box-shadow:none;padding:0;
     font-family:'Saira Stencil One',Impact,sans-serif;font-weight:400;font-size:min(22px,6cqw);letter-spacing:.2em;
     color:#e8cfa6;text-shadow:0 1px 0 #000c,0 0 1px #000;mix-blend-mode:screen}
-  /* 1.4.0 · dil düğmesi, oyun türü, günlük sıralama */
-  input{-webkit-user-select:text;user-select:text}
   #start .lang{position:absolute;top:16px;left:16px;width:34px;height:26px;border:0;border-radius:3px;cursor:pointer;
-    font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.12em;color:#d9ccb6;
+    font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.12em;color:#d9ccb6;
     background:linear-gradient(180deg,#3a3530,#211e1b);box-shadow:inset 0 1px 0 #ffffff1a,0 3px 0 #0a0807}
-  #start .modes{margin-top:22px}
-  #start .modes[hidden],.textbtn[hidden]{display:none}
-  #start .seedline{min-height:16px}
   .textbtn{margin-top:14px;background:none;border:0;cursor:pointer;padding:6px 8px;
-    font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:#c9a25c}
+    font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:#c9a25c}
   .textbtn:active{color:#f2c46e}
   .textbtn:focus-visible{outline:1px solid #c9a25c;outline-offset:2px}
-  .daily{margin-top:12px;display:flex;flex-direction:column;align-items:center}
-  .daily[hidden]{display:none}
-  .daily .textbtn{margin-top:4px}
-  .daily-rank{font:500 11px/1.7 'IBM Plex Mono',monospace;letter-spacing:.1em;color:#e9dcc6;min-height:18px}
-  .daily-rank b{color:#f2c46e;font-weight:500}
-  .name-form{display:flex;gap:6px;margin-top:8px;align-items:stretch}
-  .name-form[hidden]{display:none}
-  .name-form input{width:150px;padding:9px 10px;border:0;border-radius:2px;outline:none;
-    font:500 12px 'IBM Plex Mono',monospace;letter-spacing:.06em;color:#efe4d2;
-    background:#0b0908;box-shadow:inset 0 1px 3px #000,inset 0 0 0 1px #5c4f3d}
-  .name-form input:focus{box-shadow:inset 0 1px 3px #000,inset 0 0 0 1px #c9a25c}
-  body.salon-pota .name-form .btn{margin:0;padding:9px 16px;font-size:12px}
-  body.salon-pota .name-form .btn::before,body.salon-pota .name-form .btn::after{display:none}
-  .board-note{margin-top:2px;font:10px/1.6 'IBM Plex Mono',monospace;letter-spacing:.06em;color:#8f8471}
-  .board-list{list-style:none;margin:16px 0 0;padding:0;width:100%;max-width:300px;
-    font:12px/1 'IBM Plex Mono',monospace;color:#d9ccb6;counter-reset:sira}
-  .board-list li{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:baseline;padding:6px 2px;border-bottom:1px solid #ffffff12;text-align:left}
-  .board-list li .n{color:#8f8471;text-align:right}
-  .board-list li .a{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-  .board-list li .s{font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:800;font-size:16px;color:#efe4d2}
-  .board-list li.me{color:#f2c46e}
-  .board-list li.me .s{color:#f2c46e}
-  .board-list .empty{display:block;border:0;text-align:center;color:#8f8471;line-height:1.6}
-  .board-me{margin-top:12px;font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#c9a25c;min-height:14px}
+  /* ══ 1.6.0 · GENİŞ EKRAN, OKUNUR YAZI, SADE GİRİŞ ══
+     --s: bir oyun biriminin pikseli (layout yazar). --f: 11 pikselden küçük olmayan
+     temel yazı boyu. Bütün yazılar --f'nin katıdır; hiçbir ekranda 11 pikselin altına inmez. */
+  #wrap{--s:1px;--f:max(11px,calc(var(--s)*11.5))}
+  #duvar,#yarik,.yanpanel{display:none}
+  body.salon-pota .icon{width:calc(var(--f)*2.5);height:calc(var(--f)*2.5);font-size:calc(var(--f)*1.05)}
+  #corner{gap:calc(var(--f)*.45)}
+  body:not(.oyunda) #console,body:not(.oyunda) #corner,body:not(.oyunda) .yanpanel{visibility:hidden}
+  body.salon-pota .tool{font-size:calc(var(--f)*1.3);gap:calc(var(--f)*.2)}
+  body.salon-pota .tool .cost{font-size:var(--f);letter-spacing:.04em;font-weight:500}
+  body.salon-pota .tool.kilit{visibility:hidden}
+  body.salon-pota .btn,body.salon-pota .btn:hover,body.salon-pota .btn.ghost,body.salon-pota .btn.ghost:hover{font-size:calc(var(--f)*1.25);padding:calc(var(--f)*1.05) calc(var(--f)*2.8);margin-top:calc(var(--f)*1.3)}
+  body.salon-pota .sub{font-size:calc(var(--f)*1.1);line-height:1.6;color:#d3c4aa}
+  body.salon-pota .eyebrow,body.salon-pota .stats,body.salon-pota .textbtn,.intro-h,.intro-tool i,.guide-more{font-size:var(--f)!important;letter-spacing:.12em}
+  body.salon-pota .stats{line-height:1.8;margin-top:calc(var(--f)*.8)}
+  body.salon-pota .ver{font-size:11px;letter-spacing:.1em;color:#a3947c;bottom:6px}
+  .el{width:calc(var(--f)*2.6);height:calc(var(--f)*2.6)}
+  .el i,.el-pairs b,.el-out,.eln em,.el-pairs em{font-size:var(--f)!important}
+  .el-pairs .el{width:calc(var(--f)*2.1);height:calc(var(--f)*2.1)}
+  .el-note,.elcard-rules,.intro-list span,.intro-tool span,.intro-lead,.intro-goal,.guide-lock span{font-size:calc(var(--f)*1.05)!important;line-height:1.5}
+  .intro-body{max-width:calc(var(--f)*38)}
+  .elcard-body{max-width:calc(var(--f)*40)}
+  .elcard-title{font-size:calc(var(--f)*2.2)}
+  body.salon-pota .btnrow{flex-wrap:wrap;justify-content:center}
+  #paused.onay>.btn{display:none}
+
+  /* giriş: arkada dökülmüş metaller, önde ad ve tek düğme */
+  body.salon-pota #start{background:linear-gradient(180deg,#0b0807e8 0%,#0b0807a8 24%,#0b080700 48%,#0b080700 74%,#0b0807b0 100%);padding:calc(var(--s)*26) 16px calc(var(--s)*26);overflow:hidden}
+  body.salon-pota #start::before,body.salon-pota #start::after{display:none}
+  body.salon-pota #start .title{font-size:calc(var(--s)*92);margin:0;letter-spacing:.07em;text-shadow:0 4px 0 #000,0 0 40px #ff6b1255}
+  body.salon-pota #start .sub{color:#f0e4cd;text-shadow:0 1px 3px #000;margin-top:calc(var(--s)*6)}
+  body.salon-pota #start #star-intro{max-width:calc(var(--f)*30)}
+  #start .bosluk{flex:1 1 0}
+  body.salon-pota #start .btn,body.salon-pota #start .btn:hover{font-size:calc(var(--s)*27);padding:calc(var(--s)*15) calc(var(--s)*62);margin:0;animation:nabiz 1.8s ease-in-out infinite}
+  @keyframes nabiz{50%{filter:brightness(1.14)}}
+  body.no-motion #start .btn{animation:none}
+  body.salon-pota #start .seedline{font-size:calc(var(--f)*1.05);color:#e6cf9f;margin-top:calc(var(--s)*10);min-height:1.8em;text-shadow:0 1px 3px #000}
+  #start .lang{width:auto;height:auto;padding:7px 10px}
+  [data-portal] #lang,[data-portal] .ver,[data-portal] #share{display:none!important}
+
+  body.genis #wrap{border-radius:0!important;box-shadow:none!important;overflow:hidden}
+  body.genis #c{position:absolute;top:0;border-radius:0;filter:drop-shadow(0 0 22px #000b)}
+  body.genis #duvar,body.genis #yarik{display:block;position:absolute;inset:0;width:100%;height:100%;border-radius:0}
+  body.genis #yarik{opacity:0;transition:opacity 1.2s}
+  body.genis.cag-gok #yarik{opacity:1}
+  body.genis.cag-buz #duvar{filter:hue-rotate(178deg) saturate(.75) brightness(1.25)}
+  body.genis .yanpanel{display:block;position:absolute;transform:translateX(-50%);pointer-events:none;border-radius:0}
+  body.genis #sol{left:calc(50% - var(--s)*200 - var(--yan)/2);top:calc(var(--s)*34)}
+  body.genis #sag{left:calc(50% + var(--s)*200 + var(--yan)/2);top:calc(var(--s)*74)}
+  body.genis #corner{top:calc(var(--s)*16);right:auto;left:calc(50% + var(--s)*200 + var(--yan)/2);transform:translateX(-50%);gap:calc(var(--f)*.8)}
+  body.genis #console{left:calc(50% + var(--s)*200);right:auto;width:var(--yan);top:calc(var(--s)*196);bottom:auto;height:auto;flex-direction:column;align-items:center;gap:calc(var(--s)*14);padding:0}
+  body.genis #console .tool{flex:none;width:min(calc(var(--s)*176),86%);height:calc(var(--s)*66)}
+  body.genis #start .title{font-size:calc(var(--s)*84)}
+  body.genis #start{background:radial-gradient(ellipse calc(var(--s)*330) calc(var(--s)*200) at 50% 12%,#0b0807e0,#0b080700),linear-gradient(180deg,#0b080766,#0b080700 50%,#0b080780)}
+  body.genis .sheet{padding:calc(var(--s)*16) 24px}
+  body.salon-pota #paused .btn{min-width:calc(var(--f)*22);margin-top:calc(var(--f)*.9)}
+  body.genis .pause-title{font-size:calc(var(--s)*44)}
+  body.genis #over.show{display:grid;grid-template-columns:auto auto;grid-template-rows:1fr auto auto auto auto auto 1fr;column-gap:calc(var(--s)*46);justify-content:center;justify-items:center;align-items:center}
+  body.genis #over::before,body.genis #over::after{display:none}
+  body.genis #over>*{grid-column:2}
+  body.genis #over .eyebrow{grid-row:2} body.genis #over #bestline{grid-row:3;font-size:calc(var(--f)*1.5)} body.genis #over .stats{grid-row:4} body.genis #over .btnrow{grid-row:5} body.genis #over #o-menu{grid-row:6}
+  body.genis #wrap #ingot{grid-column:1;grid-row:1/8;width:calc(var(--s)*380);margin:0}
+  body.genis .elcard .btnrow .btn{margin-top:calc(var(--f)*.8)}
+  body.genis .elcard .elcard-body>.el-note{display:none}
 </style>
 </head>
 <body class="salon-pota" data-game="pota">
-<script src="../../game-theme.js?v=menu70"></script>
+<script src="../../game-theme.js?v=menu71"></script>
 <div id="wrap">
+  <canvas id="duvar" aria-hidden="true"></canvas><canvas id="yarik" aria-hidden="true"></canvas>
   <canvas id="c"></canvas>
+  <canvas id="sol" class="yanpanel" aria-hidden="true"></canvas><canvas id="sag" class="yanpanel" aria-hidden="true"></canvas>
 
   <div id="console">
     <button class="tool" id="t-burn"><span class="forge-symbol" aria-hidden="true">♨</span><span class="tname" data-en="BURN">ATEŞLE</span><span class="cost">30</span></button>
@@ -357,6 +385,7 @@
   </div>
 
   <div id="corner">
+    <button class="icon" id="i-yrd" aria-label="Kısa bilgi" data-en-aria="Help">?</button>
     <button class="icon on" id="i-snd" aria-label="Ses" data-en-aria="Sound">♪</button>
     <button class="icon" id="i-pause" aria-label="Duraklat" data-en-aria="Pause">❚❚</button>
     <button class="icon" id="i-dbg" aria-label="Hata ayikla">◎</button>
@@ -366,18 +395,13 @@
 
   <div class="sheet show" id="start">
     <button class="lang" id="lang" type="button" aria-label="Türkçe / English">EN</button>
-    <div class="eyebrow" data-en="The Foundry">Döküm Ocağı</div>
+    <div class="eyebrow" hidden data-en="The Foundry">Döküm Ocağı</div>
     <div class="title">POTA</div>
-    <div class="rule"></div>
-    <div class="sub" data-en="Merge matching metals<br>Don’t overflow the crucible<br>Spend the heat">Aynı metalleri birleştir<br>Potayı taşırma<br>Isıyı harca</div>
+    <div class="sub" data-en="Merge metals. Don’t overflow.">Metalleri birleştir. Potayı taşırma.</div>
     <div class="sub" id="star-intro" hidden></div>
-    <div class="modes" id="modes" role="group" aria-label="Oyun türü" data-en-aria="Game mode">
-      <button class="mode on" type="button" data-mode="free" data-en="Free play">Serbest</button>
-      <button class="mode" type="button" data-mode="gunluk" data-en="Daily cast">Günün dökümü</button>
-    </div>
+    <div class="bosluk"></div>
+    <button class="btn" id="begin" data-en="Play">Oyna</button>
     <div class="seedline" id="seedline"></div>
-    <button class="btn" id="begin" data-en="Light the furnace">Ocağı Yak</button>
-    <button class="textbtn" id="s-board" type="button" hidden data-en="Today’s ranking ›">Bugünün sıralaması ›</button>
     <div class="ver">YÜKLENİYOR…</div>
   </div>
 
@@ -390,8 +414,9 @@
     <button class="btn ghost" id="p-restart" data-en="Restart">Yeniden Başlat</button>
     <button class="btn ghost" id="p-menu" data-en="Main menu">Ana Menü</button>
     <div class="sub" id="p-confirm" style="display:none;margin-top:14px">
-      <span data-en="Progress will be lost. Are you sure?">İlerleme silinecek — emin misin?</span><br><br>
+      <span data-en="This run will be lost. Are you sure?">Bu oyun silinecek. Emin misin?</span><br><br>
       <button class="btn ghost" id="p-yes" data-en="Yes, restart">Evet, yeniden başlat</button>
+      <button class="btn" id="p-no" data-en="No, go back">Hayır, geri dön</button>
     </div>
   </div>
 
@@ -409,7 +434,7 @@
     <div class="intro-body">
       <div class="eyebrow" data-en="Furnace guide">Ocak rehberi</div>
       <div class="title intro-title" id="guide-title" data-en="HOW TO PLAY">OYNANIŞ</div>
-      <p class="intro-lead" data-en="Rules collect here as you play: each one is added when you first meet it or reach a new age. During a game, tap the element ladder on the left for a short card about your current age.">Kurallar oynadıkça burada birikir: yeni bir şeyle karşılaşınca ya da yeni bir çağa ulaşınca eklenir. Oyun sırasında soldaki element merdivenine dokunursan bulunduğun çağın kısa element kartı açılır.</p>
+      <p class="intro-lead" data-en="Rules collect here as you play: each one is added when you first meet it or reach a new age. During a game, press ? for a short card about your current age.">Kurallar oynadıkça burada birikir: yeni bir şeyle karşılaşınca ya da yeni bir çağa ulaşınca eklenir. Oyun sırasında ? düğmesi bulunduğun çağın kısa kartını açar.</p>
       <div id="guide-eras"></div>
       <button class="btn" id="guide-back" data-en="Back">Geri</button>
     </div>
@@ -421,15 +446,6 @@
     <div class="final sr" id="final">0</div>
     <div class="sub" id="bestline">En iyi 0</div>
     <div class="stats" id="stats"></div>
-    <div class="daily" id="daily" hidden>
-      <div class="daily-rank" id="daily-rank" aria-live="polite"></div>
-      <form class="name-form" id="name-form" hidden>
-        <input id="name-in" maxlength="16" autocomplete="nickname" enterkeyhint="done" spellcheck="false">
-        <button class="btn ghost" type="submit" data-en="Save">Kaydet</button>
-      </form>
-      <button class="textbtn" id="name-edit" type="button" hidden data-en="Change name">Adını değiştir</button>
-      <button class="textbtn" id="o-board" type="button" data-en="Today’s ranking ›">Bugünün sıralaması ›</button>
-    </div>
     <div class="btnrow">
       <button class="btn" id="again" data-en="Cast again">Yeniden Dök</button>
       <button class="btn ghost" id="share" data-en="Share">Paylaş</button>
@@ -437,23 +453,15 @@
     <button class="textbtn" id="o-menu" type="button" data-en="‹ Main menu">‹ Ana menü</button>
   </div>
 
-  <div class="sheet door" id="board" role="dialog" aria-modal="true" aria-labelledby="board-title">
-    <div class="eyebrow" id="board-day"></div>
-    <div class="title pause-title" id="board-title" data-en="Daily cast">Günün Dökümü</div>
-    <div class="board-note" data-en="Same seed for everyone · resets at 03:00 Türkiye (00:00 UTC)">Herkese aynı tohum · her gün 03:00'te yenilenir</div>
-    <ol class="board-list" id="board-list"></ol>
-    <div class="board-me" id="board-me"></div>
-    <button class="btn" id="board-back" data-en="Back">Geri</button>
-  </div>
 </div>
 
-<script src="vendor/matter.min.js?v=1.5.1"></script>
-<script src="boot.js?v=1.5.1"></script>
-<script src="dil.js?v=1.5.1"></script>
-<script src="tablo.js?v=1.5.1"></script>
-<script src="gok.js?v=1.5.1"></script>
-<script src="buzul.js?v=1.5.1"></script>
-<script src="game.js?theme=salon-1&amp;v=1.5.1"></script>
-<script src="../../hub-bridge.js?v=menu70"></script>
+<script src="vendor/matter.min.js?v=1.6.0"></script>
+<script src="boot.js?v=1.6.0"></script>
+<script src="dil.js?v=1.6.0"></script>
+<script src="ses.js?v=1.6.0"></script>
+<script src="gok.js?v=1.6.0"></script>
+<script src="buzul.js?v=1.6.0"></script>
+<script src="game.js?theme=salon-1&amp;v=1.6.0"></script>
+<script src="../../hub-bridge.js?v=menu71"></script>
 </body>
 </html>

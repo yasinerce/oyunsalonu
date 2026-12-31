@@ -74,9 +74,6 @@ button:focus-visible,a:focus-visible{outline:2px solid #f3f4f7;outline-offset:4p
 .salon-pota .btn:active{transform:scale(.97);box-shadow:none}
 .salon-pota .btn.ghost{background:#ffffff06;border:1px solid #ffffff25;box-shadow:none;color:#bfc7d4;padding:14px 22px;font-weight:400}
 .salon-pota .btn.ghost:hover{background:#ffffff10;color:#fff}
-.salon-pota .modes{gap:6px;margin-top:23px}
-.salon-pota .mode{border:1px solid #ffffff24;border-radius:20px;background:#ffffff05;color:#a4a8b2;font-family:inherit;font-size:10px;font-weight:400;letter-spacing:.02em;padding:9px 16px;text-transform:none}
-.salon-pota .mode.on{background:#e4b27b18;border-color:#e4b27b66;color:var(--accent)}
 .salon-pota .seedline{font-size:9px;letter-spacing:.02em;color:#929bab;margin-top:12px;line-height:1.8}
 .salon-pota .ver{font-family:inherit;font-size:8px;letter-spacing:.12em;color:#8993a4;bottom:12px}
 body.high-contrast{background:#0d111b}
@@ -99,7 +96,6 @@ body.no-motion *,body.no-motion *:before,body.no-motion *:after{transition:none!
 .salon-pota .btn{font-size:min(12px,3.4cqw);padding:min(14px,3.8cqw) min(28px,7.5cqw)}
 .salon-pota .btn.ghost{padding:min(14px,3.8cqw) min(22px,6cqw)}
 .salon-pota .sub{font-size:min(11px,3.1cqw)}
-.salon-pota .mode{font-size:min(10px,3cqw);padding:min(9px,2.5cqw) min(16px,4.4cqw)}
 .salon-pota .tool{font-size:min(11px,3.3cqw);gap:min(7px,1.8cqw)}
 .salon-pota .tool .cost{font-size:min(10px,3cqw)}
 .salon-pota .icon{width:min(26px,7.5cqw);height:min(26px,7.5cqw);font-size:min(11px,3.3cqw)}

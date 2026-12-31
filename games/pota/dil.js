@@ -3,7 +3,7 @@
    durur: L('Türkçe','English'). Anahtar tablosu yok; bir metni değiştiren
    ikisini birlikte görür.
 
-   Seçim sırası: adres (?dil=en) > kayıtlı seçim > tarayıcı dili.
+   Seçim sırası: adres (?dil=en) > kayıtlı seçim > portalın bildirdiği dil > tarayıcı dili.
    Tarayıcı Türkçe değilse İngilizce açılır (portallar için).
    HTML'deki sabit metinler data-en / data-en-aria / data-en-title ile çevrilir. */
 (function () {
@@ -11,7 +11,7 @@
   try { q = new URLSearchParams(location.search).get('dil'); } catch (e) {}
   try { kayit = localStorage.getItem('pota.dil'); } catch (e) {}
   var nav = ((navigator.languages && navigator.languages[0]) || navigator.language || 'en').toLowerCase();
-  var dil = (q === 'tr' || q === 'en') ? q : (kayit === 'tr' || kayit === 'en') ? kayit : (nav.indexOf('tr') === 0 ? 'tr' : 'en');
+  var dil = (q === 'tr' || q === 'en') ? q : (kayit === 'tr' || kayit === 'en') ? kayit : window.PotaPortal ? window.PotaPortal.dil : (nav.indexOf('tr') === 0 ? 'tr' : 'en');
 
   window.DIL = dil;
   window.LOC = dil === 'en' ? 'en-US' : 'tr-TR';

@@ -263,9 +263,8 @@ function drawCine(now){
     ctx.save();ctx.translate(W/2,cy-8);ctx.scale(sc,sc);
     ctx.font=`400 40px ${F_S}`;ctx.letterSpacing='4px';
     dropText(L('GÖK YARILDI','THE SKY SPLIT'),0,0,'#EAF2FF','rgba(0,0,0,.8)',3);ctx.letterSpacing='0px';ctx.restore();
-    ctx.font=`500 11px ${F_M}`;
-    dropText(L('göktaşı değdiği metali gök metaline çevirir','a meteorite turns the metal it touches into sky metal'),W/2,cy+20,'#C9D6EE');
-    dropText(L('gök metali kendi klasik eşiyle birleşir','a sky metal merges with its classic twin'),W/2,cy+37,'#C9D6EE');
+    sar(L('Göktaşı metali gök metaline çevirir. Klasik eşiyle birleştir.','Meteors turn metal into sky metal. Merge it with its classic twin.'),yz(12),W-2*inset-20)
+      .forEach((l,i)=>dropText(l,W/2,cy+20+i*yz(12)*1.4,'#C9D6EE'));
     ctx.textAlign='left';ctx.restore();
   }
 }
@@ -342,7 +341,7 @@ function drawGokTut(now){
       ctx.beginPath();ctx.arc(x,y,r+7+pulse*3,0,7);ctx.stroke();ctx.setLineDash([]);
       const ax=Math.max(inset+30,Math.min(W-inset-30,x)),ay=LINE_Y+14+pulse*4;   // bırakma oku
       ctx.fillStyle='#CFE4FF';ctx.beginPath();ctx.moveTo(ax-9,ay);ctx.lineTo(ax+9,ay);ctx.lineTo(ax,ay+11);ctx.closePath();ctx.fill();
-      ctx.font=`400 11px ${F_S}`;ctx.textAlign='center';dropText(L('BURAYA BIRAK','DROP HERE'),ax,ay-6,'#CFE4FF');ctx.textAlign='left';
+      ctx.font=`400 ${yz(11)}px ${F_S}`;ctx.textAlign='center';dropText(L('BURAYA BIRAK','DROP HERE'),ax,ay-6,'#CFE4FF');ctx.textAlign='left';
       ctx.restore();
     }
   }

@@ -6,7 +6,7 @@ Tarayıcıda çalışan, kurulum gerektirmeyen küçük bir oyun salonu. Konsol 
 
 | Oyun | Klasör | Kısaca |
 | --- | --- | --- |
-| POTA | `games/pota` | Fizik tabanlı metal birleştirme. Üç çağ: Döküm → Buzul → Gök. |
+| POTA | `games/pota` | Fizik tabanlı metal birleştirme. Üç çağ: Döküm → Buzul → Gök. CrazyGames paketi: `node tools/pota-paket.mjs pota.zip` |
 | Yörünge | `games/yorunge` | İki halka arasında yön değiştir, geçitleri zamanla; 6 bölüm. |
 | Kule Dengesi | `games/kule-dengesi` | Hareketli bloğu hizala; taşan parça düşer, alan daralır. |
 | Tek Atış | `games/tek-atis` | Hareketli hedefe merminin varacağı anı hesaplayarak ateş et. |
