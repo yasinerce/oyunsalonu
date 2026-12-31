@@ -206,3 +206,11 @@ body.playing .top-right{margin-left:auto}
 body .mechanics summary{font-family:var(--serif);font-style:italic;font-size:15px;color:var(--ember);cursor:pointer;padding:8px 0}
 #evolution b{white-space:nowrap}@media(max-width:760px){body:not(.compact-landscape) #evolution{width:250px}}
 body:not(.compact-landscape) #toast{bottom:34px}
+
+/* Kum bahçesi (v26): 3B sahne 2B katmanın altında durur */
+#gl{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#look-note{position:fixed;z-index:30;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);color:#ffd9a0;font:14px Arial,sans-serif;text-align:center}#look-note:empty{display:none}.hero-art{display:none!important}.vignette{display:none}.menu{background:linear-gradient(90deg,#07060bd9,#07060b80 42%,#07060b00 66%)!important}body{background:#050508}
+#countdown{background:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;align-content:start!important;justify-content:center;padding-top:19vh}#countdown *{text-shadow:0 2px 12px #000}body.counting-down #hud,body.counting-down #controls,body.counting-down .topbar{filter:none!important}
+#countdown-value{font-size:56px!important}
+@media(orientation:portrait){.menu-notes,#practice,#practice~*{display:none!important}.menu{background:linear-gradient(#07060b00 34%,#07060bd9 58%)!important;align-items:flex-end!important}#sub-objective{display:none!important}#hud .delivery{position:fixed!important;top:74px!important;left:18px!important;right:18px!important;width:auto!important;max-width:none!important;transform:none!important;margin:0!important}#objective,#charge{white-space:nowrap}#evolution{top:112px!important}}
+@media(orientation:portrait){body.playing #fullscreen{display:none}}
