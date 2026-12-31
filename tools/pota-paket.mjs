@@ -44,7 +44,7 @@ html = html.replace(/<script src="([^"?]+)[^"]*"><\/script>\n/g, (t, u) => {
 if (liste.at(-1) !== 'game.js' || liste[0] !== 'vendor/matter.min.js') throw new Error('Beklenmeyen betik sırası: ' + liste);
 ekle('portal.js');
 sil(/<\/body>/, `<script src="portal.js" data-oyun="${liste.join(' ')}"></script>\n</body>`);
-if (/\.\.\/|supabase/.test(html)) throw new Error('Pakette salon yolu ya da dış bağlantı kaldı');
+if (/\.\.\/|https?:\/\//.test(html)) throw new Error('Pakette salon yolu ya da dış bağlantı kaldı');
 dosyalar.set('index.html', Buffer.from(html));
 
 if (/[/\\]$/.test(cikti)) {
