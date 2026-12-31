@@ -331,7 +331,7 @@ function drawBuzulGauge(now){                            // termometrenin üstü
   if(heat<=0){
     const a=theme.reducedMotion?.6:.4+.4*Math.sin(now*.012);
     ctx.strokeStyle=`rgba(170,230,255,${a})`;ctx.lineWidth=2;roundRect(ctx,gx-11,y0,22,y1-y0+12,10);ctx.stroke();
-    ctx.font=`500 9px ${F_M}`;ctx.textAlign='center';dropText(L('DONUYOR','FREEZING'),gx,y1+30,'#CDEEFF');
+    ctx.font=`500 ${yz(10)}px ${F_M}`;ctx.textAlign='center';dropText(L('DONUYOR','FREEZING'),gx,y1+30,'#CDEEFF');
   }
   ctx.restore();
 }
@@ -395,8 +395,8 @@ function drawBuzulFront(now){
     ctx.save();ctx.globalAlpha=blink?.45:1;
     roundRect(ctx,bx,by,84,20,3);ctx.fillStyle='rgba(8,22,32,.8)';ctx.fill();
     ctx.strokeStyle='rgba(170,225,250,.7)';ctx.lineWidth=1;ctx.stroke();
-    ctx.font=`500 10px ${F_M}`;ctx.textAlign='center';
-    dropText((left?'◂ ':'')+(ph===1?L('TİPİ GELİYOR','BLIZZARD INCOMING'):L('TİPİ','BLIZZARD'))+(left?'':' ▸'),bx+42,by+14,'#CDEEFF');
+    ctx.font=`500 ${yz(10.5)}px ${F_M}`;ctx.textAlign='center';
+    dropText((left?'◂ ':'')+L('TİPİ','BLIZZARD')+(left?'':' ▸'),bx+42,by+14,'#CDEEFF');
     ctx.restore();
   }
 }
@@ -461,7 +461,7 @@ function drawBuzTut(now){
     if(st===3){                                         // bırakma oku
       const ax=Math.max(inset+30,Math.min(W-inset-30,x)),ay=LINE_Y+14+pulse*4;
       ctx.fillStyle='#BFEFFF';ctx.beginPath();ctx.moveTo(ax-9,ay);ctx.lineTo(ax+9,ay);ctx.lineTo(ax,ay+11);ctx.closePath();ctx.fill();
-      ctx.font=`400 11px ${F_S}`;ctx.textAlign='center';dropText(L('BURAYA BIRAK','DROP HERE'),ax,ay-6,'#BFEFFF');ctx.textAlign='left';
+      ctx.font=`400 ${yz(11)}px ${F_S}`;ctx.textAlign='center';dropText(L('BURAYA BIRAK','DROP HERE'),ax,ay-6,'#BFEFFF');ctx.textAlign='left';
     }
     ctx.restore();
   }
@@ -504,7 +504,7 @@ function drawBuzulOverlay(now){
   drawBuzulFront(now);
   const y=LINE_Y+16;
   ctx.save();ctx.textAlign='center';
-  ctx.font=`500 10px ${F_M}`;ctx.letterSpacing='2px';
+  ctx.font=`500 ${yz(10.5)}px ${F_M}`;ctx.letterSpacing='2px';
   dropText(buzStage<3?L('BUZUL ÇAĞI · ','ICE AGE · ')+buzStage+'/3':L('BUZUL ÇAĞI','ICE AGE'),W/2,y-14,'#BFEFFF','rgba(0,0,0,.85)');
   ctx.font=`800 15px ${F_D}`;ctx.letterSpacing='1px';
   dropText(buzStage<3?L('HEDEF ▸ ','GOAL ▸ ')+TIERS[buzGoal()].n.toLocaleUpperCase(LOC):L('BUZUL KIRILDI','GLACIER BROKEN'),W/2,y+4,'#F2E6CF','rgba(0,0,0,.85)');
@@ -518,16 +518,15 @@ function eraCard(a,cy,title,l1,l2){
   const band=ctx.createLinearGradient(0,cy-70,0,cy+70);
   band.addColorStop(0,'rgba(6,4,14,0)');band.addColorStop(.25,'rgba(6,4,14,.85)');band.addColorStop(.75,'rgba(6,4,14,.85)');band.addColorStop(1,'rgba(6,4,14,0)');
   ctx.fillStyle=band;ctx.fillRect(0,cy-70,W,140);
-  ctx.textAlign='center';ctx.font=`400 36px ${F_S}`;ctx.letterSpacing='4px';
+  ctx.textAlign='center';ctx.letterSpacing='2px';ctx.font=`400 36px ${F_S}`;{const en=ctx.measureText(title).width;if(en>W-24)ctx.font=`400 ${36*(W-24)/en}px ${F_S}`;}
   dropText(title,W/2,cy-6,'#EDE2FF','rgba(0,0,0,.8)',3);ctx.letterSpacing='0px';
-  ctx.font=`500 11px ${F_M}`;
-  dropText(l1,W/2,cy+20,'#D3C6EE');dropText(l2,W/2,cy+37,'#D3C6EE');
+  let sy=cy+20;for(const t of [l1,l2])for(const l of sar(t,yz(12),W-40)){dropText(l,W/2,sy,'#D3C6EE');sy+=yz(12)*1.4;}
   ctx.textAlign='left';ctx.restore();
 }
 const BUZ_CARDS=[
   [L('BUZUL ÇAĞI','ICE AGE'),L('ocak söndü · bekleyen metal donar','the furnace is out · idle metal freezes'),L('hedef GÜMÜŞ','goal SILVER')],
-  [L('BUZUL ÇATLADI 1/3','GLACIER CRACKED 1/3'),L('tavandan sarkıt düşüyor','icicles are falling'),L('donmuş metal kaygan · gelen metaller büyüdü · hedef ALTIN','frozen metal is slippery · bigger metals drop · goal GOLD')],
-  [L('BUZUL ÇATLADI 2/3','GLACIER CRACKED 2/3'),L('tipi: rüzgâr düşen metali savurur','blizzard: wind pushes falling metal'),L('gelen metaller yine büyüdü · hedef YILDIZ ÇELİĞİ','bigger metals again · goal STAR STEEL')],
+  [L('BUZUL ÇATLADI 1/3','GLACIER CRACKED 1/3'),L('tavandan sarkıt düşüyor','icicles are falling'),L('hedef ALTIN','goal GOLD')],
+  [L('BUZUL ÇATLADI 2/3','GLACIER CRACKED 2/3'),L('tipi: rüzgâr düşen metali savurur','blizzard: wind pushes falling metal'),L('hedef YILDIZ ÇELİĞİ','goal STAR STEEL')],
   [L('BUZUL KIRILDI','GLACIER BROKEN'),L('bütün buzlar parçalandı','all the ice shattered'),L('gök yarılıyor…','the sky is splitting…')],
 ];
 function drawBuzulCine(now){
