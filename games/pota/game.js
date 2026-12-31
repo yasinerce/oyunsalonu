@@ -2147,7 +2147,7 @@ function drawSirada(now){
   ctx.save();
 
   // kalıp tepsisi: demir levhaya oyulmuş yuva
-  const tx=W-110,ty=80;
+  const tx=W-110,ty=V.wide?80:84;   // dikte üstteki düğmelerden uzak dursun
   ctx.fillStyle='#b8a487';ctx.font=`400 ${V.wide?9.5:yz(11)}px ${F_S}`;ctx.letterSpacing='2px';
   ctx.fillText(L('SIRADA','NEXT'),tx,ty-27);ctx.letterSpacing='0px';
   const pl=ctx.createLinearGradient(0,ty-22,0,ty+22);

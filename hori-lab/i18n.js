@@ -9,7 +9,7 @@
   'HAREKET / HAYATTA KALMA':'MOVEMENT / SURVIVAL','Kaç. Yönlendir. Karşılık ver.':'Evade. Mislead. Strike back.','Gölgenin ritmini oku. Toplama serini koru.':'Read the Shadow’s rhythm. Keep your chain alive.','Özünü baskı altında sunağa taşı.':'Carry your light to the altar under pressure.',
   'DASH MERKEZLİ':'DASH-DRIVEN','SONSUZ RUN':'ENDLESS RUN','Oyna':'Play','HAREKET':'MOVE','WASD / Oklar / Joystick':'WASD / Arrows / Joystick','ATIL':'DASH','Atıl':'Dash','Kısa bas / Boşluk':'Tap / Space',
   'İlk kıvılcım · öğreticiyi oyna →':'First Spark · play the tutorial →','Serbest deneme':'Free practice','Kırmızıda zamanında kaçmak ve gölgeyi kesmek ışığı doldurur;':'Dodging on red and piercing the Shadow fills your light;','dolunca sonraki dash ışık atılışı olur.':'when full, your next dash is a light dash.',
-  'KAÇIŞIN BİR SONRAKİ HAMLESİ.':'THE NEXT MOVE OF YOUR ESCAPE.','GÖLGEYİ YE':'OUTRUN THE SHADOW','REKOR —':'BEST —','REKOR ':'BEST ','ANI ':'MEMORY ','IŞIK %':'LIGHT %','NORMAL DASH':'NORMAL DASH','HÜCUMDAKİ GÖLGEYİ DASH İLE KES':'DASH THROUGH A CHARGING SHADOW','KIRMIZIDA KAÇ · HALKA DOLUNCA IŞIK ATILIŞI':'DODGE ON RED · FULL RING = LIGHT DASH',
+  'KAÇIŞIN BİR SONRAKİ HAMLESİ.':'THE NEXT MOVE OF YOUR ESCAPE.','GÖLGEYİ YE':'OUTRUN THE SHADOW','REKOR —':'BEST —','REKOR ':'BEST ','ANI ':'MEMORY ','IŞIK %':'LIGHT %','NORMAL DASH':'NORMAL DASH','IŞIK · HAZIR':'LIGHT · READY','Işık doldu · sunağa taşı':'Light full · carry it to the altar',' · KABUK':' · SHELL','KESİŞ +':'PIERCED +','Nasıl oynanır?':'How it works','ŞAŞKINLIK ':'BAFFLE ','ŞAŞIRDI ':'BAFFLED ','SERSEMLEDİ':'STUNNED','Kabuğun iyileşti · gölge seni hâlâ öğreniyor':'Your shell mends · the Shadow is still learning you','SUNAK · İÇİNDE DUR':'ALTAR · STAND INSIDE','HÜCUMDAKİ GÖLGEYİ DASH İLE KES':'DASH THROUGH A CHARGING SHADOW','KIRMIZIDA KAÇ · HALKA DOLUNCA IŞIK ATILIŞI':'DODGE ON RED · FULL RING = LIGHT DASH',
   'Hori oyun alanı':'Hori play area','Sesi aç veya kapat':'Toggle sound','Tam ekran':'Fullscreen','Duraklat':'Pause','Hareket joystick\'i':'Movement joystick','Ana menü':'Main menu','Dili değiştir':'Change language',
   // Duraklat
   'BİR NEFES':'A BREATH','Durakladı.':'Paused.','OKUNMAZ OL':'BE UNREADABLE',
@@ -30,7 +30,7 @@
   // Öğretici kartları
   'Atla ↗':'Skip ↗','Neden? / İpucu':'Why? / Hint','İLK TESLİMAT TAMAM':'FIRST DELIVERY DONE','Işığı artık sen taşıyorsun.':'Now you carry the light.',
   'Koşuda 10 öz topla ve 9 saniyede sunağa teslim et. Toplam ışığın arttıkça gölge yeni saldırılar öğrenir; aynı kaçışa güvenme.':'In a run, gather 10 light and deliver it to the altar within 9 seconds. As your total light grows the Shadow learns new attacks; don’t rely on the same escape.',
-  'İlk darbe kabuğunu kırar, sonraki darbe koşuyu bitirir. Her 4 teslimatta kabuğun onarılır. Amaç: daha uzun dayanmak ve rekorunu yükseltmek.':'The first hit breaks your shell, the next one ends the run. Every 4 deliveries repair your shell. Goal: last longer and raise your best.',
+  'Kabuğun iki darbe taşır, üçüncüsü koşuyu bitirir. Her 4 teslimatta kabuğun onarılır. Amaç: daha uzun dayanmak ve rekorunu yükseltmek.':'Your shell takes two hits; the third ends the run. Every 4 deliveries repair your shell. Goal: last longer and raise your best.',
   'Hazırım · koşuya başla ↗':'Ready · start the run ↗','Eğitim puanları rekora eklenmez. Koşu sıfırdan, 3–2–1 ile başlayacak.':'Tutorial points don’t count. The run starts fresh after 3–2–1.','HAZIR OL':'GET READY',
   'KONTROL SENDE':'YOUR MOVE','Hazır olduğunda başla.':'Start when you’re ready.','Gölge seni bekliyor. Başlatana kadar oyun ve süre ilerlemez.':'The Shadow is waiting. Nothing moves until you start.','Sol joystick':'Left joystick','WASD / ok tuşları':'WASD / arrow keys','DASH':'DASH','Sağdaki ATIL':'DASH on the right','Boşluk tuşu':'Space bar',
   'Hazırım · başla':'Ready · start','Öğreticiyi atla · doğrudan koşuya geç':'Skip tutorial · go straight to the run','Öğreticiyi yeniden oyna →':'Replay the tutorial →','Önce adım adım öğretici →':'Step-by-step tutorial first →','Hazırım · oynarken öğren ↗':'Ready · learn as you play ↗','Başlatınca 3–2–1 sayacak. Mobilde yatay oyna.':'Starts after 3–2–1. Play landscape on mobile.',
@@ -80,5 +80,7 @@
   // Oyun metni çoğunlukla textContent ile değişir; değişen düğümleri yakalayıp çevir.
   new MutationObserver(list=>{for(const m of list){if(m.type==='characterData')translateNode(m.target);else if(m.type==='attributes')translateNode(m.target);else for(const n of m.addedNodes)translateNode(n);}}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['aria-label','title']});}
  function setLang(next){try{localStorage.setItem('hori.lang',next);}catch{}const u=new URL(location.href);u.searchParams.delete('lang');location.replace(u.toString());}
- root.HoriI18n={lang,t,start,setLang,locale:lang==='tr'?'tr-TR':'en-US'};
+ // Portalın bildirdiği dil; oyuncu dili kendi seçtiyse dokunmaz.
+ function suggest(locale){const next=/^tr/i.test(locale)?'tr':'en';if(next===lang||asked||stored)return;const u=new URL(location.href);u.searchParams.set('lang',next);location.replace(u.toString());}
+ root.HoriI18n={lang,t,start,setLang,suggest,locale:lang==='tr'?'tr-TR':'en-US'};
 })(window);
