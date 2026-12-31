@@ -263,7 +263,7 @@ function drawCine(now){
     ctx.save();ctx.translate(W/2,cy-8);ctx.scale(sc,sc);
     ctx.font=`400 40px ${F_S}`;ctx.letterSpacing='4px';
     dropText(L('GÖK YARILDI','THE SKY SPLIT'),0,0,'#EAF2FF','rgba(0,0,0,.8)',3);ctx.letterSpacing='0px';ctx.restore();
-    sar(L('Göktaşı metali gök metaline çevirir. Klasik eşiyle birleştir.','Meteors turn metal into sky metal. Merge it with its classic twin.'),yz(12),W-40)
+    sar(L('Göktaşı metali gök metaline çevirir. Klasik eşiyle birleştir.','Meteors turn metal into sky metal. Merge it with its classic twin.'),yz(12),W-2*inset-20)
       .forEach((l,i)=>dropText(l,W/2,cy+20+i*yz(12)*1.4,'#C9D6EE'));
     ctx.textAlign='left';ctx.restore();
   }

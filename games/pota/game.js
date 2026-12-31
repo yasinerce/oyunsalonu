@@ -689,8 +689,15 @@ function layout(){
    (her karede boyanmaz). Gök Çağı'nda tavanı yarılmış ikinci duvar öne geçer. */
 const duvarEl=document.getElementById('duvar'),yarikEl=document.getElementById('yarik');
 let duvarOlcu='';
+// Dik düzende oyunun dışında kalan boşluk da siyah değil, loş atölye duvarı olsun
+function zeminDuvar(){
+  if(zeminDuvar.oldu)return;zeminDuvar.oldu=true;
+  const c=document.createElement('canvas');c.width=528;c.height=304;const g=c.getContext('2d');g.scale(2,2);
+  paintBricks(g,264,152,{seed:17,bw:44,bh:19,a:'#33251e',b:'#463125',mortar:'#120d0b'});
+  document.body.style.background=`linear-gradient(180deg,#080605d9,#08060599 50%,#080605c0),url(${c.toDataURL('image/jpeg',.85)}) center/264px 152px`;
+}
 function duvarPisir(){
-  if(!V.wide)return;
+  if(!V.wide){zeminDuvar();return;}
   const w=wrapEl.clientWidth/V.s,h=V.h,k=Math.min(1.5*V.s,DPR_MAX,V.s*Math.max(1,devicePixelRatio||1));
   const olcu=[Math.round(w),k.toFixed(2)].join();if(olcu===duvarOlcu)return;duvarOlcu=olcu;
   const zem=FLOOR_Y0-V.y0,cx=w/2;
@@ -2079,7 +2086,7 @@ function drawSkor(now){
   ctx.fillStyle='#b8a487';ctx.font=`400 ${yz(12)}px ${F_S}`;ctx.letterSpacing='3px';
   ctx.fillText(L('SKOR','SCORE')+(tur>1?' · '+L(tur+'. TUR','ROUND '+tur):''),18,31);ctx.letterSpacing='0px';
   ctx.save();ctx.translate(17,77);
-  const sc=1+scorePunch*.16;ctx.scale(sc,sc);
+  const sc=1+scorePunch*.07;ctx.scale(sc,sc);
   ctx.font=`800 52px ${F_D}`;
   dropText(Math.round(shownScore),0,0,scorePunch>.25?'#ffc27a':'#efe6d6','rgba(0,0,0,.7)',2.5);ctx.restore();
   if(evolvedShown())drawFurnaceStrip(now);

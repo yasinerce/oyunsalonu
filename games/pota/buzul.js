@@ -520,7 +520,7 @@ function eraCard(a,cy,title,l1,l2){
   ctx.fillStyle=band;ctx.fillRect(0,cy-70,W,140);
   ctx.textAlign='center';ctx.letterSpacing='2px';ctx.font=`400 36px ${F_S}`;{const en=ctx.measureText(title).width;if(en>W-24)ctx.font=`400 ${36*(W-24)/en}px ${F_S}`;}
   dropText(title,W/2,cy-6,'#EDE2FF','rgba(0,0,0,.8)',3);ctx.letterSpacing='0px';
-  let sy=cy+20;for(const t of [l1,l2])for(const l of sar(t,yz(12),W-40)){dropText(l,W/2,sy,'#D3C6EE');sy+=yz(12)*1.4;}
+  let sy=cy+20;for(const t of [l1,l2])for(const l of sar(t,yz(12),W-2*inset-20)){dropText(l,W/2,sy,'#D3C6EE');sy+=yz(12)*1.4;}
   ctx.textAlign='left';ctx.restore();
 }
 const BUZ_CARDS=[
