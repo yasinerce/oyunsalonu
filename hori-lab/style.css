@@ -159,3 +159,14 @@ body .primary:focus-visible{outline:none;border-bottom-color:var(--ember);box-sh
 body .primary:focus-visible::before{box-shadow:0 0 18px #e7bf83cc,0 0 48px #e7bf8370}
 body .text-button:focus-visible,body .secondary:focus-visible{outline:1px dotted #e7bf8399;outline-offset:4px}
 body.compact-landscape .primary{font-size:19px;min-width:0;padding:8px 0;gap:12px}
+
+/* Portal sürümü (CrazyGames): tam ekranı portal verir, masaüstünde joystick gerekmez,
+   800×450 çerçevede bile hiçbir yazı 11 pikselin altına inmez. */
+body.portal #fullscreen,body.portal #orientation-fullscreen{display:none}
+body.portal:not(.mobile-device) #joystick{visibility:hidden}
+body.portal.compact-landscape{--hud-tools:92px}
+body.portal :is(.scorebox>span,.scorebox small,#flow span,.delivery>div:first-child,.delivery small,.shell,#evolution b,#evolution span,#equipped,#joystick>span,#hint,#run-label,footer,.menu-notes span,.menu-notes b,.prototype-note,.result-unit,.result-grid span,.mechanics b,#countdown>span,#orientation-help,#lang,#dash-sub){font-size:11px;letter-spacing:.04em}
+body.portal :is(#intro-step,#intro-skip,#intro-context,#intro-context summary,#intro-progress,#intro-done small,#intro-done p,#ready-dialog>small,#ready-dialog>p,.ready-tips b,.ready-tips span){font-size:11px;letter-spacing:.02em}
+body.portal .mechanics p{font-size:13px;letter-spacing:0}
+body.portal #toast{font-size:14px}
+body.portal #dash-sub{display:none} /* halka ve alttaki yazı aynı bilgiyi verir */

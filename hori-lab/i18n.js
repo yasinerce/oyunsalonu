@@ -9,7 +9,7 @@
   'HAREKET / HAYATTA KALMA':'MOVEMENT / SURVIVAL','Kaç. Yönlendir. Karşılık ver.':'Evade. Mislead. Strike back.','Gölgenin ritmini oku. Toplama serini koru.':'Read the Shadow’s rhythm. Keep your chain alive.','Özünü baskı altında sunağa taşı.':'Carry your light to the altar under pressure.',
   'DASH MERKEZLİ':'DASH-DRIVEN','SONSUZ RUN':'ENDLESS RUN','Oyna':'Play','HAREKET':'MOVE','WASD / Oklar / Joystick':'WASD / Arrows / Joystick','ATIL':'DASH','Atıl':'Dash','Kısa bas / Boşluk':'Tap / Space',
   'İlk kıvılcım · öğreticiyi oyna →':'First Spark · play the tutorial →','Serbest deneme':'Free practice','Kırmızıda zamanında kaçmak ve gölgeyi kesmek ışığı doldurur;':'Dodging on red and piercing the Shadow fills your light;','dolunca sonraki dash ışık atılışı olur.':'when full, your next dash is a light dash.',
-  'KAÇIŞIN BİR SONRAKİ HAMLESİ.':'THE NEXT MOVE OF YOUR ESCAPE.','GÖLGEYİ YE':'OUTRUN THE SHADOW','REKOR —':'BEST —','REKOR ':'BEST ','ANI ':'MEMORY ','IŞIK %':'LIGHT %','NORMAL DASH':'NORMAL DASH','HÜCUMDAKİ GÖLGEYİ DASH İLE KES':'DASH THROUGH A CHARGING SHADOW','KIRMIZIDA KAÇ · HALKA DOLUNCA IŞIK ATILIŞI':'DODGE ON RED · FULL RING = LIGHT DASH',
+  'KAÇIŞIN BİR SONRAKİ HAMLESİ.':'THE NEXT MOVE OF YOUR ESCAPE.','GÖLGEYİ YE':'OUTRUN THE SHADOW','REKOR —':'BEST —','REKOR ':'BEST ','ANI ':'MEMORY ','IŞIK %':'LIGHT %','NORMAL DASH':'NORMAL DASH','IŞIK · HAZIR':'LIGHT · READY','HÜCUMDAKİ GÖLGEYİ DASH İLE KES':'DASH THROUGH A CHARGING SHADOW','KIRMIZIDA KAÇ · HALKA DOLUNCA IŞIK ATILIŞI':'DODGE ON RED · FULL RING = LIGHT DASH',
   'Hori oyun alanı':'Hori play area','Sesi aç veya kapat':'Toggle sound','Tam ekran':'Fullscreen','Duraklat':'Pause','Hareket joystick\'i':'Movement joystick','Ana menü':'Main menu','Dili değiştir':'Change language',
   // Duraklat
   'BİR NEFES':'A BREATH','Durakladı.':'Paused.','OKUNMAZ OL':'BE UNREADABLE',
@@ -80,5 +80,7 @@
   // Oyun metni çoğunlukla textContent ile değişir; değişen düğümleri yakalayıp çevir.
   new MutationObserver(list=>{for(const m of list){if(m.type==='characterData')translateNode(m.target);else if(m.type==='attributes')translateNode(m.target);else for(const n of m.addedNodes)translateNode(n);}}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['aria-label','title']});}
  function setLang(next){try{localStorage.setItem('hori.lang',next);}catch{}const u=new URL(location.href);u.searchParams.delete('lang');location.replace(u.toString());}
- root.HoriI18n={lang,t,start,setLang,locale:lang==='tr'?'tr-TR':'en-US'};
+ // Portalın bildirdiği dil; oyuncu dili kendi seçtiyse dokunmaz.
+ function suggest(locale){const next=/^tr/i.test(locale)?'tr':'en';if(next===lang||asked||stored)return;const u=new URL(location.href);u.searchParams.set('lang',next);location.replace(u.toString());}
+ root.HoriI18n={lang,t,start,setLang,suggest,locale:lang==='tr'?'tr-TR':'en-US'};
 })(window);
