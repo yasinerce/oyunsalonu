@@ -7,6 +7,7 @@ import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { join, extname, normalize, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
 import { chromium } from 'playwright';
 
 const KOK = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -34,9 +35,10 @@ const sayfalar = [['ana menü', 'index.html'], ...Object.entries(ayar.oyunlar).m
 const tarayici = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
 let basarisiz = 0;
 
-async function dene(ad, yol, ek) {
+async function dene(ad, yol, ek, bosBetik) {
   const baglam = await tarayici.newContext({ viewport: { width: 1280, height: 720 }, serviceWorkers: 'block' });
   const sayfa = await baglam.newPage(), hatalar = [];
+  if (bosBetik) await sayfa.route(bosBetik, r => r.fulfill({ contentType: 'text/javascript', body: '' }));   // yanıt var ama SDK yok
   sayfa.on('pageerror', e => hatalar.push('sayfa hatası: ' + e.message));
   sayfa.on('console', m => { if (m.type() === 'error') hatalar.push('konsol: ' + m.text()); });
   sayfa.on('response', r => { if (r.url().startsWith(ADRES) && r.status() >= 400) hatalar.push(`${r.status()}: ${r.url().slice(ADRES.length)}`); });
@@ -71,6 +73,13 @@ for (const id of katalog) {
     await sayfa.waitForTimeout(1500);
   });
 }
+
+/* POTA'nın CrazyGames paketi: SDK engelliyken de açılmalı ve tek düğmeyle başlamalı. */
+execFileSync('node', [join(KOK, 'tools/pota-paket.mjs'), join(KOK, 'node_modules/.pota-paket/')]);
+await dene('POTA portal paketi', 'node_modules/.pota-paket/index.html', async sayfa => {
+  await sayfa.click('#begin');
+  await sayfa.waitForSelector('body.oyunda', { timeout: 5000 });
+}, '**/crazygames-sdk-v3.js');
 
 await tarayici.close();
 sunucu.close();
