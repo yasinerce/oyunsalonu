@@ -5,7 +5,7 @@
 
    - Yalnızca index.html'in kullandığı dosyaları alır; ekran görüntüleri girmez.
    - <html data-portal="crazygames"> yazar; portal modu adrese bakmadan açılır. */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { deflateRawSync, crc32 } from 'node:zlib';
@@ -29,7 +29,8 @@ const AD = 'gölge';
 html = degistir(html, '<title>HORI</title>', `<title>${AD}</title>`);
 html = degistir(html, 'aria-label="Ana menü">HORI<', `aria-label="Ana menü">${AD}<`);
 html = degistir(html, '<h1>HORI</h1>', `<h1>${AD}</h1>`);
-const dosyalar = new Map([['index.html', html], ...kaynaklar.map(k => [k, readFileSync(join(KLASOR, k), 'utf8')])]);
+const dosyalar = new Map([['index.html', html], ...kaynaklar.map(k => [k, readFileSync(join(KLASOR, k))]),
+  ...readdirSync(join(KLASOR, 'a')).sort().map(k => ['a/' + k, readFileSync(join(KLASOR, 'a', k))])]);
 
 /* Zip: dış araç gerekmesin diye doğrudan yazılır. */
 const parcalar = [], dizin = []; let konum = 0;
