@@ -9,10 +9,12 @@
   const lx=s.tx-s.sx,ly=s.ty-s.sy,l=Math.hypot(lx,ly)||1,side=Math.sign(h.side);
   return{x:p.x-ly/l*side*120,y:p.y+lx/l*side*120,strength:Math.min(1,run.readability+.25)};}
  class Coach{
-  constructor(run,{touch=false,t=k=>k}={}){this.run=run;this.touch=touch;this.t=t;this.travel=0;this.last={x:run.player.x,y:run.player.y};this.dodges=0;this.counted=-1;this.delivered=false;this.readShown=0;this.readAttack=-1;this.glowUntil=0;this.glowSeen=false;this.done=false;run.gentle=6;run.shadow.cooldown=Math.max(run.shadow.cooldown,5.5);}
+  constructor(run,{touch=false,t=k=>k}={}){this.run=run;this.touch=touch;this.t=t;this.travel=0;this.last={x:run.player.x,y:run.player.y};this.dodges=0;this.counted=-1;this.delivered=false;this.readShown=0;this.readAttack=-1;this.glowUntil=0;this.glowSeen=false;this.mercies=0;this.dashed=false;this.done=false;run.gentle=6;run.shadow.cooldown=Math.max(run.shadow.cooldown,5.5);}
   update(events){const g=this.run,p=g.player,s=g.shadow;this.travel+=Math.hypot(p.x-this.last.x,p.y-this.last.y);this.last={x:p.x,y:p.y};
-   for(const e of events){if(e.type==='dash'&&p.redDash===s.attackId&&p.redDash!==this.counted){this.counted=p.redDash;this.dodges++;}
+   for(const e of events){if(e.type==='dash')this.dashed=true;if(e.type==='dash'&&p.redDash===s.attackId&&p.redDash!==this.counted){this.counted=p.redDash;this.dodges++;}
     if(e.type==='deposit')this.delivered=true;if(e.type==='glow'&&e.full&&!this.glowSeen){this.glowSeen=true;this.glowUntil=g.time+3;}}
+   // Gölgenin ezberini görmeden ilk koşu bitmesin: o ana kadar kırılan kabuk kısa sürede onarılır.
+   if(p.shell>0)this.brokenAt=null;else{this.brokenAt??=g.time;if(!this.readShown&&this.mercies<(this.dashed?8:2)&&g.time-this.brokenAt>3.5){this.mercies++;p.shell=1;g.emit('mercy');}}
    const ghost=expectedEscape(g);if(ghost&&s.attackId!==this.readAttack){this.readAttack=s.attackId;this.readShown++;}
    if(this.delivered&&this.dodges>=2&&this.readShown>3)this.done=true;}
   // Şu an gösterilecek tek ipucu: {text, at:'player'|'shadow'|'altar'|'light'|'ghost', tone}

@@ -159,3 +159,50 @@ body .primary:focus-visible{outline:none;border-bottom-color:var(--ember);box-sh
 body .primary:focus-visible::before{box-shadow:0 0 18px #e7bf83cc,0 0 48px #e7bf8370}
 body .text-button:focus-visible,body .secondary:focus-visible{outline:1px dotted #e7bf8399;outline-offset:4px}
 body.compact-landscape .primary{font-size:19px;min-width:0;padding:8px 0;gap:12px}
+
+/* Portal sürümü (CrazyGames): tam ekranı portal verir, masaüstünde joystick gerekmez,
+   800×450 çerçevede bile hiçbir yazı 11 pikselin altına inmez. */
+body.portal #fullscreen,body.portal #orientation-fullscreen{display:none}
+body.portal:not(.mobile-device) #joystick{visibility:hidden}
+body.portal.compact-landscape{--hud-tools:92px}
+body.portal :is(.scorebox>span,.scorebox small,#flow span,.delivery>div:first-child,.delivery small,.shell,#evolution b,#evolution span,#equipped,#joystick>span,#hint,#run-label,footer,.menu-notes span,.menu-notes b,.prototype-note,.result-unit,.result-grid span,.mechanics b,#countdown>span,#orientation-help,#lang,#dash-sub){font-size:11px;letter-spacing:.04em}
+body.portal :is(#intro-step,#intro-skip,#intro-context,#intro-context summary,#intro-progress,#intro-done small,#intro-done p,#ready-dialog>small,#ready-dialog>p,.ready-tips b,.ready-tips span){font-size:11px;letter-spacing:.02em}
+body.portal .mechanics p{font-size:13px;letter-spacing:0}
+body.portal #toast{font-size:14px}
+body.portal #dash-sub{display:none} /* halka ve alttaki yazı aynı bilgiyi verir */
+/* Portaldaki ad küçük harfli: g'nin kuyruğu alt yazıya binmesin. */
+body.portal .menu h1{line-height:1.22;margin:4px 0 8px}
+
+/* Tek HUD şeridi: solda puan, ortada ışık, sağda kabuk. Oyun alanı şeridin altında başlar. */
+.hero-art{display:none}
+body .menu{background:linear-gradient(90deg,#0a0b15f0 0,#0a0b15c4 34%,#0a0b1500 66%)}
+body.playing .wordmark,body.playing #run-label,#clock{display:none}
+body.training.playing #run-label{display:block}
+body:not(.compact-landscape) #hud{inset:0 0 auto;height:78px;padding:15px 190px 0 28px;display:grid;grid-template-columns:1fr minmax(180px,340px) 1fr;gap:26px;align-items:start;background:linear-gradient(#0a0b15f5 55%,#0a0b1500)}
+body.playing .topbar{background:none}
+body:not(.compact-landscape) .scorebox{display:flex;align-items:center;gap:14px}
+body .scorebox>span{display:none}
+body:not(.compact-landscape) .scorebox strong{font-size:36px;line-height:1;margin:0}
+body #flow{visibility:hidden;margin:0}
+body #flow.active{visibility:visible}
+body:not(.compact-landscape) #flow{width:74px}
+body #flow span{display:none}
+body .delivery{width:auto;border:0;padding:0}
+body .delivery .track{height:7px;border-radius:4px;background:#ffffff1a}
+body .delivery .track i{border-radius:4px;box-shadow:0 0 12px #e7bf8366}
+body:not(.compact-landscape) .delivery>div:first-child{font-size:12px}
+body:not(.compact-landscape) .shell{position:static;margin:2px 0 0;font-size:12px;justify-self:end;justify-content:flex-end;text-align:right}
+body:not(.compact-landscape) #read-label{margin:0;font-size:13px}
+body:not(.compact-landscape) #evolution{top:84px}
+#equipped{display:none}
+#dash.glow-full~#equipped{display:block}
+#sound[aria-pressed=false]{opacity:.5;text-decoration:line-through}
+body #death-habit{color:#dccbff;font-style:italic;margin-top:-6px}
+#death-habit:empty{display:none}
+@media(max-width:760px){body:not(.compact-landscape) #hud{padding:15px 96px 0 16px;gap:12px;grid-template-columns:auto 1fr auto}body:not(.compact-landscape) .scorebox strong{font-size:28px}body:not(.compact-landscape) #evolution{left:50%;right:auto;transform:translateX(-50%)}}
+body.playing .top-right{margin-left:auto}
+.compact-landscape #hud::before{content:'';position:fixed;inset:0 0 auto;height:62px;z-index:-1;background:linear-gradient(#0a0b15f5 60%,#0a0b1500)}
+.compact-landscape .delivery,.compact-landscape .scorebox{background:none}
+body .mechanics summary{font-family:var(--serif);font-style:italic;font-size:15px;color:var(--ember);cursor:pointer;padding:8px 0}
+#evolution b{white-space:nowrap}@media(max-width:760px){body:not(.compact-landscape) #evolution{width:250px}}
+body:not(.compact-landscape) #toast{bottom:34px}
