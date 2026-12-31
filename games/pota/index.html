@@ -9,8 +9,8 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<!-- Oyun scriptleri ve fontlar yereldir. Dış bağlantı yalnızca günlük sıralama (Supabase, tablo.js) içindir. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://xuumdrxqqhfxobduhbdk.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
+<!-- Oyun scriptleri ve fontlar yereldir; dış bağlantı yoktur. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="dark">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -170,13 +170,6 @@
   .elcard-rules li::before{content:'· ';color:var(--accent)}
   .elcard .btnrow{margin-top:4px}
   #i-dbg{display:none}          /* hata ayıklama: D tuşuyla açılır */
-  .modes{display:flex;gap:1px;margin-top:26px}
-  .mode{
-    background:#191D24;border:1px solid var(--edge);color:var(--dim);cursor:pointer;
-    font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.2em;
-    padding:9px 18px;text-transform:uppercase;
-  }
-  .mode.on{background:var(--brass);border-color:var(--brass);color:#1B1206}
   .seedline{font-size:9px;letter-spacing:.2em;color:var(--dim);margin-top:12px;line-height:1.8}
   body.star-lab{flex-direction:column;gap:8px}
   #wrap.star-evolved{border-color:#8d604d;box-shadow:0 12px 56px #0008,0 0 26px #aa60413c}
@@ -250,8 +243,6 @@
   body.salon-pota .btn:hover{background:radial-gradient(ellipse at 50% 120%,#fff1c0,transparent 60%),linear-gradient(180deg,#ffb35e,#e05a14 55%,#932806);transform:none}
   body.salon-pota .btn:active{transform:translateY(3px);box-shadow:inset 0 1px 0 #ffe2b0,0 2px 0 #3a0e02}
   body.salon-pota .btn.ghost{color:#d9ccb6;background:linear-gradient(180deg,#45403a,#2c2824 48%,#1c1916);box-shadow:inset 0 1px 0 #ffffff1f,inset 0 -3px 0 #0000008c,0 5px 0 #0a0807,0 10px 18px #000c}
-  body.salon-pota .mode{border:0;border-radius:3px;font-family:'IBM Plex Mono',monospace;color:#b3a48c;background:linear-gradient(180deg,#3a3530,#211e1b);box-shadow:inset 0 1px 0 #ffffff1a,0 3px 0 #0a0807,0 6px 12px #000a}
-  body.salon-pota .mode.on{color:#2a1a06;background:linear-gradient(180deg,#f0d892,#b38a3a 55%,#6e5018);box-shadow:inset 0 1px 0 #fff3c8,0 3px 0 #3a280c,0 6px 12px #000a}
 
   #wrap.star-evolved{border:0!important;box-shadow:0 0 0 2px #0a0807,0 24px 70px #000e,0 0 34px #aa60413c!important}
   #wrap.star-evolved #console .tool{border:0;border-radius:3px;color:#ffe1c2;
@@ -307,42 +298,13 @@
   body.salon-pota #toast,body.salon-pota #toast.chain{top:47%;background:none;border:0;box-shadow:none;padding:0;
     font-family:'Saira Stencil One',Impact,sans-serif;font-weight:400;font-size:min(22px,6cqw);letter-spacing:.2em;
     color:#e8cfa6;text-shadow:0 1px 0 #000c,0 0 1px #000;mix-blend-mode:screen}
-  /* 1.4.0 · dil düğmesi, oyun türü, günlük sıralama */
-  input{-webkit-user-select:text;user-select:text}
   #start .lang{position:absolute;top:16px;left:16px;width:34px;height:26px;border:0;border-radius:3px;cursor:pointer;
-    font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.12em;color:#d9ccb6;
+    font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.12em;color:#d9ccb6;
     background:linear-gradient(180deg,#3a3530,#211e1b);box-shadow:inset 0 1px 0 #ffffff1a,0 3px 0 #0a0807}
-  #start .modes{margin-top:22px}
-  #start .modes[hidden],.textbtn[hidden]{display:none}
-  #start .seedline{min-height:16px}
   .textbtn{margin-top:14px;background:none;border:0;cursor:pointer;padding:6px 8px;
-    font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:#c9a25c}
+    font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:#c9a25c}
   .textbtn:active{color:#f2c46e}
   .textbtn:focus-visible{outline:1px solid #c9a25c;outline-offset:2px}
-  .daily{margin-top:12px;display:flex;flex-direction:column;align-items:center}
-  .daily[hidden]{display:none}
-  .daily .textbtn{margin-top:4px}
-  .daily-rank{font:500 11px/1.7 'IBM Plex Mono',monospace;letter-spacing:.1em;color:#e9dcc6;min-height:18px}
-  .daily-rank b{color:#f2c46e;font-weight:500}
-  .name-form{display:flex;gap:6px;margin-top:8px;align-items:stretch}
-  .name-form[hidden]{display:none}
-  .name-form input{width:150px;padding:9px 10px;border:0;border-radius:2px;outline:none;
-    font:500 12px 'IBM Plex Mono',monospace;letter-spacing:.06em;color:#efe4d2;
-    background:#0b0908;box-shadow:inset 0 1px 3px #000,inset 0 0 0 1px #5c4f3d}
-  .name-form input:focus{box-shadow:inset 0 1px 3px #000,inset 0 0 0 1px #c9a25c}
-  body.salon-pota .name-form .btn{margin:0;padding:9px 16px;font-size:12px}
-  body.salon-pota .name-form .btn::before,body.salon-pota .name-form .btn::after{display:none}
-  .board-note{margin-top:2px;font:10px/1.6 'IBM Plex Mono',monospace;letter-spacing:.06em;color:#8f8471}
-  .board-list{list-style:none;margin:16px 0 0;padding:0;width:100%;max-width:300px;
-    font:12px/1 'IBM Plex Mono',monospace;color:#d9ccb6;counter-reset:sira}
-  .board-list li{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:baseline;padding:6px 2px;border-bottom:1px solid #ffffff12;text-align:left}
-  .board-list li .n{color:#8f8471;text-align:right}
-  .board-list li .a{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-  .board-list li .s{font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:800;font-size:16px;color:#efe4d2}
-  .board-list li.me{color:#f2c46e}
-  .board-list li.me .s{color:#f2c46e}
-  .board-list .empty{display:block;border:0;text-align:center;color:#8f8471;line-height:1.6}
-  .board-me{margin-top:12px;font:500 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#c9a25c;min-height:14px}
 </style>
 </head>
 <body class="salon-pota" data-game="pota">
@@ -371,13 +333,8 @@
     <div class="rule"></div>
     <div class="sub" data-en="Merge matching metals<br>Don’t overflow the crucible<br>Spend the heat">Aynı metalleri birleştir<br>Potayı taşırma<br>Isıyı harca</div>
     <div class="sub" id="star-intro" hidden></div>
-    <div class="modes" id="modes" role="group" aria-label="Oyun türü" data-en-aria="Game mode">
-      <button class="mode on" type="button" data-mode="free" data-en="Free play">Serbest</button>
-      <button class="mode" type="button" data-mode="gunluk" data-en="Daily cast">Günün dökümü</button>
-    </div>
     <div class="seedline" id="seedline"></div>
     <button class="btn" id="begin" data-en="Light the furnace">Ocağı Yak</button>
-    <button class="textbtn" id="s-board" type="button" hidden data-en="Today’s ranking ›">Bugünün sıralaması ›</button>
     <div class="ver">YÜKLENİYOR…</div>
   </div>
 
@@ -421,15 +378,6 @@
     <div class="final sr" id="final">0</div>
     <div class="sub" id="bestline">En iyi 0</div>
     <div class="stats" id="stats"></div>
-    <div class="daily" id="daily" hidden>
-      <div class="daily-rank" id="daily-rank" aria-live="polite"></div>
-      <form class="name-form" id="name-form" hidden>
-        <input id="name-in" maxlength="16" autocomplete="nickname" enterkeyhint="done" spellcheck="false">
-        <button class="btn ghost" type="submit" data-en="Save">Kaydet</button>
-      </form>
-      <button class="textbtn" id="name-edit" type="button" hidden data-en="Change name">Adını değiştir</button>
-      <button class="textbtn" id="o-board" type="button" data-en="Today’s ranking ›">Bugünün sıralaması ›</button>
-    </div>
     <div class="btnrow">
       <button class="btn" id="again" data-en="Cast again">Yeniden Dök</button>
       <button class="btn ghost" id="share" data-en="Share">Paylaş</button>
@@ -437,20 +385,11 @@
     <button class="textbtn" id="o-menu" type="button" data-en="‹ Main menu">‹ Ana menü</button>
   </div>
 
-  <div class="sheet door" id="board" role="dialog" aria-modal="true" aria-labelledby="board-title">
-    <div class="eyebrow" id="board-day"></div>
-    <div class="title pause-title" id="board-title" data-en="Daily cast">Günün Dökümü</div>
-    <div class="board-note" data-en="Same seed for everyone · resets at 03:00 Türkiye (00:00 UTC)">Herkese aynı tohum · her gün 03:00'te yenilenir</div>
-    <ol class="board-list" id="board-list"></ol>
-    <div class="board-me" id="board-me"></div>
-    <button class="btn" id="board-back" data-en="Back">Geri</button>
-  </div>
 </div>
 
 <script src="vendor/matter.min.js?v=1.5.1"></script>
 <script src="boot.js?v=1.5.1"></script>
 <script src="dil.js?v=1.5.1"></script>
-<script src="tablo.js?v=1.5.1"></script>
 <script src="gok.js?v=1.5.1"></script>
 <script src="buzul.js?v=1.5.1"></script>
 <script src="game.js?theme=salon-1&amp;v=1.5.1"></script>

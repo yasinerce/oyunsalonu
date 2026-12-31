@@ -1,7 +1,7 @@
 {
   "name": "POTA — Döküm Ocağı",
   "short_name": "POTA",
-  "description": "Aynı metalleri birleştir, potayı taşırma. Günlük tohumlu birleştirme oyunu.",
+  "description": "Aynı metalleri birleştir, potayı taşırma.",
   "id": "/pota/",
   "start_url": "./",
   "scope": "./",

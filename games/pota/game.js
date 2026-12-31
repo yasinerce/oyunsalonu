@@ -43,8 +43,7 @@ const Store=(()=>{
     set(k,v){mem[k]=String(v);try{localStorage.setItem('pota.'+k,mem[k]);}catch(e){}}
   };
 })();
-// Günün dökümü: rekor güne bağlı (best_gunluk_2026-12-20); diğer türler kendi anahtarında.
-const bestKey=()=>'best_'+(mode==='gunluk'?'gunluk_'+oyunGunu:mode);
+const bestKey=()=>'best_'+mode;
 const loadBest=()=>{const v=Store.get(bestKey());return v?parseInt(v,10)||0:0;};
 const saveBest=v=>Store.set(bestKey(),String(v));
 const FIXED=1000/60;          // fizik her zaman 60 Hz'te koşar
@@ -754,7 +753,6 @@ function reset(){
   tip('intro',L('Metali sürükle ve bırak. Aynı iki metal birleşerek büyür.','Drag and drop the metal. Two of the same merge and grow.'));
   shownScore=0;scorePunch=0;multPunch=0;flash=0;zoom=1;ending=0;lastCombo=0;
   newSeed();last2=[-1,-1];best=loadBest();
-  gunlukOyun=mode==='gunluk'?TABLO.baslat():null;   // sunucu oyunun başladığını kendi saatiyle bilsin
   queue=STAR_LAB?[MAXT-1,MAXT-1,0]:[rnd(),rnd(),rnd()];
 
   tur=1;turBas=0;kulceKat=[];erime=null;FLOOR_Y=FLOOR_Y0;
@@ -778,7 +776,7 @@ function reset(){
    Kum. İlk parça hep Kum ve tam ortadaki Kum'un üstüne düşer; tek bırakış
    dört basamaklı kızgın zinciri ateşler (Kum → … → Bronz, ×2,5), ısı tüpü
    dolmaya başlar. Yazı yok, oyuncu ilk saniyede görür. Dizilim sabit,
-   tohumdan bağımsız; günlük dökümde herkes aynı açılışı alır.        */
+   tohumdan bağımsız.                                              */
 const ACILIS=[0,1,2,3];               // sağdan sola: Kum, Cevher, Kurşun, Bakır
 const ACILIS_ARA=1;                   // komşular arası boşluk (px)
 function acilisDokumu(){
@@ -890,14 +888,9 @@ function mulberry32(a){
     return((t^t>>>14)>>>0)/4294967296;
   };
 }
-let mode=STAR_LAB?'star-lab':'free',seedCode='',rand=Math.random,dropRand=Math.random,oyunGunu='';
-let gunlukOyun=null;                  // günlük oyunun sunucu kaydı (TABLO.baslat sözü)
-/* Günün dökümü (1.4.0): tohum UTC tarihinden türer, herkes aynı düşme sırasını
-   alır. Gün oyun başında sabitlenir; gece yarısını geçen oyun eski güne sayılır. */
-const gunlukKod=g=>(hashStr('POTA-GUN-'+g)%1679616).toString(36).toUpperCase().padStart(4,'0');
+let mode=STAR_LAB?'star-lab':'free',seedCode='',rand=Math.random,dropRand=Math.random;
 function newSeed(){
-  if(mode==='gunluk'){oyunGunu=TABLO.gun();seedCode=gunlukKod(oyunGunu);}
-  else seedCode=Math.floor(Math.random()*1679616).toString(36).toUpperCase().padStart(4,'0');
+  seedCode=Math.floor(Math.random()*1679616).toString(36).toUpperCase().padStart(4,'0');
   rand=mulberry32(hashStr('POTA-'+seedCode));
   dropRand=mulberry32(hashStr('POTA-DROP-'+seedCode));
 }
@@ -1465,7 +1458,6 @@ bMelt.onclick=()=>{
     (map[b.plugin.tier]=map[b.plugin.tier]||[]).push(b);
   }
   // Her uygun metal türü eşit şanslıdır; adet ve kademe önceliği yoktur.
-  // Oyunun tohumlu RNG'si günlük oyun ve tekrar oynatımla uyumu korur.
   const adaylar=Object.keys(map).filter(k=>map[k].length>=2);
   if(!adaylar.length){toast(L('EŞLEŞME YOK','NO PAIRS'));return;}
   const pick=+adaylar[Math.floor(rand()*adaylar.length)];
@@ -1594,11 +1586,10 @@ document.getElementById('i-snd').onclick=function(){sound=!sound;Store.set('soun
 document.getElementById('i-snd').classList.toggle('on',sound);
 document.getElementById('i-dbg').onclick=function(){debug=!debug;this.classList.toggle('on',debug);};
 addEventListener('keydown',e=>{
-  if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'))return;   // ad yazarken kısayollar çalışmasın
   if(e.key==='d'||e.key==='D'){debug=!debug;document.getElementById('i-dbg').classList.toggle('on',debug);}
   if(e.key==='t'||e.key==='T'){debug=true;driftTest();}
 });
-const sheetOpen=()=>elcardEl.classList.contains('show')||guideEl.classList.contains('show')||boardEl.classList.contains('show');
+const sheetOpen=()=>elcardEl.classList.contains('show')||guideEl.classList.contains('show');
 document.getElementById('i-pause').onclick=()=>{
   if(started&&!gameOver&&!sheetOpen()){
     paused=true;
@@ -1612,7 +1603,7 @@ document.getElementById('resume').onclick=()=>{
 };
 /* Yeniden başlat: skoru silen bir eylem yanlış dokunuşla tetiklenmemeli,
    o yüzden tek onay adımı var. Onay, perde her açıldığında sıfırlanır. */
-/* Ana menü: oyunu bırakıp başlangıç perdesine (tür seçimi) döner. Oyun
+/* Ana menü: oyunu bırakıp başlangıç perdesine döner. Oyun
    ortasındaysa aynı onay adımı sorulur; oyun bitmişse doğrudan döner. */
 let onayIs='restart';
 function onaySor(is){
@@ -1622,9 +1613,8 @@ function onaySor(is){
   document.getElementById('p-confirm').style.display='block';
 }
 function anaMenu(){
-  ++gunlukJeton;++tabloJeton;
   paused=true;started=false;gameOver=false;ending=0;
-  pausedEl.classList.remove('show');over.classList.remove('show');boardEl.classList.remove('show');
+  pausedEl.classList.remove('show');over.classList.remove('show');
   setMode(mode);
   startEl.classList.add('show');
   document.getElementById('begin').focus({preventScroll:true});
@@ -1657,22 +1647,15 @@ document.addEventListener('visibilitychange',()=>{
 });
 addEventListener('pageshow',e=>{if(e.persisted)rebakeAll();});
 const seedLine=document.getElementById('seedline');
-const modesEl=document.getElementById('modes'),sBoard=document.getElementById('s-board');
 function setMode(m){
-  mode=m;
-  newSeed();
+  mode=m;newSeed();
   const bv=loadBest();
-  // innerHTML yerine textContent: ileride oyuncu adı gibi dış veri buraya
-  // gelirse enjeksiyon kapısı açılmasın diye şimdiden kapatıldı.
-  seedLine.textContent=m==='gunluk'
-    ?L('Bugünün tohumu № ','Today’s seed № ')+seedCode+(bv?L(' · rekorun ',' · your best ')+bv:'')
-    :bv?L('Rekorun ','Your record ')+bv:'';
-  for(const b of modesEl.querySelectorAll('.mode'))b.classList.toggle('on',b.dataset.mode===m);
-  sBoard.hidden=!(m==='gunluk'&&TABLO.acik);
+  seedLine.textContent=bv?L('Rekorun ','Your best ')+bv.toLocaleString(LOC):'';
 }
-modesEl.hidden=!!(STAR_LAB||BUZ_LAB||ZOR);
-for(const b of modesEl.querySelectorAll('.mode'))b.onclick=()=>{Store.set('mod',b.dataset.mode);setMode(b.dataset.mode);};
-setMode(STAR_LAB||BUZ_LAB?'star-lab':ZOR?'zor':Store.get('mod')==='gunluk'?'gunluk':'free');
+/* 1.6.0: çevrimiçi sıralama ve "Günün dökümü" kaldırıldı. Eski sürümün bu
+   cihazda bıraktığı oyuncu adı ve oturum bilgisi artık gerekmiyor, silinir. */
+try{for(const k of ['oturum','oyuncu','ad','tablo_bekleyen','mod'])localStorage.removeItem('pota.'+k);}catch(e){}
+setMode(STAR_LAB||BUZ_LAB?'star-lab':ZOR?'zor':'free');
 {const lb=document.getElementById('lang');lb.textContent=DIL==='en'?'TR':'EN';
   lb.title=DIL==='en'?'Türkçe':'English';lb.onclick=()=>dilSec(DIL==='en'?'tr':'en');}
 if(STAR_LAB){
@@ -1694,7 +1677,7 @@ document.getElementById('begin').onclick=()=>{ac();startEl.classList.remove('sho
 
 document.getElementById('again').onclick=reset;
 document.getElementById('share').onclick=async function(){
-  const txt=(mode==='gunluk'?`POTA · ${L('Günün Dökümü','Daily cast')} ${tarihYaz(oyunGunu)}\n`:`POTA\n`)+
+  const txt=`POTA\n`+
     `${score} ${L('puan','points')} · ${peak<0?'—':TIERS[peak].n} · ${L('en uzun zincir','longest chain')} ×${maxCombo}`;
   try{
     const cnv=document.getElementById('ingot');
@@ -1712,109 +1695,6 @@ document.getElementById('share').onclick=async function(){
     setTimeout(()=>this.textContent=L('Paylaş','Share'),1600);
   }catch(e){}
 };
-
-/* ══════════ GÜNÜN DÖKÜMÜ · SIRALAMA ══════════
-   Sunucu tablo.js'te (TABLO). Kapalıysa (adres yok) günlük rekor yerelde kalır.
-   Oyuncu adı ve sıralama satırları dışarıdan gelir: yalnızca textContent. */
-const tarihYaz=g=>{try{return new Date(g+'T00:00:00Z').toLocaleDateString(LOC,{day:'numeric',month:'long',timeZone:'UTC'});}catch(e){return g;}};
-const dailyEl=document.getElementById('daily'),rankEl=document.getElementById('daily-rank'),
-      nameForm=document.getElementById('name-form'),nameIn=document.getElementById('name-in'),
-      oBoard=document.getElementById('o-board'),boardEl=document.getElementById('board'),
-      nameEdit=document.getElementById('name-edit')||document.createElement('button');   // eski index.html'de yok
-let gunlukJeton=0,tabloJeton=0,gunlukKayit=null;
-function rankYaz(r){
-  rankEl.textContent='';
-  const b=document.createElement('b'),n=r.toplam.toLocaleString(LOC);
-  if(DIL==='en'){b.textContent='#'+r.sira.toLocaleString(LOC);rankEl.append('Today ',b,' of '+n+' players');}
-  else{b.textContent=r.sira.toLocaleString(LOC)+'.';rankEl.append('Bugün ',b,' / '+n+' oyuncu');}
-}
-let adDuzenle=false;                  // form yeni ad mı soruyor, yoksa mevcut adı mı değiştiriyor
-function adSor(not,duzenle){
-  adDuzenle=!!duzenle;nameEdit.hidden=true;
-  nameIn.placeholder=L('Adın','Your name');nameIn.value=duzenle?TABLO.ad():'';
-  rankEl.textContent=not||L('Sıralamaya girmek için bir ad yaz','Enter a name to join the ranking');
-  nameForm.hidden=false;
-}
-/* Skor değil, OYUN gönderilir: sunucunun açtığı oyun kaydı + skor + fizik adımı
-   + hamle kaydı. Her günlük oyun gönderilir; sunucu oyuncunun en iyisini tutar.
-   (Yalnızca yerel rekoru kıranı göndermek, yerel rekoru sunucuya hiç
-   ulaşmamış oyuncuyu sıralamadan sonsuza dek dışarıda bırakıyordu.) */
-function gunlukSonu(){
-  const j=++gunlukJeton;
-  dailyEl.hidden=mode!=='gunluk';
-  if(mode!=='gunluk')return;
-  nameForm.hidden=true;oBoard.hidden=!TABLO.acik;nameEdit.hidden=true;
-  if(!TABLO.acik){rankEl.textContent=L('Günün rekorun ','Today’s best ')+best;return;}
-  const oyunSoz=gunlukOyun,g=oyunGunu,s=score,adim=physStep,kayit=replayString();
-  gunlukKayit=null;
-  if(s>0&&oyunSoz)gunlukKayit=oyunSoz.then(o=>o&&{oyun:o.oyun,gun:o.gun,skor:s,adim,kayit});
-  if(!TABLO.ad()){adSor();return;}
-  gunlukGonder(j);
-}
-async function gunlukGonder(j){
-  const g=oyunGunu;
-  rankEl.textContent=L('Sıralamaya gönderiliyor…','Sending to the ranking…');
-  let not='';
-  if(gunlukKayit){
-    const k=await gunlukKayit;
-    if(j!==gunlukJeton)return;
-    if(!k)not=L(' · bu oyun sunucuya kaydedilemedi',' · this game wasn’t registered with the server');
-    else try{await TABLO.gonder(k);gunlukKayit=null;}
-    catch(e){
-      if(j!==gunlukJeton)return;
-      if(e instanceof TABLO.Hata&&e.durum===422){adSor(L('Bu ad kullanılamıyor, başka bir ad yaz','That name can’t be used; try another'));return;}
-      gunlukKayit=null;
-      not=e instanceof TABLO.Hata&&e.durum<500
-        ?L(' · skor sunucuda doğrulanamadı',' · the server couldn’t verify this score')
-        :L(' · skor sonra gönderilecek',' · score will be sent later');
-    }
-  }
-  // Sıra sunucudaki kendi satırından gelir (yerel rekor sunucuya hiç ulaşmamış olabilir).
-  try{const r=await TABLO.sira(g,null);if(j!==gunlukJeton)return;
-    if(r.skor>0)rankYaz(r);else rankEl.textContent=L('Bugün henüz sıralamada değilsin','You’re not on today’s ranking yet');if(not)rankEl.append(not);nameEdit.hidden=!TABLO.ad();}
-  catch(e){if(j===gunlukJeton)rankEl.textContent=L('Sıralamaya ulaşılamadı, skor sonra gönderilecek','Couldn’t reach the ranking; your score will be sent later');}
-}
-nameForm.addEventListener('submit',async e=>{
-  e.preventDefault();
-  // Gönderilmeyi bekleyen oyun varsa ad onunla birlikte gider; yoksa yalnızca ad değişir.
-  if(!adDuzenle||gunlukKayit){
-    if(!TABLO.adKoy(nameIn.value)){nameIn.focus();return;}
-    nameIn.blur();nameForm.hidden=true;gunlukGonder(gunlukJeton);return;
-  }
-  const j=gunlukJeton;
-  try{await TABLO.adDegistir(nameIn.value);}
-  catch(err){if(j!==gunlukJeton)return;
-    if(err instanceof TABLO.Hata&&err.durum===422){adSor(L('Bu ad kullanılamıyor, başka bir ad yaz','That name can’t be used; try another'),true);nameIn.focus();}
-    else rankEl.textContent=L('Sıralamaya ulaşılamadı, ad değişmedi','Couldn’t reach the ranking; name not changed');
-    return;}
-  if(j!==gunlukJeton)return;
-  nameIn.blur();nameForm.hidden=true;gunlukGonder(j);
-});
-nameEdit.onclick=()=>{adSor(L('Sıralamada görünecek adın','Your name on the ranking'),true);nameIn.focus();};
-async function openBoard(){
-  const g=mode==='gunluk'&&oyunGunu?oyunGunu:TABLO.gun(),j=++tabloJeton;
-  const list=document.getElementById('board-list'),me=document.getElementById('board-me');
-  document.getElementById('board-day').textContent=tarihYaz(g)+' · № '+gunlukKod(g);
-  const bos=t=>{list.textContent='';const li=document.createElement('li');li.className='empty';li.textContent=t;list.append(li);};
-  bos(L('Yükleniyor…','Loading…'));me.textContent='';
-  boardEl.classList.add('show');document.getElementById('board-back').focus({preventScroll:true});
-  try{
-    const rows=await TABLO.liste(g,20);if(j!==tabloJeton)return;
-    if(!rows.length){bos(L('Bugün henüz kimse dökmedi. İlk sen ol.','Nobody has cast today yet. Be the first.'));return;}
-    list.textContent='';let bende=false;
-    rows.forEach((r,i)=>{
-      const li=document.createElement('li');if(r.ben){li.className='me';bende=true;}
-      const n=document.createElement('span');n.className='n';n.textContent=(+r.sira||i+1)+'.';
-      const a=document.createElement('span');a.className='a';a.textContent=String(r.ad||'—');
-      const sk=document.createElement('span');sk.className='s';sk.textContent=(+r.skor||0).toLocaleString(LOC);
-      li.append(n,a,sk);list.append(li);
-    });
-    if(!bende&&TABLO.ad()){const r=await TABLO.sira(g,null);if(j!==tabloJeton)return;
-      if(r.skor>0)me.textContent=L('Sen '+r.sira.toLocaleString(LOC)+'. · ','You #'+r.sira.toLocaleString(LOC)+' · ')+r.skor.toLocaleString(LOC);}
-  }catch(e){if(j===tabloJeton)bos(L('Sıralamaya ulaşılamadı. Bağlantını kontrol et.','Couldn’t reach the ranking. Check your connection.'));}
-}
-sBoard.onclick=openBoard;oBoard.onclick=openBoard;
-document.getElementById('board-back').onclick=()=>{++tabloJeton;boardEl.classList.remove('show');};
 
 /* ══════════ ÇİZİM YARDIMCILARI ══════════ */
 function shade(hex,a){
@@ -2745,7 +2625,6 @@ function finishEnd(){
      st.appendChild(d);
    });
   try{drawIngot(document.getElementById('ingot'));}catch(e){}
-  gunlukSonu();
   over.classList.add('show');
   beep(90,.7,'sawtooth',.12);buzz([40,60,140]);
 }
