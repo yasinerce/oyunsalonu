@@ -170,3 +170,5 @@ body.portal :is(#intro-step,#intro-skip,#intro-context,#intro-context summary,#i
 body.portal .mechanics p{font-size:13px;letter-spacing:0}
 body.portal #toast{font-size:14px}
 body.portal #dash-sub{display:none} /* halka ve alttaki yazı aynı bilgiyi verir */
+/* Portaldaki ad küçük harfli: g'nin kuyruğu alt yazıya binmesin. */
+body.portal .menu h1{line-height:1.22;margin:4px 0 8px}
